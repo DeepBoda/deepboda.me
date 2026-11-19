@@ -1,0 +1,16 @@
+# Deep Boda
+
+> Senior DevOps and full-stack engineer in Gujarat, India. Four and a half years running production on AWS: Kubernetes on EKS, ECS microservices, Terraform, CI/CD on Jenkins, GitHub Actions and ArgoCD, Prometheus and Grafana, plus the Node.js, Next.js and React on top. Available immediately, remote or Gujarat.
+
+Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
+
+## Pages
+
+- [CV as plain text](https://deepboda.in/cv.txt): the full CV, no formatting
+- [Hire](https://deepboda.in/hire): availability, location, how to reach me
+- [Experience](https://deepboda.in/experience): four and a half years, year by year
+- [Work](https://deepboda.in/work): the platforms I built and run, client names withheld
+- [Receipts](https://deepboda.in/receipts): real before and after diffs from production Kubernetes files
+- [On call](https://deepboda.in/play): a game of 12 real production failures with the fixes
+- [Writing](https://deepboda.in/writing): articles on incidents, Terraform drift, restore time, Kubernetes
+- [Site log](https://deepboda.in/log): every commit to this site, fixes marked

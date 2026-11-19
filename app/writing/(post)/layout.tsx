@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SITE } from "@/lib/content";
 import { ReadingProgress, PostNav } from "../post-chrome";
+import { PostShare } from "../../share";
 
 export default function PostLayout({
   children,
@@ -29,12 +30,14 @@ export default function PostLayout({
 
       <article className="mt-8 max-w-[68ch]">{children}</article>
 
+      <PostShare />
+
       <PostNav />
 
       <aside className="mt-14 pt-10 border-t border-[var(--hair)] max-w-[68ch]">
         <p className="eyebrow">Who wrote this</p>
         <p className="mt-3 text-[var(--mid)] leading-relaxed">
-          I am a Senior DevOps and Full-Stack Engineer in Ahmedabad. Four and a half years
+          I am a Senior DevOps and Full-Stack Engineer in Gujarat. Four and a half years
           running production on AWS: Kubernetes on EKS, ECS microservices,
           Terraform, CI/CD, and the Node.js services on top of it.{" "}
           <span className="text-[var(--ink)] font-medium">{SITE.available}.</span>

@@ -19,7 +19,7 @@ export const SITE = {
   tagline:
     "I run production infrastructure, and I write the code that runs on it.",
   description:
-    "Senior DevOps Engineer with 4.5 years running production on AWS: EKS, ECS, Terraform, CI/CD and the Node.js on top. Immediate joiner, remote or anywhere in India.",
+    "Senior DevOps and full-stack engineer. 4.5 years running production on AWS: EKS, ECS, Terraform, CI/CD, and the Node.js and React on top. Immediate joiner.",
 };
 
 export type Layer = {

@@ -170,8 +170,28 @@ export default function HowThisSiteIsBuilt() {
               />
               <Row
                 k="client components"
-                v="four"
-                note="Smooth scroll, request trace, cluster board, reading progress. Everything else is a server component and arrives as HTML."
+                v="only where needed"
+                note="Interactive pieces only: the nav, smooth scroll, request trace, cluster board, the game, search, share and reading progress. Every page itself is a server component and arrives as HTML."
+              />
+              <Row
+                k="search"
+                v="press / or ctrl k"
+                note="A command palette over every page, every article and a few actions like copying my email. Built by hand, no library. Arrow keys, enter, escape."
+              />
+              <Row
+                k="plain text"
+                v="curl deepboda.in/cv.txt"
+                note="The CV as plain text for a terminal, and an llms.txt for the AI tools recruiters now paste links into. Both are static files, written by hand from the PDF."
+              />
+              <Row
+                k="site log"
+                v="/log"
+                note="Read from git when the site builds, so it cannot drift from what actually happened. A committed snapshot fills in if the build machine only has a shallow clone."
+              />
+              <Row
+                k="the game"
+                v="/play"
+                note="Twelve real incidents in plain data, eight dealt per shift with the options shuffled, so the right answer is never in the same slot. The clock pauses when the tab is hidden. Your best score stays in your own browser and nowhere else."
               />
               <Row
                 k="analytics"
@@ -237,7 +257,7 @@ export default function HowThisSiteIsBuilt() {
               rel="noopener noreferrer"
               className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium hover:opacity-90 transition-opacity"
             >
-              <span className="truncate">github.com/DeepBoda/deepboda.in</span>
+              <span className="truncate">github.com/DeepBoda/deepboda.me</span>
               <span aria-hidden="true">→</span>
             </a>
           </Panel>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SITE, LAYERS, RELEASE, STATS, TIMELINE } from "@/lib/content";
 import RequestTrace from "./request-trace";
 import Cluster from "./cluster";
@@ -79,7 +80,7 @@ export default function Home() {
           <div className="hero-top">
           <div className="min-w-0">
           <p className="eyebrow reveal">
-            DevOps · Full-Stack · Cloud · Platform
+            DevOps · Cloud · Full‑Stack
           </p>
 
           {/* each word rises in once on load; the CSS holds them still for reduced motion */}
@@ -236,6 +237,55 @@ export default function Home() {
             <div className="reveal-slow">
               <IncidentChart />
             </div>
+          </div>
+        </section>
+
+        {/* ---------------- PLAY ---------------- */}
+        <section id="play" className="band section border-t-0">
+          <div className="wrap grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-16 items-center">
+            <div>
+              <p className="eyebrow reveal">Your turn</p>
+              <h2 className="h2 mt-4 max-w-[15ch] reveal">
+                Take the pager for eight alerts.
+              </h2>
+              <p className="lede mt-5 max-w-[46ch] reveal">
+                A short game made from real incidents. Read the curl and the
+                kubectl output, pick what broke, 25 seconds each. Every answer
+                comes with the fix I shipped.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3 reveal">
+                <Link href="/play" className="btn-primary">
+                  Play on call
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+                <Link href="/receipts" className="btn">
+                  Or see the real diffs
+                </Link>
+              </div>
+            </div>
+
+            <Link href="/play" className="oc-teaser reveal-slow" aria-label="Play the on-call game">
+              <span className="oc-pager">
+                <span className="oc-pager-dot" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="mono block text-[var(--faint)]">Mon 02:44 · Alertmanager</span>
+                  <span className="oc-alert block mt-1.5">redis-0 restarted 14 times in 1h</span>
+                </span>
+              </span>
+              <span className="oc-term mt-4 block" aria-hidden="true">
+                <span className="oc-term-bar"><i /><i /><i /><span className="mono">evidence</span></span>
+                <span className="oc-term-body block">
+                  <span className="is-cmd">$ kubectl describe pod redis-0{"\n"}</span>
+                  <span>    Reason:    OOMKilled{"\n"}</span>
+                  <span>    Limits:    memory: 2Gi{"\n"}</span>
+                  <span className="is-clue">redis.conf: maxmemory 3gb<span className="oc-caret" /></span>
+                </span>
+              </span>
+              <span className="oc-teaser-q">
+                <span>What is the real fix?</span>
+                <span className="mono">25s</span>
+              </span>
+            </Link>
           </div>
         </section>
 

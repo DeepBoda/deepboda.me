@@ -5,7 +5,7 @@ import { SITE } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Experience: DevOps to the whole stack",
   description:
-    "Four years and seven months at one company. Started in DevOps, then built the backends, then as a senior owned releases and the platform. What I owned each year, and the stack.",
+    "Four and a half years at one company. Started in DevOps, built the backends, then owned releases and the platform as a senior. What I owned each year, and the stack.",
   alternates: { canonical: `${SITE.url}/experience` },
   openGraph: {
     title: "Experience: DevOps to the whole stack",
@@ -167,7 +167,7 @@ export default function Experience() {
         <div className="card pad-lg reveal">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <h2 className="h3-lg font-semibold tracking-[-0.032em]">
-              Senior DevOps &amp; Full-Stack Engineer
+              Senior DevOps Engineer
             </h2>
             <span className="mono text-[var(--faint)]">
               Feb 2022 to Aug 2026

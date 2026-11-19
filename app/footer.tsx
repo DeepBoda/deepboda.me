@@ -9,6 +9,9 @@ const PAGES = [
   { href: "/work", label: "Work" },
   { href: "/experience", label: "Experience" },
   { href: "/writing", label: "Writing" },
+  { href: "/receipts", label: "Receipts" },
+  { href: "/play", label: "On call game" },
+  { href: "/log", label: "Site log" },
   { href: "/tools", label: "Tools I use" },
   { href: "/how-this-site-is-built", label: "How this site is built" },
 ];
@@ -103,6 +106,9 @@ export default function Footer() {
           </span>
 
           <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="/cv.txt" className="inline-block py-2 mono hover:text-[var(--ink)] transition-colors" title="Works in a terminal">
+              $ curl deepboda.in/cv.txt
+            </a>
             <a href="/sitemap.xml" className="inline-block py-2 hover:text-[var(--ink)] transition-colors">
               Sitemap
             </a>

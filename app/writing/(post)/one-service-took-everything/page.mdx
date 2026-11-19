@@ -1,4 +1,5 @@
 import ArticleHeader from "@/app/writing/article-header";
+import IncidentReplay from "@/app/writing/incident-replay";
 import { postBySlug } from "@/lib/posts";
 
 export const metadata = {
@@ -47,6 +48,10 @@ Nothing was wrong with the code that failed. The code did exactly what it was wr
 | **T+40m** | Full service, degraded streaming. |
 
 The row that matters is **T+6m**. A user found this before monitoring did.
+
+Here is the same timeline, played back. Scrub it, or let it run.
+
+<IncidentReplay />
 
 ## Root cause
 

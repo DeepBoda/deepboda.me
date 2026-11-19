@@ -3,12 +3,12 @@ import Link from "next/link";
 import { SITE, AVAILABLE_NOW } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Hire a Senior DevOps Engineer",
+  title: "Hire a Senior DevOps & Full-Stack Engineer",
   description:
-    "Senior DevOps, Platform or SRE role, remote or anywhere in India. Immediate joiner, notice already served. What I do, what I want, and what recruiters ask first.",
+    "Senior DevOps, Platform, SRE or full-stack role, remote or onsite in Gujarat. Immediate joiner, notice served. What I do, what I want, what recruiters ask first.",
   alternates: { canonical: `${SITE.url}/hire` },
   openGraph: {
-    title: "Hire a Senior DevOps Engineer",
+    title: "Hire a Senior DevOps & Full-Stack Engineer",
     url: `${SITE.url}/hire`,
     images: ["/og/hire.png"],
   },
@@ -18,7 +18,7 @@ const ROLES = [
   { t: "Senior DevOps Engineer", n: "the title I have now, and the work I know cold" },
   { t: "Platform Engineer", n: "building the thing other engineers ship on" },
   { t: "Site Reliability Engineer", n: "if reliability is owned rather than assigned" },
-  { t: "Infrastructure + Backend", n: "the hybrid role most job boards do not have a name for" },
+  { t: "DevOps + Full-Stack", n: "the hybrid role most job boards do not have a name for" },
 ];
 
 const FIRST_MONTH = [
@@ -57,11 +57,11 @@ const FAQ = [
   },
   {
     q: "Remote, hybrid or onsite?",
-    a: "All three work. I am from Gujarat, so Ahmedabad, Gandhinagar or Rajkot is easy onsite, and I will relocate for the right team. For remote I have four and a half years of working with clients I never met in person.",
+    a: "Remote from anywhere, or onsite and hybrid in Ahmedabad, Gandhinagar or Rajkot. For remote I have four and a half years of working with clients I never met in person.",
   },
   {
     q: "Would you relocate?",
-    a: "Yes. Bangalore, Pune, Hyderabad, Mumbai and NCR are all on the table, and I can move quickly since there is no notice to serve.",
+    a: "Within Gujarat, yes, and quickly, since there is no notice to serve. Outside Gujarat I am looking at remote roles.",
   },
   {
     q: "Full time or contract?",
@@ -139,7 +139,7 @@ export default function Hire() {
             ["Available", AVAILABLE_NOW ? "Now" : "1 Sept 2026", "--l6"],
             ["Notice", "Immediate joiner", "--l2"],
             ["Based", "Gujarat, IN", "--l3"],
-            ["Open to", "Remote, hybrid, onsite", "--l1"],
+            ["Open to", "Remote or Gujarat", "--l1"],
           ].map(([k, v, tint]) => (
             <div key={k} className="stat-card" style={{ ["--tint" as string]: `var(${tint})` }}>
               <dt className="eyebrow">{k}</dt>

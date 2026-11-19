@@ -1,0 +1,72 @@
+DEEP BODA
+Senior DevOps Engineer · Gujarat, India · available immediately
+
+deepboda18@gmail.com · +91 8128769896
+deepboda.in · linkedin.com/in/deep-boda · github.com/DeepBoda
+PDF: https://deepboda.in/Deep-Boda-DevOps-Engineer-CV.pdf
+
+
+SUMMARY
+-------
+Four and a half years running production on AWS. Kubernetes on EKS at
+millions of requests a day, ECS microservices for a fintech app with
+1,00,000+ users, Terraform, CI/CD on Jenkins, GitHub Actions and ArgoCD,
+Prometheus and Grafana. I also write the Node.js that runs on it and ship
+the mobile and macOS releases.
+
+
+EXPERIENCE
+----------
+Senior DevOps Engineer                               Feb 2022 to Aug 2026
+TST Technology (TST Tech Matrix Pvt. Ltd.)
+Lead infrastructure engineer on every project, lead backend on most.
+
+  * Kubernetes on AWS EKS for a consumer platform doing millions of
+    requests a day. Designed the clusters and autoscaling, moved the
+    frontend to an ALB for HTTP/2, fixed OOMKill restarts by sizing heaps
+    to container limits.
+  * Microservices on AWS ECS for a platform with over 1,00,000 users.
+    Autoscaling, task sizing, ECR, service networking. Cut 3,00,000 API
+    calls a day by merging duplicate calls.
+  * PostgreSQL, MySQL, Redis and Elasticsearch under real load. Caching,
+    indexes, replicas and query tuning as traffic grew.
+  * Terraform for the whole stack. VPC, EKS and ECS, RDS, IAM, S3. Remote
+    state with locking, one state per environment.
+  * Prometheus, Grafana and CloudWatch. Alerts on error rate, latency and
+    saturation, and the on-call behind them.
+  * CI/CD on Jenkins, GitHub Actions, CircleCI and AWS CodePipeline.
+  * Moved Kubernetes releases to GitOps with ArgoCD. A rollback became one
+    reverted commit.
+  * Android, iOS and macOS releases end to end. Play Console, App Store
+    Connect, Xcode Cloud, signing and notarising.
+  * Led backend development (Node.js, Express, NestJS) and client delivery.
+
+
+SKILLS
+------
+Cloud           AWS: EKS, ECS, ECR, EC2, S3, RDS, ElastiCache, CloudFront,
+                Lambda, SQS, SNS, SES, IAM, VPC, ALB, Route 53. Azure
+Containers      Docker, Kubernetes, Helm, ArgoCD, HPA, Cluster Autoscaler
+Infrastructure  Terraform, Git, Linux, Nginx, PM2, systemd, Bash, SSH
+CI/CD           Jenkins, ArgoCD, CircleCI, GitHub Actions, CodePipeline,
+                Azure Pipelines
+Backend         Node.js, Express, NestJS, Fastify, TypeScript, WebSockets
+Databases       PostgreSQL, MySQL, MongoDB, Redis, Elasticsearch
+Monitoring      Prometheus, Grafana, CloudWatch
+
+
+EDUCATION
+---------
+Instrumentation and Control Engineering, Vishwakarma Government
+Engineering College, Ahmedabad. 2018 to 2022, dropped.
+Professional Web Development certificate, Shree Academy, Dec 2021.
+
+
+ELSEWHERE ON THE SITE
+---------------------
+/receipts   the actual config diffs, client names cut
+/play       on call: 8 alerts, find what broke
+/writing    notes from production
+/log        every commit to this site, fixes marked
+
+You read this in a terminal. That is the right place for it.

@@ -6,13 +6,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { SITE } from "@/lib/content";
 import { MENU_TOGGLE_EVENT } from "./smooth-scroll";
 import ThemeToggle from "./theme-toggle";
+import { PALETTE_EVENT } from "./command-palette";
 
 const LINKS = [
   { href: "/work", label: "Work", note: "Platforms I built and run" },
   { href: "/experience", label: "Experience", note: "Four and a half years, year by year" },
   { href: "/services", label: "Services", note: "Projects, retainers, audits" },
   { href: "/writing", label: "Writing", note: "Notes from production" },
-  { href: "/tools", label: "Tools I use", note: "What is open right now" },
+  { href: "/receipts", label: "Receipts", note: "The actual diffs from production" },
+  { href: "/play", label: "Play", note: "On call: eight alerts, find what broke" },
   {
     href: "/how-this-site-is-built",
     label: "How it's built",
@@ -152,7 +154,20 @@ export default function Nav() {
             })}
           </ul>
 
-          <ThemeToggle className="max-lg:ml-auto" />
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(PALETTE_EVENT))}
+            aria-label="Search the site"
+            title="Search  ( / or ctrl k )"
+            className="nav-search max-lg:ml-auto"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+          </button>
+
+          <ThemeToggle />
 
           <Link
             href="/hire"

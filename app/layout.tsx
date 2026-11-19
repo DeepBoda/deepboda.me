@@ -7,6 +7,7 @@ import Footer from "./footer";
 import SmoothScroll from "./smooth-scroll";
 import UiEffects from "./ui-effects";
 import RevealFallback from "./reveal-fallback";
+import CommandPalette from "./command-palette";
 import "./globals.css";
 
 const inter = Inter({
@@ -28,7 +29,7 @@ const serif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} · Senior DevOps Engineer · AWS, Kubernetes, Terraform`,
+    default: `${SITE.name} · Senior DevOps & Full-Stack Engineer · AWS, Kubernetes`,
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
@@ -42,6 +43,8 @@ export const metadata: Metadata = {
     "ArgoCD",
     "Node.js",
     "Full-Stack Engineer",
+    "Full-Stack Developer",
+    "Next.js",
     "Gujarat",
     "India",
     "Deep Boda",
@@ -76,13 +79,10 @@ export const metadata: Metadata = {
       },
     ],
   },
+  /* card type only: X falls back to each page's own og:title, og:description
+     and og:image, so a shared article shows the article and not the home card */
   twitter: {
     card: "summary_large_image",
-    title: `${SITE.name} · ${SITE.role}`,
-    description: SITE.description,
-    images: [
-      "/og/home.png",
-    ],
   },
   alternates: {
     canonical: SITE.url,
@@ -178,6 +178,7 @@ export default function RootLayout({
         <UiEffects />
         <RevealFallback />
         <Nav />
+        <CommandPalette />
         {children}
         <Footer />
       </body>
