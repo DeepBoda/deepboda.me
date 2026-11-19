@@ -10,6 +10,7 @@ import Principles from "./principles";
 import NextUp from "./next-up";
 import Marquee from "./marquee";
 import HeroStack from "./hero-stack";
+import Bento from "./bento";
 
 const NODES = [
   { x: 60, label: "Browser", to: "edge" },
@@ -80,7 +81,7 @@ export default function Home() {
           <div className="hero-top">
           <div className="min-w-0">
           <p className="eyebrow reveal">
-            DevOps · Cloud · Full‑Stack
+            DevOps · Cloud · <span className="whitespace-nowrap">Full-Stack</span>
           </p>
 
           {/* each word rises in once on load; the CSS holds them still for reduced motion */}
@@ -171,6 +172,8 @@ export default function Home() {
             <StatBand />
           </div>
         </section>
+
+        <Bento />
 
         {/* ---------------- THE PATH ---------------- */}
         <section id="path" className="section">

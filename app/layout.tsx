@@ -8,6 +8,7 @@ import SmoothScroll from "./smooth-scroll";
 import UiEffects from "./ui-effects";
 import RevealFallback from "./reveal-fallback";
 import CommandPalette from "./command-palette";
+import RouteProgress from "./route-progress";
 import "./globals.css";
 
 const inter = Inter({
@@ -174,6 +175,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <RouteProgress />
         <SmoothScroll />
         <UiEffects />
         <RevealFallback />
