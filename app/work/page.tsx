@@ -4,12 +4,12 @@ import Link from "next/link";
 import { SITE, WORK } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Work",
+  title: "Work: live products and Anonymous India",
   description:
     "Live products across travel, fintech, mobile and enterprise, plus Anonymous India, which I own end to end. Infrastructure lead or sole engineer on all of them.",
   alternates: { canonical: `${SITE.url}/work` },
   openGraph: {
-    title: "Work",
+    title: "Work: live products and Anonymous India",
     url: `${SITE.url}/work`,
     images: [
       "/og/work.png",
