@@ -13,5 +13,5 @@ Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
 - [Receipts](https://deepboda.in/receipts): real before and after diffs from production Kubernetes files
 - [On call](https://deepboda.in/play): a game of 12 real production failures with the fixes
 - [Writing](https://deepboda.in/writing): articles on incidents, Terraform drift, restore time, Kubernetes
-- [Shop](https://deepboda.in/shop): Kubernetes, Docker and Nginx break-fix field guides and an Ingress NGINX to Gateway API runbook, every output from a real lab, sold on Gumroad
+- [Shop](https://deepboda.in/shop): Kubernetes, Docker and Nginx break-fix field guides, an Ingress NGINX to Gateway API runbook and a free Play Store release guide for Flutter, every output from a real lab, on Gumroad
 - [Site log](https://deepboda.in/log): every commit to this site, fixes marked

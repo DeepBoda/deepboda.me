@@ -154,7 +154,7 @@ export default function NextUp() {
               Field guides from things I broke on purpose.
             </h3>
             <p className="mt-auto pt-6 t-sm text-[var(--soft)] leading-snug">
-              Kubernetes, Docker, nginx. Free sampler too.
+              Kubernetes, Docker, nginx, Play Store. Two are free.
             </p>
           </Link>
 

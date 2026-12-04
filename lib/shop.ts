@@ -34,6 +34,21 @@ export const SHOP: ShopItem[] = [
     best: true,
   },
   {
+    id: "play",
+    name: "Play Store Release: Signed Right",
+    what: "Free. Android release signing for Flutter apps, broken on purpose six ways, the four checks before upload, and Play's December 2026 rules.",
+    found: [
+      "A fresh Flutter release build was signed with the debug key",
+      "keytool ignored the key password I typed",
+      "A 38.7\u00a0MB bundle was a 15.0\u00a0MB phone download",
+    ],
+    price: "Free",
+    pages: "8 pages + lab",
+    buy: `${STORE}/l/play-store-release-free`,
+    img: "/shop/play.webp",
+    tint: "var(--l6)",
+  },
+  {
     id: "k8s",
     name: "Kubernetes Break-Fix Field Guide",
     what: "CrashLoopBackOff, Pending, ImagePullBackOff, OOMKilled, 502 and 504 at the ingress, HPA that does not scale, a dead node.",

@@ -5,7 +5,7 @@ import { SHOP, STORE } from "@/lib/shop";
 export const metadata: Metadata = {
   title: "Shop: field guides from things I broke on purpose",
   description:
-    "Kubernetes, Docker and Nginx break-fix field guides and the Ingress NGINX to Gateway API runbook. Every error and number copied from a real lab, and the lab comes with it.",
+    "Kubernetes, Docker and Nginx break-fix field guides, the Ingress NGINX to Gateway API runbook, and a free Play Store release guide. Every error and number copied from a real lab, and the lab comes with it.",
   alternates: { canonical: `${SITE.url}/shop` },
   openGraph: {
     title: "Shop: field guides from things I broke on purpose",
@@ -55,8 +55,8 @@ export default function Shop() {
           Field guides from things I broke on purpose.
         </h1>
         <p className="lede mt-5 max-w-[58ch] reveal">
-          I broke Kubernetes, Docker and nginx on my Mac, one failure at a time,
-          and copied the exact error every time. Not what the blogs say it
+          I broke Kubernetes, Docker, nginx and an Android release on my Mac,
+          one failure at a time, and copied the exact error every time. Not what the blogs say it
           says. Each guide is flowcharts plus the real output behind them, and
           the lab comes with it so you can break it yourself.
         </p>
