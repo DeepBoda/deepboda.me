@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/writing", label: "Writing", note: "Notes from production" },
   { href: "/receipts", label: "Receipts", note: "The actual diffs from production" },
   { href: "/play", label: "Play", note: "On call: eight alerts, find what broke" },
+  { href: "/shop", label: "Shop", note: "Field guides from things I broke on purpose" },
   {
     href: "/how-this-site-is-built",
     label: "How it's built",

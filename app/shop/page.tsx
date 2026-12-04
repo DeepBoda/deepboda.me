@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import { SITE } from "@/lib/content";
+import { SHOP, STORE } from "@/lib/shop";
+
+export const metadata: Metadata = {
+  title: "Shop: field guides from things I broke on purpose",
+  description:
+    "Kubernetes, Docker and Nginx break-fix field guides and the Ingress NGINX to Gateway API runbook. Every error and number copied from a real lab, and the lab comes with it.",
+  alternates: { canonical: `${SITE.url}/shop` },
+  openGraph: {
+    title: "Shop: field guides from things I broke on purpose",
+    url: `${SITE.url}/shop`,
+    images: ["/og/shop.png"],
+  },
+  twitter: { card: "summary_large_image", images: ["/og/shop.png"] },
+};
+
+export default function Shop() {
+  return (
+    <main id="top">
+      <section
+        className="wrap page-head pb-10 grid-bg glow"
+        style={{ ["--tint" as string]: "var(--l3)" }}
+      >
+        <p className="eyebrow reveal">Shop</p>
+        <h1 className="h2 mt-4 max-w-[18ch] reveal">
+          Field guides from things I broke on purpose.
+        </h1>
+        <p className="lede mt-5 max-w-[58ch] reveal">
+          I broke Kubernetes, Docker and nginx on my Mac, one failure at a time,
+          and copied the exact error every time. Not what the blogs say it
+          says. Each guide is flowcharts plus the real output behind them, and
+          the lab comes with it so you can break it yourself.
+        </p>
+        <p className="mt-6 mono text-[var(--soft)] reveal">
+          Checkout on Gumroad · cards, PayPal and UPI · lower price in India
+        </p>
+      </section>
+
+      <div className="wrap pb-16">
+        <ul className="shop-grid">
+          {SHOP.map((p) => (
+            <li key={p.id} className={p.best ? "shop-best" : undefined}>
+              <a
+                href={p.buy}
+                className="shop-card tile reveal"
+                style={{ ["--tint" as string]: p.tint }}
+                target="_blank"
+                rel="noopener"
+              >
+                <img
+                  src={p.img}
+                  alt=""
+                  width={960}
+                  height={540}
+                  loading="lazy"
+                  decoding="async"
+                  className="shop-img"
+                />
+                <div className="shop-body">
+                  <p className="mono t-xs text-[var(--faint)]">
+                    {p.best ? "Best value · " : ""}
+                    {p.pages}
+                  </p>
+                  <h2 className="h3 mt-2">{p.name}</h2>
+                  <p className="mt-3 text-[var(--mid)] leading-relaxed">{p.what}</p>
+                  <p className="eyebrow mt-5">Found in the lab</p>
+                  <ul className="shop-found mt-2">
+                    {p.found.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                  <div className="shop-buy mt-auto pt-6">
+                    <span className="shop-price">{p.price}</span>
+                    <span className={p.best ? "btn-primary" : "btn"}>
+                      {p.price === "Free" ? "Get it" : "Buy"}
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-10 text-[var(--mid)] max-w-[62ch]">
+          Something wrong in a guide, or a tool changed and a page is out of
+          date? Reply to your receipt email or write to{" "}
+          <a className="link-u text-[var(--ink)]" href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+          Updates are free. Everything is also on{" "}
+          <a className="link-u text-[var(--ink)]" href={STORE} target="_blank" rel="noopener">
+            my Gumroad page
+          </a>
+          .
+        </p>
+      </div>
+    </main>
+  );
+}

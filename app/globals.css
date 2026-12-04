@@ -2165,3 +2165,59 @@ a.bento-card:hover .bento-go { transform: translateX(3px) rotate(-30deg); color:
 @media (max-width: 639px) {
   h1.hero-words { max-width: 7.6em; text-wrap: wrap; }
 }
+
+/* ---------- 4 Dec: shop ---------- */
+.shop-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.shop-grid > li { display: flex; min-width: 0; }
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--hi) 60%, var(--line));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--hi) 40%, transparent), transparent 45%),
+    color-mix(in srgb, var(--bg-raised) 80%, transparent);
+  color: inherit;
+  text-decoration: none;
+}
+.shop-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line);
+}
+.shop-body { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 24px; }
+.shop-found { list-style: none; padding: 0; display: grid; gap: 6px; }
+.shop-found li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--mid);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.shop-found li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0.55em;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  background: var(--tint);
+}
+.shop-buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shop-price { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.shop-buy .btn, .shop-buy .btn-primary { pointer-events: none; }
+@media (min-width: 1024px) {
+  .shop-grid > li.shop-best { grid-column: span 2; }
+  .shop-best .shop-img { aspect-ratio: 16 / 7.2; object-position: top; }
+}

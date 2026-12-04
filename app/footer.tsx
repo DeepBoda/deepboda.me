@@ -11,6 +11,7 @@ const PAGES = [
   { href: "/writing", label: "Writing" },
   { href: "/receipts", label: "Receipts" },
   { href: "/play", label: "On call game" },
+  { href: "/shop", label: "Shop" },
   { href: "/log", label: "Site log" },
   { href: "/tools", label: "Tools I use" },
   { href: "/how-this-site-is-built", label: "How this site is built" },

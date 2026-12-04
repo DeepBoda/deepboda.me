@@ -37,6 +37,7 @@ export default function CommandPalette() {
       ["/experience", "Experience", "Four and a half years, year by year", "cv resume timeline"],
       ["/play", "Play: On call", "Eight alerts, find what broke", "game quiz incident learn"],
       ["/receipts", "Receipts", "The actual config diffs", "kubernetes yaml diff proof eks redis alb"],
+      ["/shop", "Shop", "Field guides and labs", "buy book guide kubernetes docker nginx gumroad"],
       ["/log", "Site log", "Every commit to this site", "changelog git deploys history"],
       ["/hire", "Hire", "Immediate joiner, how to reach me", "contact job available"],
       ["/services", "Services", "Projects, retainers, audits", "freelance consulting"],
