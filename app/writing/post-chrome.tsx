@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sortedPosts } from "@/lib/posts";
+import { SHOP } from "@/lib/shop";
 
 /** Thin accent rule under the nav that fills as you read. */
 export function ReadingProgress() {
@@ -99,5 +100,45 @@ export function PostNav() {
         </Link>
       )}
     </nav>
+  );
+}
+
+/* End of an article: one guide that fits the topic. Kubernetes posts get the
+   Kubernetes guide, everything else gets the bundle. */
+export function ShopNudge() {
+  const path = usePathname().replace(/\/+$/, "");
+  const post = sortedPosts().find((p) => `/writing/${p.slug}` === path);
+  if (!post) return null;
+  const id = post.tags.includes("Kubernetes") ? "k8s" : "bundle";
+  const item = SHOP.find((s) => s.id === id);
+  if (!item) return null;
+
+  return (
+    <aside
+      className="layer-card mt-14 pad max-w-[68ch]"
+      style={{ ["--tint" as string]: item.tint }}
+    >
+      <p className="eyebrow">If you want to break things yourself</p>
+      <p className="mt-3 font-semibold tracking-[-0.028em] leading-snug">
+        {item.name}, {item.price}
+      </p>
+      <p className="mt-2 text-[var(--mid)] leading-relaxed">{item.what}</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <a
+          href={item.buy}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex items-center h-10 px-5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium t-sm hover:opacity-90 transition-opacity"
+        >
+          See the guide
+        </a>
+        <Link
+          href="/shop"
+          className="inline-flex items-center h-10 px-5 rounded-full border border-[var(--line)] font-medium t-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+        >
+          All guides
+        </Link>
+      </div>
+    </aside>
   );
 }

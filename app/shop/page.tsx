@@ -15,9 +15,37 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/og/shop.png"] },
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Field guides by Deep Boda",
+  itemListElement: SHOP.map((p, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Product",
+      name: p.name,
+      description: p.what,
+      image: `${SITE.url}${p.img}`,
+      brand: { "@type": "Brand", name: "Deep Boda" },
+      offers: {
+        "@type": "Offer",
+        url: p.buy,
+        price: p.price === "Free" ? "0" : p.price.replace("$", ""),
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
+      },
+    },
+  })),
+};
+
 export default function Shop() {
   return (
     <main id="top">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section
         className="wrap page-head pb-10 grid-bg glow"
         style={{ ["--tint" as string]: "var(--l3)" }}

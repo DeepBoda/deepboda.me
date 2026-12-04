@@ -119,7 +119,7 @@ export default function NextUp() {
           {/* ---- how this site is built ---- */}
           <Link
             href="/how-this-site-is-built"
-            className="glass tile group md:col-span-2 pad flex flex-col"
+            className="glass tile group pad flex flex-col"
             style={{ ["--tint" as string]: "var(--l6)" }}
           >
             <div className="flex items-center gap-3">
@@ -134,6 +134,27 @@ export default function NextUp() {
             </h3>
             <p className="mt-auto pt-6 mono t-sm text-[var(--faint)]">
               build {BUILD.sha ?? "local"}
+            </p>
+          </Link>
+
+          {/* ---- shop ---- */}
+          <Link
+            href="/shop"
+            className="glass tile group pad flex flex-col"
+            style={{ ["--tint" as string]: "var(--l5)" }}
+          >
+            <div className="flex items-center gap-3">
+              <span className="tint-dot" aria-hidden="true" />
+              <span className="eyebrow" style={{ color: "var(--tint)" }}>
+                Shop
+              </span>
+              <Arrow />
+            </div>
+            <h3 className="mt-4 t-lg font-semibold tracking-[-0.03em] leading-snug">
+              Field guides from things I broke on purpose.
+            </h3>
+            <p className="mt-auto pt-6 t-sm text-[var(--soft)] leading-snug">
+              Kubernetes, Docker, nginx. Free sampler too.
             </p>
           </Link>
 

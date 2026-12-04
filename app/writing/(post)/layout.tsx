@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SITE } from "@/lib/content";
-import { ReadingProgress, PostNav } from "../post-chrome";
+import { ReadingProgress, PostNav, ShopNudge } from "../post-chrome";
 import { PostShare } from "../../share";
 
 export default function PostLayout({
@@ -31,6 +31,8 @@ export default function PostLayout({
       <article className="mt-8 max-w-[68ch]">{children}</article>
 
       <PostShare />
+
+      <ShopNudge />
 
       <PostNav />
 
