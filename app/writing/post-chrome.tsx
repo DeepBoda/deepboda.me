@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sortedPosts } from "@/lib/posts";
 import { SHOP } from "@/lib/shop";
+import { DETAILS } from "@/lib/shop-details";
 
 /** Thin accent rule under the nav that fills as you read. */
 export function ReadingProgress() {
@@ -124,14 +125,12 @@ export function ShopNudge() {
       </p>
       <p className="mt-2 text-[var(--mid)] leading-relaxed">{item.what}</p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <a
-          href={item.buy}
-          target="_blank"
-          rel="noopener"
+        <Link
+          href={`/shop/${DETAILS[item.id].slug}`}
           className="inline-flex items-center h-10 px-5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium t-sm hover:opacity-90 transition-opacity"
         >
           See the guide
-        </a>
+        </Link>
         <Link
           href="/shop"
           className="inline-flex items-center h-10 px-5 rounded-full border border-[var(--line)] font-medium t-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
