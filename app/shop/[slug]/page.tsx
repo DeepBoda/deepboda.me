@@ -4,6 +4,19 @@ import { notFound } from "next/navigation";
 import { SITE } from "@/lib/content";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
+import { sortedPosts } from "@/lib/posts";
+
+/* Blog posts that cover the same ground as each guide, shown as a free read. */
+const READ_TAGS: Record<string, string[]> = {
+  k8s: ["Kubernetes"],
+  sampler: ["Kubernetes"],
+  gateway: ["Kubernetes", "Nginx"],
+  docker: ["Docker"],
+  nginx: ["Nginx"],
+  play: ["Flutter", "Android"],
+  apple: ["Apple"],
+  bundle: ["Kubernetes", "Docker", "Nginx"],
+};
 
 export const dynamicParams = false;
 
@@ -47,6 +60,8 @@ export default async function ShopItemPage({
   const free = item.price === "Free";
   const url = `${SITE.url}/shop/${slug}`;
   const others = SHOP.filter((p) => p.id !== item.id);
+  const readTags = READ_TAGS[item.id] ?? [];
+  const reads = sortedPosts().filter((p) => p.tags.some((t) => readTags.includes(t))).slice(0, 3);
 
   const jsonLd = [
     {
@@ -150,6 +165,22 @@ export default async function ShopItemPage({
           </a>
           <Link href="/shop" className="btn">All guides</Link>
         </div>
+
+        {reads.length > 0 && (
+          <>
+            <h2 className="h3 mt-16">Read first, free</h2>
+            <ul className="mt-4 grid gap-5 max-w-[68ch]">
+              {reads.map((r) => (
+                <li key={r.slug}>
+                  <Link href={`/writing/${r.slug}`} className="font-semibold leading-snug hover:text-[var(--accent)] transition-colors">
+                    {r.title}
+                  </Link>
+                  <p className="mt-1 t-sm text-[var(--mid)] leading-relaxed">{r.summary}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         <h2 className="h3 mt-16">Other guides</h2>
         <ul className="shop-more mt-4">
