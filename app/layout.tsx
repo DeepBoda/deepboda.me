@@ -119,7 +119,12 @@ const jsonLd = {
     addressRegion: "Gujarat",
     addressCountry: "IN",
   },
-  sameAs: [SITE.linkedin, "https://github.com/DeepBoda"],
+  sameAs: [
+    SITE.linkedin,
+    "https://github.com/DeepBoda",
+    "https://x.com/Deep__Boda",
+    "https://www.quora.com/profile/Deep-Boda-6",
+  ],
   knowsAbout: [
     "Kubernetes",
     "Amazon Web Services",
