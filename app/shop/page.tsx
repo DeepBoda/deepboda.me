@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/content";
+import Link from "next/link";
 import { SHOP, STORE } from "@/lib/shop";
+import { DETAILS } from "@/lib/shop-details";
 
 export const metadata: Metadata = {
   title: "Shop: field guides from things I broke on purpose",
@@ -30,7 +32,7 @@ const jsonLd = {
       brand: { "@type": "Brand", name: "Deep Boda" },
       offers: {
         "@type": "Offer",
-        url: p.buy,
+        url: `${SITE.url}/shop/${DETAILS[p.id].slug}`,
         price: p.price === "Free" ? "0" : p.price.replace("$", ""),
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
@@ -69,12 +71,10 @@ export default function Shop() {
         <ul className="shop-grid">
           {SHOP.map((p) => (
             <li key={p.id} className={p.best ? "shop-best" : undefined}>
-              <a
-                href={p.buy}
+              <Link
+                href={`/shop/${DETAILS[p.id].slug}`}
                 className="shop-card tile reveal"
                 style={{ ["--tint" as string]: p.tint }}
-                target="_blank"
-                rel="noopener"
               >
                 <img
                   src={p.img}
@@ -106,7 +106,7 @@ export default function Shop() {
                     </span>
                   </div>
                 </div>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

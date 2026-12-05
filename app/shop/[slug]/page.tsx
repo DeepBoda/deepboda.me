@@ -1,0 +1,169 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SITE } from "@/lib/content";
+import { SHOP } from "@/lib/shop";
+import { DETAILS } from "@/lib/shop-details";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return SHOP.map((p) => ({ slug: DETAILS[p.id].slug }));
+}
+
+function find(slug: string) {
+  const item = SHOP.find((p) => DETAILS[p.id]?.slug === slug);
+  return item ? { item, d: DETAILS[item.id] } : null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const f = find(slug);
+  if (!f) return {};
+  const url = `${SITE.url}/shop/${slug}`;
+  const img = `/og/shop-${f.item.id}.jpg`;
+  return {
+    title: f.d.title,
+    description: f.item.what.slice(0, 158),
+    alternates: { canonical: url },
+    openGraph: { title: f.d.title, url, images: [img], type: "website" },
+    twitter: { card: "summary_large_image", images: [img] },
+  };
+}
+
+export default async function ShopItemPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const f = find(slug);
+  if (!f) notFound();
+  const { item, d } = f;
+  const free = item.price === "Free";
+  const url = `${SITE.url}/shop/${slug}`;
+  const others = SHOP.filter((p) => p.id !== item.id);
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: item.name,
+      description: item.what,
+      image: `${SITE.url}${item.img}`,
+      url,
+      brand: { "@type": "Brand", name: "Deep Boda" },
+      offers: {
+        "@type": "Offer",
+        url: item.buy,
+        price: free ? "0" : item.price.replace("$", ""),
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE.url}/shop` },
+        { "@type": "ListItem", position: 2, name: item.name, item: url },
+      ],
+    },
+  ];
+
+  return (
+    <main id="top">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <section
+        className="wrap page-head pb-8 grid-bg glow"
+        style={{ ["--tint" as string]: item.tint }}
+      >
+        <p className="eyebrow reveal">
+          <Link href="/shop" className="hit link-u">Shop</Link>
+          <span aria-hidden="true"> / </span>
+          {item.pages}
+        </p>
+        <h1 className="h2 mt-4 max-w-[22ch] reveal">{item.name}</h1>
+        <div className="mt-5 max-w-[62ch] grid gap-4 reveal">
+          {d.intro.map((t) => (
+            <p key={t} className="lede">{t}</p>
+          ))}
+        </div>
+        <div className="mt-8 flex flex-wrap items-center gap-4 reveal">
+          <span className="shop-price">{item.price}</span>
+          <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
+            {free ? "Get it free" : "Buy on Gumroad"}
+            <span aria-hidden="true">→</span>
+          </a>
+          <span className="mono t-xs text-[var(--soft)]">
+            {free ? d.note : "Cards, PayPal and UPI · lower price in India"}
+          </span>
+        </div>
+      </section>
+
+      <div className="wrap pb-16" style={{ ["--tint" as string]: item.tint }}>
+        <img
+          src={item.img}
+          alt={`${item.name} cover`}
+          width={960}
+          height={540}
+          className="shop-hero reveal"
+        />
+
+        <div className="shop-cols mt-12">
+          <section>
+            <h2 className="h3">What's inside</h2>
+            <ul className="shop-found mt-4">
+              {d.inside.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h2 className="h3">Found in the lab</h2>
+            <ul className="shop-found mt-4">
+              {d.measured.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            <p className="eyebrow mt-8">Tested on</p>
+            <p className="mt-2 mono t-sm text-[var(--mid)]">{d.tested}</p>
+            <p className="eyebrow mt-6">For</p>
+            <p className="mt-2 text-[var(--mid)]">{d.forWho}</p>
+            {!free && d.note ? (
+              <p className="mt-6 t-sm text-[var(--soft)] max-w-[56ch]">{d.note}</p>
+            ) : null}
+          </section>
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center gap-4">
+          <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
+            {free ? "Get it free" : `Buy for ${item.price}`}
+            <span aria-hidden="true">→</span>
+          </a>
+          <Link href="/shop" className="btn">All guides</Link>
+        </div>
+
+        <h2 className="h3 mt-16">Other guides</h2>
+        <ul className="shop-more mt-4">
+          {others.map((p) => (
+            <li key={p.id}>
+              <Link href={`/shop/${DETAILS[p.id].slug}`} className="tile shop-mini" style={{ ["--tint" as string]: p.tint }}>
+                <img src={p.img} alt="" width={960} height={540} loading="lazy" decoding="async" />
+                <span className="mono t-xs text-[var(--faint)]">{p.price} · {p.pages}</span>
+                <span className="font-semibold leading-snug">{p.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </main>
+  );
+}

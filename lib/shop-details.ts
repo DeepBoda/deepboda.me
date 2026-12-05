@@ -1,0 +1,209 @@
+/* The long version of each guide, for /shop/<slug>. Same rule as shop.ts:
+   every number here is from the lab output that ships with the guide. */
+
+export type ShopDetail = {
+  slug: string;
+  title: string;
+  intro: string[];
+  inside: string[];
+  measured: string[];
+  tested: string;
+  forWho: string;
+  note?: string;
+};
+
+export const DETAILS: Record<string, ShopDetail> = {
+  bundle: {
+    slug: "devops-break-fix-bundle",
+    title: "DevOps Break-Fix Bundle: Kubernetes, Docker, Nginx and the Gateway API runbook",
+    intro: [
+      "All four paid DevOps guides in one zip, with all four labs. Bought one by one it's $60. Here it's $39.",
+      "Each PDF is also in there on its own, so you can keep just the one you need on your phone.",
+    ],
+    inside: [
+      "Kubernetes Break-Fix Field Guide: 25 pages, 10 flowcharts, the kind lab",
+      "Docker Break-Fix Field Guide: 25 pages, 9 flowcharts, copy-paste Dockerfile and compose.yml",
+      "Nginx Break-Fix Field Guide: 25 pages, 9 flowcharts, an error.log decoder, two templates",
+      "Ingress NGINX to Gateway API runbook: 14 pages, 16 before and after checks, the fix YAML",
+      "4 lab folders with the raw output behind every page",
+    ],
+    measured: [
+      "OOM kills never showed up in Events",
+      "docker stop waited 3.2 s, not the 10 s every blog says",
+      "A 3 s nginx timeout made the user wait 6.02 s",
+      "ingress2gateway dropped basic auth and still exited 0",
+    ],
+    tested: "Kubernetes v1.37.0, Docker Engine 29.9.2, nginx 1.27.5, ingress2gateway v1.2.0, Envoy Gateway v1.9.2",
+    forWho: "Whoever gets paged for the cluster, the containers and the proxy in front of them. Usually one person.",
+  },
+  play: {
+    slug: "play-store-release",
+    title: "Play Store Release: Signed Right, free Android signing guide for Flutter",
+    intro: [
+      "A fresh Flutter app builds a release with a green tick. Signed with the debug key. Play won't take it.",
+      "So I broke Android release signing on purpose, six ways, and copied the exact error each time. Then the four checks I run on every bundle before it goes near Play Console.",
+    ],
+    inside: [
+      "Chart 01, signing: wrong key password, wrong alias, wrong path, missing key.properties, and the setup that quietly signs with the debug key",
+      "A Gradle check that refuses to build a release without your key",
+      "Chart 02, before upload: who signed the bundle, the versionCode and targetSdk Play reads, 16 KB page alignment, what a phone actually downloads",
+      "Play's rules in December 2026, quoted from Google's own pages",
+      "A one-page cheat sheet",
+      "The lab: 4 scripts and my raw output",
+    ],
+    measured: [
+      "A fresh Flutter release build was signed with the debug key",
+      "keytool ignored the key password I typed",
+      "Wrong key password says \"Given final block not properly padded\"",
+      "Missing key.properties says \"null cannot be cast to non-null type kotlin.String\"",
+      "A 38.7 MB bundle was a 15.0 MB phone download",
+    ],
+    tested: "4 Dec 2026, Flutter 3.41.2, Android SDK 36, JDK 23, macOS arm64",
+    forWho: "Flutter devs shipping their first Android release, and anyone who inherited a signing setup nobody explained.",
+    note: "Free. Gumroad asks for an email, that's all.",
+  },
+  apple: {
+    slug: "apple-release",
+    title: "Apple Release: Signed, Notarized, Shipped. iOS upload, Xcode Cloud, macOS notarization",
+    intro: [
+      "iOS release, macOS notarization, and the certificates behind both, with the exact errors I got.",
+      "Apple's original Developer ID intermediate certificate expires on 1 Feb 2027. Certificates under it stop working, and .pkg installers signed with it stop installing. Notarized, timestamped apps keep working. Page 12 shows how to check what you already shipped.",
+      "A brand new Flutter app wouldn't even build on Xcode 27.2. No signing, no team, nothing changed. So I broke every step on purpose and copied what each tool said.",
+    ],
+    inside: [
+      "Chart 01, certificates: which one for which destination, the CSR, the .p12, and a tested script that sets up a signing keychain on a CI runner",
+      "Chart 02, iOS archive, export, upload: deployment target, no team, \"No Team Found in Archive\", the export method that defaults to debugging, the encryption question",
+      "Chart 03, Xcode Cloud and Flutter: the clean clone, the post-clone script I tested, the Pods fix, the execute bit",
+      "Chart 04, macOS signing: Signed Time vs a real timestamp, hardened runtime, signing inside out, Gatekeeper",
+      "Chart 05, notarization: notarytool, stapler, why a zip can't be stapled, DMG and pkg, GitHub Actions steps",
+      "A one-page cheat sheet",
+      "The lab: 9 scripts, 2 copy-ready fix scripts and my raw output. The Mac half runs on the free Command Line Tools",
+    ],
+    measured: [
+      "A brand new Flutter app wouldn't build on Xcode 27.2: target 13.0, minimum 15.0",
+      "macOS refused the .p12 that OpenSSL 3 exports by default",
+      "The usual Podfile fix left 9 settings at iOS 13.0",
+      "Xcode Cloud style clean clone failed until the post-clone script ran (224 s)",
+    ],
+    tested: "5 Dec 2026, macOS 27.0.1 on Apple silicon, Xcode 27.2, Flutter 3.41.2, notarytool 1.1.3",
+    forWho: "Flutter and native devs shipping to the App Store or outside it, and whoever owns the CI that signs the builds.",
+    note: "What I couldn't run: an accepted notarization, a real App Store Connect upload, a real Xcode Cloud build. They need a paid Apple Developer team. Those steps are drawn dashed in the guide and say where they come from.",
+  },
+  k8s: {
+    slug: "kubernetes-break-fix",
+    title: "Kubernetes Break-Fix Field Guide: CrashLoopBackOff, Pending, OOMKilled and more",
+    intro: [
+      "Your pod isn't running. STATUS says something. This tells you what to run next, what the output means, and what to change.",
+      "Every error, describe output and log line was copied from a real kind cluster, broken on purpose one failure at a time. So your grep finds the same words.",
+    ],
+    inside: [
+      "10 flowcharts: CrashLoopBackOff, Pending, ImagePullBackOff, OOMKilled, 502/503/504/404 at the ingress, HPA not scaling, PVC stuck in Pending, Node NotReady, DNS inside the cluster, rollout stuck",
+      "After each chart, the real terminal output, a fix checklist, and what to change so it doesn't come back",
+      "A start-here page that sends you to the right chart from the STATUS column",
+      "The 14 kubectl commands on one page",
+      "The lab: a kind config and one YAML per failure, plus the raw output",
+    ],
+    measured: [
+      "An OOM kill never showed up in Events. Only in Last State",
+      "A liveness probe kill on nginx showed Completed, exit code 0",
+      "kubectl logs --previous failed until the pod was in back-off",
+      "A 2 second ingress timeout made the user wait 6.02 seconds",
+      "Pods on a dead node showed 1/1 Running for 338 seconds",
+    ],
+    tested: "kind v0.33, Kubernetes v1.37.0, ingress-nginx v1.15.1, metrics-server v0.9.0",
+    forWho: "Anyone on call for a cluster they didn't build. Juniors, backend devs who deploy their own services, seniors who want the checklist on paper.",
+  },
+  docker: {
+    slug: "docker-break-fix",
+    title: "Docker Break-Fix Field Guide: exits, ports, networking, permissions, huge images",
+    intro: [
+      "Your container exited. Or it says Up and answers nothing. This tells you what to run next, what the output means, and what to change.",
+      "Every error, log line and number came from a real Docker engine, broken on purpose one failure at a time.",
+    ],
+    inside: [
+      "9 flowcharts: exits right away (1, 0, 127, 137), docker stop hangs, port mapped but nothing answers, app can't reach the database, depends_on didn't wait, permission denied on a volume, the 1.88 GB image, builds that reinstall everything, Docker filling the disk",
+      "After each chart, the real output, a fix checklist, and what to change",
+      "Copy-paste Dockerfile, .dockerignore and compose.yml that avoid all nine, tested in the lab",
+      "Every command on one page",
+      "The lab: one script per chart, plus the raw output",
+    ],
+    measured: [
+      "Plain docker stop waited 3.2 s on Docker Desktop, not 10 s",
+      "Node as PID 1 ignored SIGTERM. --init took a stop from 3.19 s to 0.11 s",
+      "Postgres printed \"ready to accept connections\" twice. The first one isn't ready",
+      "Same Express app: 1.88 GB image, then 244 MB",
+      "Logs with no limit hit 1.7 GB in 2 minutes",
+    ],
+    tested: "Docker Engine 29.9.2, Compose v5.6.1, buildx v0.38.1, node:22-alpine, postgres:16-alpine",
+    forWho: "Devs who ship their own containers, juniors on their first DevOps job, anyone who typed docker logs and got nothing.",
+  },
+  nginx: {
+    slug: "nginx-break-fix",
+    title: "Nginx Break-Fix Field Guide: 502, 504, 413, SPA 404s, redirect loops",
+    intro: [
+      "502 Bad Gateway. 504 Gateway Time-out. 413 Request Entity Too Large. This tells you which side broke, what to run next, and what to change.",
+      "Every error.log line, curl result and timing came from a real nginx 1.27.5, broken on purpose.",
+    ],
+    inside: [
+      "9 flowcharts: 502, 504 and why it took longer than your timeout, 413 on upload, the SPA that 404s on refresh, redirect loops behind HTTPS, WebSockets that never upgrade, the wrong site answering, 403 on files that exist, the proxy_pass trailing slash",
+      "An error.log decoder: every line from the lab, what it means, where to go",
+      "Two tested templates: a reverse proxy and a single-page app",
+      "The lab: every config and script, plus the raw output",
+    ],
+    measured: [
+      "A stopped backend gave 504 after 60 seconds, not a quick 502",
+      "nginx kept sending traffic to a dead container's old IP",
+      "A 3 s timeout with two upstreams made the user wait 6.02 s",
+      "1,048,576 bytes uploaded fine. 1,048,577 got 413",
+      "The usual SPA fix served index.html for a missing JS file",
+    ],
+    tested: "nginx 1.27.5, Node 22, curl 8.7.1, Docker Engine 29.9.2",
+    forWho: "Devs who put nginx in front of their app, juniors who inherited a server, anyone staring at a 502 with no idea which side broke.",
+  },
+  gateway: {
+    slug: "ingress-nginx-to-gateway-api",
+    title: "Ingress NGINX to Gateway API: the tested migration runbook",
+    intro: [
+      "ingress-nginx stopped getting releases and security fixes in March 2026. If you still run it, you have to move. ingress2gateway makes it look like one command. It isn't.",
+      "11 production-style Ingresses went through ingress2gateway and onto Envoy Gateway. The same 16 checks ran before and after. As converted: 8 same, 1 better, 7 broke. After 7 hand-written fixes, 16 of 16.",
+    ],
+    inside: [
+      "Two commands to check if you're affected",
+      "A command that lists every annotation you use, and what the converter does with each",
+      "The scoreboard: 16 checks, before, as converted, after the fixes",
+      "4 findings with evidence and 8 smaller differences",
+      "The fix YAML, and the order to apply it",
+      "A cutover plan with DNS weights and rollback",
+      "The probe script and the full lab folder",
+    ],
+    measured: [
+      "Basic auth was dropped: the admin page answered 200 with no password",
+      "A 3 s timeout became 50 s after conversion",
+      "ingress-nginx leaked settings between Ingresses sharing a Service",
+      "A leftover admission webhook blocked every new Ingress",
+    ],
+    tested: "kind, Kubernetes v1.37.0, ingress-nginx v1.15.1, ingress2gateway v1.2.0, Envoy Gateway v1.9.2, Gateway API v1.6.1",
+    forWho: "Platform and DevOps engineers who still run ingress-nginx in production and have to move it without an incident.",
+  },
+  sampler: {
+    slug: "kubernetes-break-fix-free",
+    title: "Kubernetes Break-Fix free sampler: CrashLoopBackOff and ImagePullBackOff",
+    intro: [
+      "Five pages from the Kubernetes guide, free. Pay nothing, or what you like.",
+      "One thing from it: a pod stuck in a crash loop still reports PHASE Running. One command shows how every pod in a namespace last died, and it's on page 3.",
+    ],
+    inside: [
+      "How to read the STATUS column, and which chart each value sends you to",
+      "CrashLoopBackOff and its disguises (Error, Completed, RunContainerError), with the real output",
+      "ImagePullBackOff: read the error line from the right-hand end",
+      "The 14 kubectl commands on one page",
+    ],
+    measured: [
+      "A crash-looping pod still said PHASE Running",
+      "kubectl logs --previous failed until the pod was in back-off",
+    ],
+    tested: "kind, Kubernetes v1.37.0",
+    forWho: "Anyone who wants to see how the full guide works before paying for it.",
+    note: "Free. Gumroad asks for an email, that's all.",
+  },
+};
