@@ -174,6 +174,11 @@ export default async function ShopItemPage({
             </ul>
             <p className="eyebrow mt-8">Tested on</p>
             <p className="mt-2 mono t-sm text-[var(--mid)]">{d.tested}</p>
+            {d.repo ? (
+              <p className="mt-3 t-sm">
+                <a href={d.repo} className="link-u" target="_blank" rel="noopener">Run the lab yourself on GitHub</a>
+              </p>
+            ) : null}
             <p className="eyebrow mt-6">For</p>
             <p className="mt-2 text-[var(--mid)]">{d.forWho}</p>
             {!free && d.note ? (

@@ -10,6 +10,7 @@ export type ShopDetail = {
   tested: string;
   forWho: string;
   note?: string;
+  repo?: string;
 };
 
 export const DETAILS: Record<string, ShopDetail> = {
@@ -61,6 +62,7 @@ export const DETAILS: Record<string, ShopDetail> = {
     tested: "4 Dec 2026, Flutter 3.41.2, Android SDK 36, JDK 23, macOS arm64",
     forWho: "Flutter devs shipping their first Android release, and anyone who inherited a signing setup nobody explained.",
     note: "No email, no signup.",
+    repo: "https://github.com/DeepBoda/flutter-release-signing-lab",
   },
   apple: {
     slug: "apple-release",
@@ -205,5 +207,6 @@ export const DETAILS: Record<string, ShopDetail> = {
     tested: "kind, Kubernetes v1.37.0",
     forWho: "Anyone who wants to see how the full guide works before paying for it.",
     note: "No email, no signup.",
+    repo: "https://github.com/DeepBoda/kubernetes-crashloop-lab",
   },
 };
