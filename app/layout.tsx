@@ -123,7 +123,7 @@ const jsonLd = {
     SITE.linkedin,
     "https://github.com/DeepBoda",
     "https://x.com/Deep__Boda",
-    "https://www.quora.com/profile/Deep-Boda-6",
+    "https://www.quora.com/profile/Deep-Boda-6", "https://dev.to/deepboda", "https://medium.com/@deepboda",
   ],
   knowsAbout: [
     "Kubernetes",
