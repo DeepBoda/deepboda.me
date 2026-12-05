@@ -49,6 +49,21 @@ export const SHOP: ShopItem[] = [
     tint: "var(--l6)",
   },
   {
+    id: "apple",
+    name: "Apple Release: Signed, Notarized, Shipped",
+    what: "iOS release, macOS notarization, and the certificates behind both. Apple's original Developer ID certificate authority expires on 1 Feb 2027.",
+    found: [
+      "A brand new Flutter app wouldn't build on Xcode 27.2",
+      "macOS refused the .p12 that OpenSSL 3 exports by default",
+      "The usual Podfile fix left 9 settings at iOS 13.0",
+    ],
+    price: "$15",
+    pages: "14 pages + lab",
+    buy: `${STORE}/l/apple-release`,
+    img: "/shop/apple.webp",
+    tint: "var(--l3)",
+  },
+  {
     id: "k8s",
     name: "Kubernetes Break-Fix Field Guide",
     what: "CrashLoopBackOff, Pending, ImagePullBackOff, OOMKilled, 502 and 504 at the ingress, HPA that does not scale, a dead node.",

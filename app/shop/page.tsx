@@ -5,7 +5,7 @@ import { SHOP, STORE } from "@/lib/shop";
 export const metadata: Metadata = {
   title: "Shop: field guides from things I broke on purpose",
   description:
-    "Kubernetes, Docker and Nginx break-fix guides, a Gateway API migration runbook and a free Play Store release guide. Real errors from a real lab, lab included.",
+    "Kubernetes, Docker and Nginx break-fix guides, a Gateway API runbook, Apple signing and notarization, a free Play Store guide. Real lab errors, lab included.",
   alternates: { canonical: `${SITE.url}/shop` },
   openGraph: {
     title: "Shop: field guides from things I broke on purpose",
