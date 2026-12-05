@@ -85,12 +85,17 @@ export default function Nav() {
     );
     if (!open) return;
     const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    /* phones scroll <html>, not <body>, so both get locked */
+    const root = document.documentElement;
     const prev = document.body.style.overflow;
+    const prevRoot = root.style.overflow;
     document.body.style.overflow = "hidden";
+    root.style.overflow = "hidden";
     window.addEventListener("keydown", key);
     panelRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = prev;
+      root.style.overflow = prevRoot;
       window.removeEventListener("keydown", key);
     };
   }, [open]);
@@ -238,7 +243,17 @@ export default function Nav() {
              it is tabIndex -1 and unreachable by keyboard, so the ring would
              only ever be a stray accent line across the panel */
           tabIndex={-1}
-          style={{ outline: "none" }}
+          /* taller than a short phone screen, so it scrolls inside itself.
+             the page behind is locked and Lenis is stopped, so without this
+             the last links sit below the fold with nothing that scrolls.
+             data-lenis-prevent keeps Lenis from eating the touch/wheel here. */
+          data-lenis-prevent
+          style={{
+            outline: "none",
+            maxHeight: "calc(100dvh - var(--nav-h) - 24px)",
+            overflowY: "auto",
+            overscrollBehavior: "contain",
+          }}
           className={`nav-sheet pointer-events-auto px-4 pb-4 pt-1 transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open
               ? "opacity-100 translate-y-0 scale-100"
