@@ -15,6 +15,18 @@ export type Post = {
  */
 export const POSTS: Post[] = [
   {
+    slug: "zipalign-16kb-said-ok",
+    title: "zipalign said Verification successful. The library was 4 KB.",
+    summary:
+      "Play blocks updates without 16 KB page support from 1 Feb 2027. I put a 4 KB native lib in a Flutter app. Build and zipalign passed. One command caught it.",
+    date: "2026-12-05",
+    read: "4 min",
+    tags: ["Android", "Flutter", "Play Store", "CI/CD"],
+    image: "/writing/zipalign-16kb-said-ok.webp",
+    imageAlt:
+      "A zipped manila folder labelled app-release.apk with a green VERIFIED zipalign -P 16 stamp, and a magnifying glass over it reading libold4k.so align 2**12, next to a terminal showing zipalign Verification successful and llvm-objdump align 2**12.",
+  },
+  {
     slug: "crashloop-says-running",
     title: "Five broken pods. Kubernetes said Running for all five.",
     summary:

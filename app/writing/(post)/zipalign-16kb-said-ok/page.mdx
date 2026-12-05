@@ -1,0 +1,108 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug } from "@/lib/posts";
+
+export const metadata = {
+  title: postBySlug("zipalign-16kb-said-ok").title,
+  description: postBySlug("zipalign-16kb-said-ok").summary,
+  alternates: { canonical: "https://deepboda.in/writing/zipalign-16kb-said-ok" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/zipalign-16kb-said-ok",
+    title: postBySlug("zipalign-16kb-said-ok").title,
+    description: postBySlug("zipalign-16kb-said-ok").summary,
+    images: ["/og/zipalign-16kb-said-ok.png"],
+  },
+};
+
+<ArticleHeader slug="zipalign-16kb-said-ok" />
+
+From 1 Feb 2027, Google Play won't let you release an update that doesn't support 16 KB memory pages. That's for apps targeting Android 15 and up, which is everyone updating now.
+
+Google's page lists a few ways to check. One is `zipalign`, and the page says the last line "will say 'Verification successful' if all of the shared libraries are aligned correctly."
+
+So I built a library that is not aligned for 16 KB, on purpose, put it in a Flutter app, and ran that check.
+
+```
+$ zipalign -c -P 16 -v 4 app-arm64-v8a-release.apk
+  245760 lib/arm64-v8a/libapp.so (OK)
+ 3407872 lib/arm64-v8a/libflutter.so (OK)
+14729216 lib/arm64-v8a/libold4k.so (OK)
+Verification successful
+```
+
+Then I looked inside the same library:
+
+```
+$ llvm-objdump -p libold4k.so | grep LOAD | awk '{print $2, $3, $NF}'
+off 0x0000000000000000 2**12
+off 0x0000000000000570 2**12
+off 0x0000000000000640 2**12
+```
+
+`2**12` is 4 KB. Google's own rule for this check: nothing below `2**14`.
+
+## zipalign checks the zip, not the library
+
+There are two different alignments here.
+
+`zipalign -P 16` checks where each `.so` starts inside the APK. `14729216` is exactly 899 × 16384, so it says OK. It never opens the library.
+
+The one that fails you is inside the `.so`: the alignment of its LOAD segments. The linker sets it when the library is built. No packaging step changes it later.
+
+So "Verification successful" only tells you the zip is laid out right. A 4 KB library can sit in a perfectly aligned zip.
+
+## Nothing else warned either
+
+I ran a clean build of the app with that library in it. Flutter 3.41.2, AGP 8.11.1.
+
+```
+$ flutter build appbundle --release
+✓ Built build/app/outputs/bundle/release/app-release.aab (38.7MB)
+```
+
+Exit 0. 17 lines of output, and none of them mention 16 KB or page size. The 4 KB library went into the bundle as is.
+
+## Where 4 KB libraries come from
+
+Same one-line C file, built with every NDK on my Mac, default flags:
+
+```
+libdemo-ndk26-1.10909125.so: 2**12
+libdemo-ndk27-0.12077973.so: 2**12
+libdemo-ndk27-1.12297006.so: 2**12
+libdemo-ndk28-2.13676358.so: 2**14
+```
+
+Google's page says the same: r28 and higher align for 16 KB by default, r27 and lower need `-Wl,-z,max-page-size=16384`.
+
+A fresh Flutter app is fine. Its own `libapp.so` and `libflutter.so` came out at `2**16`, which is 64 KB and passes. Pure Java or Kotlin apps are fine too, Google says. The risk is the native library you added: a plugin, an SDK, a prebuilt `.so` somebody built with NDK 27 or older.
+
+## The check I run now
+
+On the bundle you upload, not the APK:
+
+```sh
+OBJDUMP=$ANDROID_HOME/ndk/<version>/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump
+unzip -o -q app-release.aab 'base/lib/*' -d /tmp/aab
+for so in /tmp/aab/base/lib/arm64-v8a/*.so /tmp/aab/base/lib/x86_64/*.so; do
+  echo "$so: $($OBJDUMP -p $so | grep LOAD | awk '{print $NF}' | sort -u)"
+done
+```
+
+On my lab bundle:
+
+```
+/tmp/aab/base/lib/arm64-v8a/libapp.so: 2**16
+/tmp/aab/base/lib/arm64-v8a/libflutter.so: 2**16
+/tmp/aab/base/lib/arm64-v8a/libold4k.so: 2**12
+```
+
+`2**14` or `2**16` passes. `2**12` is the one to chase down.
+
+If it's your own code, build it with NDK r28 or newer, or add the linker flags on older ones. If it came from an SDK, update the SDK. Rebuilding your app doesn't fix a library you didn't build.
+
+What I didn't test: a real upload to Play, or running the app on a 16 KB device. This is about the checks before that.
+
+This check is one of the four I run on every bundle in [Play Store Release: Signed Right](/shop/play-store-release), with signing, versionCode and targetSdk, and download size. It's free.
+
+**Sources:** [Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes) (Android Developers).
