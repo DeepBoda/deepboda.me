@@ -15,6 +15,54 @@ export type Post = {
  */
 export const POSTS: Post[] = [
   {
+    slug: "crashloop-says-running",
+    title: "Five broken pods. Kubernetes said Running for all five.",
+    summary:
+      "I broke five Deployments on purpose. PHASE said Running for every one. The reason is in Last State, and the exit code tells you where to look next.",
+    date: "2026-12-05",
+    read: "4 min",
+    tags: ["Kubernetes", "Debugging", "SRE"],
+    image: "/writing/crashloop-says-running.webp",
+    imageAlt:
+      "A clipboard with five pod names, each stamped RUNNING in green, and a handwritten red note that says restarts 5, above a terminal listing the real last state of each pod: OOMKilled 137, Completed 0, Error 1, StartError 128.",
+  },
+  {
+    slug: "flutter-release-debug-key",
+    title: "My Flutter release build passed. It was signed with the debug key.",
+    summary:
+      "flutter build appbundle --release, green tick, 38.7 MB. keytool said CN=Android Debug. How it happens on CI, and four lines of Gradle that stop it.",
+    date: "2026-12-05",
+    read: "4 min",
+    tags: ["Flutter", "Android", "CI/CD", "Play Store"],
+    image: "/writing/flutter-release-debug-key.webp",
+    imageAlt:
+      "A parcel stamped RELEASE with a green tick, wearing a visitor badge that reads CN=Android Debug, next to a terminal showing keytool output for app-release.aab.",
+  },
+  {
+    slug: "nginx-502-five-kinds",
+    title: "Five kinds of 502. The error log names each one.",
+    summary:
+      "I broke nginx five ways until I had five different 502s. Each leaves its own line in error.log. The stale IP one looked like a refused port while the app was fine.",
+    date: "2026-12-05",
+    read: "5 min",
+    tags: ["Nginx", "Docker", "Debugging"],
+    image: "/writing/nginx-502-five-kinds.webp",
+    imageAlt:
+      "Five sticky notes labelled A to E, each with one nginx error.log line: connection refused, upstream prematurely closed, too big header, host not found, and a refused connection to a stale IP.",
+  },
+  {
+    slug: "docker-image-1-88-gb",
+    title: "Same Express app. 1.88 GB, then 244 MB.",
+    summary:
+      "One small app built seven ways. The base image, a missing .dockerignore and dev tools in production, each measured. 158 MB of the final image is Node itself.",
+    date: "2026-12-05",
+    read: "4 min",
+    tags: ["Docker", "Node.js", "CI/CD"],
+    image: "/writing/docker-image-1-88-gb.webp",
+    imageAlt:
+      "Seven horizontal bars drawn to scale, from node:22 without a .dockerignore at 1.88 GB down to alpine multi-stage at 244 MB, with a handwritten note that the app itself is 16.4 kB.",
+  },
+  {
     slug: "developer-id-1-feb-2027",
     title: "Old Developer ID certificates die on 1 Feb 2027. Here's how to check yours.",
     summary:
