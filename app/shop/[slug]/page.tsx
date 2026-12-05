@@ -18,6 +18,19 @@ const READ_TAGS: Record<string, string[]> = {
   bundle: ["Kubernetes", "Docker", "Nginx"],
 };
 
+function Downloads({ files }: { files: { label: string; href: string; size: string }[] }) {
+  return (
+    <>
+      {files.map((f, i) => (
+        <a key={f.href} href={f.href} download className={i === 0 ? "btn-primary" : "btn"}>
+          {f.label}
+          <span className="mono t-xs opacity-70">{f.size}</span>
+        </a>
+      ))}
+    </>
+  );
+}
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -58,6 +71,7 @@ export default async function ShopItemPage({
   if (!f) notFound();
   const { item, d } = f;
   const free = item.price === "Free";
+  const files = free ? item.files : undefined;
   const url = `${SITE.url}/shop/${slug}`;
   const others = SHOP.filter((p) => p.id !== item.id);
   const readTags = READ_TAGS[item.id] ?? [];
@@ -74,7 +88,7 @@ export default async function ShopItemPage({
       brand: { "@type": "Brand", name: "Deep Boda" },
       offers: {
         "@type": "Offer",
-        url: item.buy,
+        url: files ? url : item.buy,
         price: free ? "0" : item.price.replace("$", ""),
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
@@ -113,14 +127,24 @@ export default async function ShopItemPage({
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4 reveal">
           <span className="shop-price">{item.price}</span>
-          <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
-            {free ? "Get it free" : "Buy on Gumroad"}
-            <span aria-hidden="true">→</span>
-          </a>
+          {files ? (
+            <Downloads files={files} />
+          ) : (
+            <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
+              Buy on Gumroad
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
           <span className="mono t-xs text-[var(--soft)]">
             {free ? d.note : "Cards, PayPal and UPI · lower price in India"}
           </span>
         </div>
+        {files ? (
+          <p className="mt-4 t-sm text-[var(--soft)] reveal">
+            Want an email when it gets updated?{" "}
+            <a href={item.buy} className="link-u" target="_blank" rel="noopener">Get it on Gumroad</a> instead.
+          </p>
+        ) : null}
       </section>
 
       <div className="wrap pb-16" style={{ ["--tint" as string]: item.tint }}>
@@ -159,10 +183,14 @@ export default async function ShopItemPage({
         </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-4">
-          <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
-            {free ? "Get it free" : `Buy for ${item.price}`}
-            <span aria-hidden="true">→</span>
-          </a>
+          {files ? (
+            <Downloads files={files} />
+          ) : (
+            <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
+              {`Buy for ${item.price}`}
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
           <Link href="/shop" className="btn">All guides</Link>
         </div>
 

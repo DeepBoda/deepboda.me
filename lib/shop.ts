@@ -13,6 +13,8 @@ export type ShopItem = {
   img: string;
   tint: string;
   best?: boolean;
+  /* Free guides are downloaded straight from this site, no email asked. */
+  files?: { label: string; href: string; size: string }[];
 };
 
 export const STORE = "https://deepboda.gumroad.com";
@@ -45,6 +47,10 @@ export const SHOP: ShopItem[] = [
     price: "Free",
     pages: "8 pages + lab",
     buy: `${STORE}/l/play-store-release-free`,
+    files: [
+      { label: "Download the PDF", href: "/free/play-store-release-signed-right.pdf", size: "8 pages, 1 MB" },
+      { label: "PDF + lab", href: "/free/play-store-release-signed-right-with-lab.zip", size: "zip, 0.6 MB" },
+    ],
     img: "/shop/play.webp",
     tint: "var(--l6)",
   },
@@ -131,6 +137,10 @@ export const SHOP: ShopItem[] = [
     price: "Free",
     pages: "sampler",
     buy: `${STORE}/l/k8s-break-fix-free`,
+    files: [
+      { label: "Download the PDF", href: "/free/kubernetes-break-fix-free-sampler.pdf", size: "1 MB" },
+      { label: "Lab YAML", href: "/free/kubernetes-break-fix-sampler-lab.zip", size: "zip, 6 KB" },
+    ],
     img: "/shop/sampler.webp",
     tint: "var(--l6)",
   },

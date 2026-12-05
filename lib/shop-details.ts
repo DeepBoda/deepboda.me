@@ -60,7 +60,7 @@ export const DETAILS: Record<string, ShopDetail> = {
     ],
     tested: "4 Dec 2026, Flutter 3.41.2, Android SDK 36, JDK 23, macOS arm64",
     forWho: "Flutter devs shipping their first Android release, and anyone who inherited a signing setup nobody explained.",
-    note: "Free. Gumroad asks for an email, that's all.",
+    note: "No email, no signup.",
   },
   apple: {
     slug: "apple-release",
@@ -204,6 +204,6 @@ export const DETAILS: Record<string, ShopDetail> = {
     ],
     tested: "kind, Kubernetes v1.37.0",
     forWho: "Anyone who wants to see how the full guide works before paying for it.",
-    note: "Free. Gumroad asks for an email, that's all.",
+    note: "No email, no signup.",
   },
 };
