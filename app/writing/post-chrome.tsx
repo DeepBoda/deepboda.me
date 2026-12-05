@@ -110,7 +110,7 @@ export function ShopNudge() {
   const path = usePathname().replace(/\/+$/, "");
   const post = sortedPosts().find((p) => `/writing/${p.slug}` === path);
   if (!post) return null;
-  const id = post.tags.includes("Kubernetes") ? "k8s" : "bundle";
+  const id = post.tags.includes("Kubernetes") ? "k8s" : post.tags.includes("Apple") ? "apple" : "bundle";
   const item = SHOP.find((s) => s.id === id);
   if (!item) return null;
 

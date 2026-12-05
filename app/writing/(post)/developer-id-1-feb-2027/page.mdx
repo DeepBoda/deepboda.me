@@ -1,0 +1,129 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug } from "@/lib/posts";
+
+export const metadata = {
+  title: postBySlug("developer-id-1-feb-2027").title,
+  description: postBySlug("developer-id-1-feb-2027").summary,
+  alternates: { canonical: "https://deepboda.in/writing/developer-id-1-feb-2027" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/developer-id-1-feb-2027",
+    title: postBySlug("developer-id-1-feb-2027").title,
+    description: postBySlug("developer-id-1-feb-2027").summary,
+    images: ["/og/developer-id-1-feb-2027.png"],
+  },
+};
+
+<ArticleHeader slug="developer-id-1-feb-2027" />
+
+Apple's original Developer ID certificate authority expires on 1 February 2027. I pulled the certificate from Apple's own site to get the exact time:
+
+```
+$ openssl x509 -inform DER -in DeveloperIDCA.cer -noout -subject -enddate
+subject=CN=Developer ID Certification Authority, OU=Apple Certification Authority, O=Apple Inc., C=US
+notAfter=Feb  1 22:12:15 2027 GMT
+```
+
+That's about 3:42 AM on 2 Feb if you're in India.
+
+What Apple says happens then, from their news post of 1 October 2026:
+
+- Developer ID certificates issued by it stop working.
+- `.pkg` installers signed with those certificates won't install anymore.
+- Apps that were notarized and carry a secure timestamp keep working.
+
+The replacement is the G2 authority, valid until September 2031. But G2 certificates themselves expire every year. So this isn't a one time fix. It becomes a yearly job.
+
+## I checked my own Mac first
+
+13 apps in my Applications folder are signed with Developer ID. All 13 come from the old authority. One of them was signed on 25 November 2026, ten days before I wrote this.
+
+All 13 also have a secure timestamp, so by Apple's rule they keep working. But if you ship Mac software, the question is about your own builds, not mine.
+
+## Don't trust the Authority line
+
+This is the part that caught me. The usual check is `codesign -dvvv`. Here's what it prints for an app signed from the old authority:
+
+```
+Authority=Developer ID Application: <vendor>
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Timestamp=25 Nov 2026 at 08:29:29
+```
+
+And here are both of Apple's intermediates side by side:
+
+```
+old: CN=Developer ID Certification Authority, OU=Apple Certification Authority
+G2:  CN=Developer ID Certification Authority, OU=G2
+```
+
+Same name. Only the OU is different, and `codesign` only shows the name. So the Authority line looks exactly the same for an old app and a G2 app. You have to pull the certificate out.
+
+## Check 1: an app you already shipped
+
+```
+codesign -d --extract-certificates Old.app
+openssl x509 -inform DER -in codesign1 -noout -subject -enddate
+```
+
+`codesign1` is the middle certificate in the chain. If it says `OU=Apple Certification Authority` and `notAfter=Feb  1 22:12:15 2027`, it's the old one. `OU=G2` means you're fine for now.
+
+Then look at the timestamp:
+
+```
+codesign -dvvv Old.app 2>&1 | grep -E '^Timestamp|Signed Time'
+```
+
+`Timestamp=` is Apple's timestamp server vouching for when it was signed. `Signed Time=` is just your Mac's clock, and it doesn't count. Xcode only adds the real timestamp when you archive and export. In my lab, plain `codesign` gave Signed Time and `codesign --timestamp` gave Timestamp. So in any script of your own, pass `--timestamp` every time.
+
+## Check 2: the certificate you sign with today
+
+On the Mac that builds your releases:
+
+```
+security find-certificate -a -c "Developer ID Application" -p | openssl x509 -noout -issuer -enddate
+```
+
+On CI, where the certificate usually lives as a base64 `.p12` in a secret:
+
+```
+echo "$P12_BASE64" | base64 --decode > cert.p12
+openssl pkcs12 -in cert.p12 -nokeys -passin pass:"$P12_PASSWORD" | openssl x509 -noout -issuer -enddate
+```
+
+Two things I hit testing this on my own lab files:
+
+- An older `.p12` made with `-legacy` failed with `Could not find certificate` and an `unsupported` error on OpenSSL 3.6. Add `-legacy` to the `pkcs12` command and it reads fine.
+- When you point `security` at a keychain file, give the full path. With a relative path it found nothing. With `$PWD/lab.keychain-db` it worked.
+
+There's also a shortcut. Apple says no certificate can outlive the authority that issued it. So if your certificate expires after 1 February 2027, it's G2 by definition.
+
+## What to do with what you found
+
+| What you found | What happens | Do this |
+| --- | --- | --- |
+| Old authority, notarized, has `Timestamp=` | Keeps working, per Apple | New builds need a G2 certificate |
+| Old authority, no `Timestamp=` | Not covered by Apple's promise | Re-sign with G2, add `--timestamp`, notarize again |
+| `.pkg` signed from the old authority | Stops installing on 1 Feb | Re-sign with a G2 Developer ID Installer certificate |
+| G2 | Fine | Put the yearly expiry in your calendar, and in your CI secret rotation |
+
+## Making the G2 certificate
+
+- Only the Account Holder can create Developer ID certificates. An admin can too, if they've been given cloud-managed Developer ID access. A developer role can't, however senior.
+- You can have up to 5 Developer ID Application and 5 Developer ID Installer certificates per team.
+- Pick G2 when you create it. Apple's post says that if you don't, you may get another certificate from the old authority, and that one dies in February too.
+- Back up the private key as a `.p12` before you do anything else. The certificate is public. The key only lives on the Mac that made the request.
+- Then update the `.p12` secret in CI, and set a reminder for 11 months from now.
+
+## Sources
+
+Read on 5 December 2026:
+
+- [Apple Developer news, 1 October 2026](https://developer.apple.com/news/?id=w4atic4c)
+- [Developer ID intermediate certificate](https://developer.apple.com/support/developer-id-intermediate-certificate/)
+- [Create Developer ID certificates](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)
+- [Resolving common notarization issues](https://developer.apple.com/documentation/security/resolving-common-notarization-issues)
+- [Apple's intermediate certificates](https://www.apple.com/certificateauthority/), where both `.cer` files come from
+
+The `codesign`, `openssl` and `security` output above is from my Mac on macOS 27.0.1, OpenSSL 3.6.0.

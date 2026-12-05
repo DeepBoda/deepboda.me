@@ -15,6 +15,18 @@ export type Post = {
  */
 export const POSTS: Post[] = [
   {
+    slug: "developer-id-1-feb-2027",
+    title: "Old Developer ID certificates die on 1 Feb 2027. Here's how to check yours.",
+    summary:
+      "Apple's old Developer ID authority expires 1 Feb 2027, and codesign shows the same name for old and G2. Two checks: apps you shipped, and your CI cert.",
+    date: "2026-12-05",
+    read: "5 min",
+    tags: ["macOS", "Code signing", "CI/CD", "Apple"],
+    image: "/writing/developer-id-1-feb-2027.webp",
+    imageAlt:
+      "A desk calendar torn to 1 February 2027 with the date circled in red, next to a terminal showing that Apple's old and G2 Developer ID intermediates share the same common name and differ only in OU.",
+  },
+  {
     slug: "three-lakh-api-calls",
     title: "Ten API calls. Three of them were the same question.",
     summary:
