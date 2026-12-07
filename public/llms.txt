@@ -2,6 +2,8 @@
 
 > Senior DevOps and full-stack engineer in Gujarat, India. Four and a half years running production on AWS: Kubernetes on EKS, ECS microservices, Terraform, CI/CD on Jenkins, GitHub Actions and ArgoCD, Prometheus and Grafana, plus the Node.js, Next.js and React on top. Available immediately, remote or Gujarat.
 
+Also takes projects: DevOps and cloud setup on AWS, Flutter apps for Android and iOS, Next.js web apps and SaaS, Node.js APIs, AI features on the OpenAI API, and one week infrastructure audits. See https://deepboda.in/services
+
 Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
 
 ## Pages

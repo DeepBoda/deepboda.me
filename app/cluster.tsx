@@ -161,9 +161,9 @@ function Pods({ pods, tint }: { pods: Phase[]; tint: string }) {
 }
 
 function Row({
-  kind, name, note, right, pods, tint, children,
+  kind, name, note, right, pods, tint, children, mark,
 }: {
-  kind: Kind; name: string; note?: string; right?: string;
+  kind: Kind; name: string; note?: string; right?: string; mark?: string;
   pods?: Phase[]; tint?: string;
   children?: { kind: Kind; text: string }[];
 }) {
@@ -194,8 +194,18 @@ function Row({
       </div>
 
       {pods && tint && (
-        <div className="mt-2 ml-[3px]">
+        <div className="mt-2 ml-[3px] flex flex-wrap items-center gap-x-2 gap-y-1 [&>:first-child]:shrink-0">
           <Pods pods={pods} tint={tint} />
+          {/* a pen note on the figure: this is the row the lede talks about */}
+          {mark && (
+            <span className="cl-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 20">
+                <path d="M38 12 C28 4 16 16 4 9" />
+                <path d="M4 9 l8 -4 M4 9 l6 7" />
+              </svg>
+              {mark}
+            </span>
+          )}
         </div>
       )}
 
@@ -288,6 +298,7 @@ export default function Cluster() {
           right={`${f.realtime.filter((p) => p !== "pending").length} / ${f.realtime.length}`}
           pods={f.realtime}
           tint="var(--l4)"
+          mark="only this one moves"
           children={[
             { kind: "rs", text: "realtime-5b1a" },
             { kind: "hpa", text: `${f.hpaNote} · cpu ${f.hpaCpu}%` },

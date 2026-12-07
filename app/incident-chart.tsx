@@ -53,7 +53,8 @@ export default function IncidentChart() {
               {r.label}
             </span>
 
-            <span className="relative h-8 rounded-md bg-[var(--hair)] overflow-hidden">
+            <span className="relative">
+            <span className="relative block h-8 rounded-md bg-[var(--hair)] overflow-hidden">
               <span
                 className="absolute inset-y-0 left-0 rounded-md transition-[width] duration-[900ms] ease-out"
                 style={{
@@ -63,6 +64,24 @@ export default function IncidentChart() {
                   transitionDelay: `${i * 90}ms`,
                 }}
               />
+            </span>
+            {/* marked up by hand: the smallest bar is the point of the chart */}
+            {r.hero && (
+              <>
+                <svg
+                  className="ic-ring"
+                  viewBox="0 0 100 40"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  style={{ width: `calc(${(r.min / MAX) * 100}% + 26px)` }}
+                >
+                  <path d="M10 24 C6 10 40 3 72 5 C95 7 98 31 70 36 C44 40 5 38 4 23 C3 15 14 7 30 6" />
+                </svg>
+                <span className="ic-note" style={{ left: `calc(${(r.min / MAX) * 100}% + 30px)` }} aria-hidden="true">
+                  the fix. 6 of 131 min
+                </span>
+              </>
+            )}
             </span>
 
             <span

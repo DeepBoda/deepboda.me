@@ -1,4 +1,5 @@
 import { PRINCIPLES } from "@/lib/content";
+import { RoughNum } from "./doodles";
 
 /**
  * Six lines of what I actually believe about running production. Every one of
@@ -21,12 +22,8 @@ export default function Principles() {
         <ol className="mt-14 grid md:grid-cols-2 gap-x-12 gap-y-9">
           {PRINCIPLES.map((p, i) => (
             <li key={p.rule} className="reveal flex gap-5">
-              <span
-                aria-hidden="true"
-                className="mono t-sm pt-1.5 shrink-0 w-7"
-                style={{ color: `var(${p.tint})` }}
-              >
-                {String(i + 1).padStart(2, "0")}
+              <span className="shrink-0" style={{ ["--tint" as string]: `var(${p.tint})` }}>
+                <RoughNum n={i + 1} tilt={[-8, 6, -4, 9, -6, 4][i]} />
               </span>
               <div className="min-w-0">
                 <p className="h4 font-semibold tracking-[-0.028em] leading-snug">

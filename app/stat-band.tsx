@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { StatSticker } from "./doodles";
 
 /**
  * Counts up once, when it scrolls into view. Nothing animates off-screen,
@@ -70,10 +71,11 @@ const STATS: Stat[] = [
   },
 ];
 
-function Card({ s, on }: { s: Stat; on: boolean }) {
+function Card({ s, on, k }: { s: Stat; on: boolean; k: number }) {
   const n = useCountUp(s.value, on && !s.text);
   return (
     <div className="stat-card" style={{ ["--tint" as string]: s.tint }}>
+      <StatSticker k={k} />
       <div className="flex items-center gap-2.5">
         <span className="tint-dot" style={{ ["--tint" as string]: s.tint }} />
         <span className="mono text-[var(--faint)]">{s.label}</span>
@@ -129,8 +131,8 @@ export default function StatBand() {
 
   return (
     <div ref={ref} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {STATS.map((s) => (
-        <Card key={s.label} s={s} on={on} />
+      {STATS.map((s, k) => (
+        <Card key={s.label} s={s} on={on} k={k} />
       ))}
     </div>
   );

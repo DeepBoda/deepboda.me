@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Inter, Instrument_Serif, Caveat } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { SITE } from "@/lib/content";
 import Nav from "./nav";
@@ -9,6 +9,7 @@ import UiEffects from "./ui-effects";
 import RevealFallback from "./reveal-fallback";
 import CommandPalette from "./command-palette";
 import RouteProgress from "./route-progress";
+import { DoodleDefs } from "./doodles";
 import "./globals.css";
 
 const inter = Inter({
@@ -27,10 +28,19 @@ const serif = Instrument_Serif({
   style: "italic",
 });
 
+/* Handwriting for the doodle notes only. Not preloaded: it is never above the fold. */
+const hand = Caveat({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-hand",
+  weight: ["500", "700"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} · Senior DevOps & Full-Stack Engineer · AWS, Kubernetes`,
+    default: `${SITE.name} · DevOps & Full-Stack Engineer · Apps, Web, SaaS`,
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
@@ -61,6 +71,18 @@ export const metadata: Metadata = {
     "Remote DevOps Engineer",
     "Amazon EKS",
     "Hire DevOps Engineer",
+    "DevOps Consultant India",
+    "AWS Consultant",
+    "Freelance DevOps Engineer",
+    "Flutter App Development",
+    "Hire Flutter Developer India",
+    "SaaS Development",
+    "Next.js Developer",
+    "Web App Development",
+    "OpenAI API Integration",
+    "Cloud Cost Audit",
+    "Kubernetes Course",
+    "DevOps Guides",
   ],
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
@@ -145,7 +167,23 @@ const jsonLd = {
     "Redis",
     "Linux",
     "Release Engineering",
+    "Flutter",
+    "SaaS Development",
+    "OpenAI API",
   ],
+  /* what a client can hire me for, same list as the home page */
+  makesOffer: [
+    "DevOps and cloud setup on AWS",
+    "Flutter mobile apps for Android and iOS",
+    "Web apps and SaaS with Next.js and Node.js",
+    "Backend and API development",
+    "AI features with the OpenAI API",
+    "Cloud and infrastructure audit",
+  ].map((name) => ({
+    "@type": "Offer",
+    itemOffered: { "@type": "Service", name, provider: { "@type": "Person", name: SITE.name } },
+    areaServed: "Worldwide",
+  })),
 };
 
 export default function RootLayout({
@@ -156,7 +194,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${serif.variable}`}
+      className={`${inter.variable} ${serif.variable} ${hand.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -180,6 +218,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <DoodleDefs />
         <RouteProgress />
         <SmoothScroll />
         <UiEffects />

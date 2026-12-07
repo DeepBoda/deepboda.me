@@ -3,12 +3,12 @@ import Link from "next/link";
 import { SITE } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "DevOps, AWS and app development services",
+  title: "DevOps, cloud, app, web and SaaS development services",
   description:
-    "One person who takes a product from an empty repo to both app stores and keeps it running. AWS, Kubernetes, backend and mobile. Projects, retainers, audits.",
+    "One person from an empty repo to both app stores, and keeps it running. AWS and Kubernetes, Flutter apps, Next.js web and SaaS, Node APIs, AI features, audits.",
   alternates: { canonical: `${SITE.url}/services` },
   openGraph: {
-    title: "DevOps, AWS and app development services",
+    title: "DevOps, cloud, app, web and SaaS development services",
     url: `${SITE.url}/services`,
     images: ["/og/services.png"],
   },
@@ -27,11 +27,11 @@ const CAPABILITIES = [
   {
     n: "02",
     tint: "--l5",
-    t: "Web apps and sites",
+    t: "Web apps, sites and SaaS",
     lead: "Next.js and React, fast by default.",
-    body: "Customer-facing sites, admin dashboards and internal tools. Server rendering where it earns its keep, static where it does not. I care about what the page weighs and what it costs to load, because that is usually the difference between a site people use and one they close.",
+    body: "Customer-facing sites, admin dashboards, internal tools, and SaaS products with login, roles, payments and a paid plan. Server rendering where it earns its keep, static where it does not. I care about what the page weighs and what it costs to load, because that is usually the difference between a site people use and one they close.",
     proof: "This site, built and documented",
-    tags: ["Next.js", "React", "TypeScript", "Tailwind", "CloudFront"],
+    tags: ["Next.js", "React", "TypeScript", "Tailwind", "Razorpay", "Stripe", "CloudFront"],
   },
   {
     n: "03",
@@ -53,6 +53,15 @@ const CAPABILITIES = [
   },
   {
     n: "05",
+    tint: "--l2",
+    t: "AI features",
+    lead: "Inside the product, with the costs worked out.",
+    body: "I have shipped the OpenAI API in two products: search where you describe the problem in plain words and get the tools that fit, and a photographed card that becomes a contact without retyping. The work is mostly around the model: the prompt, the cost per call, caching, and what the app does when the answer is wrong.",
+    proof: "OpenAI API in 2 shipped products",
+    tags: ["OpenAI API", "Node.js", "Prompt design", "Redis", "Elasticsearch"],
+  },
+  {
+    n: "06",
     tint: "--l1",
     t: "A whole product, from zero",
     lead: "Idea to live, without assembling a team.",

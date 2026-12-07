@@ -11,6 +11,9 @@ import NextUp from "./next-up";
 import Marquee from "./marquee";
 import HeroStack from "./hero-stack";
 import Bento from "./bento";
+import WorkWithMe from "./work-with-me";
+import GuidesStrip from "./guides-strip";
+import { HandNote } from "./doodles";
 
 const NODES = [
   { x: 60, label: "Browser", to: "edge" },
@@ -97,7 +100,8 @@ export default function Home() {
             Four and a half years as the DevOps and backend engineer behind live products.
             Kubernetes on AWS EKS serving millions of requests a day, ECS
             microservices behind a platform with 100,000+ users, and the
-            Node.js services running on top of all of it.
+            Node.js on top. I also build apps, websites and SaaS for clients,
+            and write lab guides on what breaks.
           </p>
 
           <div className="hero-ctas mt-8 flex flex-wrap items-center gap-3 reveal">
@@ -107,13 +111,8 @@ export default function Home() {
             >
               Get in touch
             </a>
-            <a
-              href={SITE.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn"
-            >
-              LinkedIn
+            <a href="#work-with-me" className="btn">
+              Start a project
             </a>
             <a
               href={SITE.cv}
@@ -125,7 +124,7 @@ export default function Home() {
                 PDF
               </span>
             </a>
-            <span className="sticker sm:ml-3">
+            <span className="sticker">
               <span className="relative flex w-2 h-2" aria-hidden="true">
                 <span className="absolute inline-flex w-full h-full rounded-full bg-[var(--accent)] opacity-60 motion-safe:animate-ping" />
                 <span className="relative inline-flex w-2 h-2 rounded-full bg-[var(--accent)]" />
@@ -166,6 +165,8 @@ export default function Home() {
 
         <Marquee />
 
+        <WorkWithMe />
+
         {/* ---------------- STATS ---------------- */}
         <section className="section" aria-label="Scale">
           <div className="wrap">
@@ -174,6 +175,8 @@ export default function Home() {
         </section>
 
         <Bento />
+
+        <GuidesStrip />
 
         {/* ---------------- THE PATH ---------------- */}
         <section id="path" className="section">
@@ -299,7 +302,10 @@ export default function Home() {
             <h2 className="h2 mt-4 max-w-[18ch] reveal">{RELEASE.title}</h2>
             <p className="lede mt-5 max-w-[58ch] reveal">{RELEASE.body}</p>
 
-            <div className="mt-12 space-y-4">
+            <HandNote dir="down" className="rel-note mt-10">
+              02 is the signing step, in all three
+            </HandNote>
+            <div className="mt-1 space-y-4">
               {RELEASE.lanes.map((lane, li) => (
                 <div
                   key={lane.name}
@@ -320,7 +326,7 @@ export default function Home() {
                       return (
                         <li key={step} className="flex items-center">
                           <span
-                            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg border t-sm font-medium whitespace-nowrap"
+                            className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-lg border t-sm font-medium whitespace-nowrap${i === 1 ? " rel-mark" : ""}`}
                             style={{
                               borderColor: last
                                 ? ["var(--l1)", "var(--l2)", "var(--l3)"][li]

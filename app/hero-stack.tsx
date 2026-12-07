@@ -1,4 +1,5 @@
 import { LAYERS } from "@/lib/content";
+import { HandNote } from "./doodles";
 
 /* The six layers as an exploded stack, in plain SVG so it costs no JavaScript.
    A request drops through the middle and each slab lights as it passes.
@@ -27,6 +28,7 @@ export default function HeroStack() {
 
   return (
     <figure className="hero-stack" aria-label="The six layers I run, from the edge down to the machine">
+      <HandNote dir="down-left" className="hs-note">tap a layer to jump</HandNote>
       <div className="hs-box">
         {slabs.map((s) => {
           const { y, i } = s;
