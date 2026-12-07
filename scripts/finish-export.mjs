@@ -78,6 +78,21 @@ if (i === -1) throw new Error("netlify.toml is missing the copy marker");
 // only the headers and redirects travel with the export, never the build block
 await writeFile(join(OUT, "netlify.toml"), toml.slice(i));
 
+// Cloudflare Pages ignores netlify.toml and reads out/_headers instead. Write it
+// from the same [[headers]] blocks, only on a Cloudflare build (CF_PAGES=1), so
+// Netlify never sees the headers twice.
+if (process.env.CF_PAGES) {
+  const blocks = [...toml.matchAll(/\[\[headers\]\]\s*\n\s*for = "([^"]+)"\s*\n\s*\[headers\.values\]\n([\s\S]*?)(?=\n\[\[|\n# -{5,}|$)/g)];
+  const lines = [];
+  for (const [, path, body] of blocks) {
+    lines.push(path);
+    for (const m of body.matchAll(/^\s*([A-Za-z-]+) = "(.*)"\s*$/gm)) lines.push(`  ${m[1]}: ${m[2]}`);
+  }
+  if (blocks.length < 4) throw new Error("could not read the header blocks from netlify.toml");
+  await writeFile(join(OUT, "_headers"), lines.join("\n") + "\n");
+  console.log(`cloudflare _headers: ${blocks.length} rules`);
+}
+
 console.log(
   `export finished: ${mirrored} directory index files, ${REDIRECTS.length} redirects`
 );
