@@ -25,7 +25,7 @@ export default function GuidesStrip() {
               I break things on purpose and write down what it printed.
             </h2>
             <p className="lede mt-5 max-w-[58ch] reveal">
-              Guides for Kubernetes, Docker, Nginx, and getting apps through
+              Guides for Linux, Kubernetes, Docker, Nginx, and getting apps through
               Play and the App Store. Every output in them came from a lab I
               ran, and the lab comes with the guide. {free} are free.
             </p>

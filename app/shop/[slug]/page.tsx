@@ -139,7 +139,7 @@ export default async function ShopItemPage({
             {free ? d.note : "Cards, PayPal and UPI · lower price in India"}
           </span>
         </div>
-        {files ? (
+        {files && item.buy ? (
           <p className="mt-4 t-sm text-[var(--soft)] reveal">
             Want an email when it gets updated?{" "}
             <a href={item.buy} className="link-u" target="_blank" rel="noopener">Get it on Gumroad</a> instead.

@@ -13,7 +13,8 @@ export type ShopItem = {
   img: string;
   tint: string;
   best?: boolean;
-  /* Free guides are downloaded straight from this site, no email asked. */
+  /* Free guides are downloaded straight from this site, no email asked.
+     buy is "" when a free guide has no Gumroad listing. */
   files?: { label: string; href: string; size: string }[];
 };
 
@@ -53,6 +54,25 @@ export const SHOP: ShopItem[] = [
     ],
     img: "/shop/play.webp",
     tint: "var(--l6)",
+  },
+  {
+    id: "linux",
+    name: "Linux A to Z",
+    what: "Free. 13 short lessons on one real Ubuntu server, broken on purpose: files to firewall, ports to cron. Plus rules for a real box and an A to Z page.",
+    found: [
+      "\"No space left\" on a disk that was 1% full",
+      "pkill -f killed the shell that ran it",
+      "A firewall drop took 5.003\u00a0s, a reject 0.0008\u00a0s",
+    ],
+    price: "Free",
+    pages: "21 pages + lab",
+    buy: "",
+    files: [
+      { label: "Download the PDF", href: "/free/linux-a-to-z.pdf", size: "21 pages, 2.3 MB" },
+      { label: "PDF + lab", href: "/free/linux-a-to-z-with-lab.zip", size: "zip, 1.6 MB" },
+    ],
+    img: "/shop/linux.webp",
+    tint: "var(--l3)",
   },
   {
     id: "apple",
