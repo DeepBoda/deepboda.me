@@ -27,7 +27,7 @@ Owner: CN=Android Debug, OU=Android, O=Android, L=Android, ST=Android, C=IN
 
 A release build, signed with the debug key.
 
-This was a lab. I took a fresh Flutter 3.41 app and broke Android release signing seven ways, one release build each. Four of the broken ones fail with an error. This one is the only broken setup that passes.
+This was a lab. I took a fresh Flutter 3.41 app and broke Android release signing 7 ways, one release build each. Four of the broken ones fail with an error. This one is the only broken setup that passes.
 
 ## Two ways to end up here
 
@@ -92,4 +92,4 @@ keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 
 Your name in `Owner:` is a pass. `CN=Android Debug` means stop.
 
-All seven setups, the four checks I run on every bundle (signer, versionCode and targetSdk, 16 KB page size, download size) and Play's December 2026 rules are in [Play Store Release: Signed Right](/shop/play-store-release). It's free.
+All 7 setups, the four checks I run on every bundle (signer, versionCode and targetSdk, 16 KB page size, download size) and Play's December 2026 rules are in [Play Store Release: Signed Right](/shop/play-store-release). It's free.

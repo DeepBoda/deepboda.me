@@ -8,8 +8,8 @@ export default function NotFound() {
         <p className="mono text-[var(--accent)]">404</p>
         <h1 className="h2 mt-4">This one is not here.</h1>
         <p className="lede mt-5">
-          Either it moved, or it never existed. Both happen. The difference is
-          usually whether anyone wrote it down.
+          Either it moved or it never existed. The writing page has
+          everything I have published, or just tell me what you were after.
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
           <Link

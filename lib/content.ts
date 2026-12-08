@@ -113,7 +113,7 @@ export const LAYERS: Layer[] = [
     layer: "The data",
     sub: "PostgreSQL · Redis · Elasticsearch",
     title: "Connections, not queries.",
-    body: "PostgreSQL on RDS with replicas, Redis on ElastiCache for caching and pub/sub, Elasticsearch powering search across large catalogues. Schema design, replication, caching strategy and query tuning that holds under sustained production load.",
+    body: "PostgreSQL on RDS with replicas, Redis on ElastiCache for caching and pub/sub, Elasticsearch powering search across large catalogues. Schema design, read replicas, what goes in Redis and what stays out, and the slow query that only shows up once the table gets big.",
     bite: "pool size × replicas quietly passes max_connections. It works perfectly right up until you scale out.",
     tools: ["PostgreSQL", "MySQL", "Redis", "Elasticsearch", "RDS"],
   },
@@ -125,7 +125,7 @@ export const LAYERS: Layer[] = [
     layer: "The machine",
     sub: "Linux · Nginx · PM2",
     title: "The boring floor everything else stands on.",
-    body: "Linux servers across the estate. Nginx reverse proxy with SSL termination and load balancing, PM2 process supervision, systemd units, log rotation, SSH access control and hardening. The layer nobody budgets for and everybody depends on.",
+    body: "Linux servers across the estate. Nginx reverse proxy with SSL termination and load balancing, PM2 process supervision, systemd units, log rotation, SSH access control and hardening.",
     bite: "Logs fill the disk, and the app dies of something that has nothing to do with the app.",
     tools: ["Linux", "Nginx", "PM2", "systemd", "Bash", "SSH"],
   },
@@ -245,7 +245,7 @@ export const WORK: Work[] = [
     points: [
       "Ran the microservices behind it: the main API, scheduled jobs, a leaderboard service, and a Socket.io service pushing live prices from a real-time market data feed.",
       "Split into separate task definitions so the socket service scales alone. When markets open and connections jump, the API and batch jobs stay flat.",
-      "That containment is the whole design. One hot service exhausting shared capacity is how the platform goes down.",
+      "Without that split, one hot service eats the shared capacity and the whole platform goes down with it.",
       "SQS and Lambda took background jobs and notifications off the request path, which kept the APIs light. 99.9% uptime and deploys around 80% faster after moving to containers and Jenkins.",
     ],
     stack: ["AWS ECS", "ECR", "SQS", "Lambda", "Socket.io", "Node.js", "TypeScript", "MySQL", "MongoDB", "Redis", "Docker", "Jenkins", "Razorpay"],
@@ -374,6 +374,6 @@ export const PRINCIPLES = [
   {
     tint: "--l6",
     rule: "The boring things are the ones that worked.",
-    why: "Four and a half years of this and the changes that genuinely moved reliability were unglamorous. The exciting migrations mostly moved the problem somewhere new.",
+    why: "Four and a half years of this and the changes that actually moved reliability were the boring ones. The exciting migrations mostly moved the problem somewhere new.",
   },
 ];

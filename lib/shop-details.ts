@@ -4,6 +4,9 @@
 export type ShopDetail = {
   slug: string;
   title: string;
+  /* shorter title and description for search results; the page h1 keeps the long title */
+  seoTitle: string;
+  seoDesc?: string;
   intro: string[];
   inside: string[];
   measured: string[];
@@ -17,6 +20,8 @@ export const DETAILS: Record<string, ShopDetail> = {
   bundle: {
     slug: "devops-break-fix-bundle",
     title: "DevOps Break-Fix Bundle: Kubernetes, Docker, Nginx and the Gateway API runbook",
+    seoTitle: "DevOps Break-Fix Bundle: Kubernetes, Docker, Nginx",
+    seoDesc: "The Kubernetes, Docker and Nginx guides plus the Gateway API runbook, with all four labs. Every error copied from a real run. $60 if you buy them one by one.",
     intro: [
       "All four paid DevOps guides in one zip, with all four labs. Bought one by one it's $60. Here it's $39.",
       "Each PDF is also in there on its own, so you can keep just the one you need on your phone.",
@@ -40,6 +45,7 @@ export const DETAILS: Record<string, ShopDetail> = {
   play: {
     slug: "play-store-release",
     title: "Play Store Release: Signed Right, free Android signing guide for Flutter",
+    seoTitle: "Free Flutter Play Store signing guide",
     intro: [
       "A fresh Flutter app builds a release with a green tick. Signed with the debug key. Play won't take it.",
       "So I broke Android release signing on purpose, six ways, and copied the exact error each time. Then the four checks I run on every bundle before it goes near Play Console.",
@@ -67,6 +73,7 @@ export const DETAILS: Record<string, ShopDetail> = {
   apple: {
     slug: "apple-release",
     title: "Apple Release: Signed, Notarized, Shipped. iOS upload, Xcode Cloud, macOS notarization",
+    seoTitle: "Apple Release: iOS signing and macOS notarization",
     intro: [
       "iOS release, macOS notarization, and the certificates behind both, with the exact errors I got.",
       "Apple's original Developer ID intermediate certificate expires on 1 Feb 2027. Certificates under it stop working, and .pkg installers signed with it stop installing. Notarized, timestamped apps keep working. Page 12 shows how to check what you already shipped.",
@@ -94,6 +101,8 @@ export const DETAILS: Record<string, ShopDetail> = {
   k8s: {
     slug: "kubernetes-break-fix",
     title: "Kubernetes Break-Fix Field Guide: CrashLoopBackOff, Pending, OOMKilled and more",
+    seoTitle: "Kubernetes Break-Fix Guide: CrashLoopBackOff, OOMKilled",
+    seoDesc: "CrashLoopBackOff, Pending, ImagePullBackOff, OOMKilled, 502 and 504 at the ingress, HPA that does not scale, a dead node. Real kubectl output from a kind lab.",
     intro: [
       "Your pod isn't running. STATUS says something. This tells you what to run next, what the output means, and what to change.",
       "Every error, describe output and log line was copied from a real kind cluster, broken on purpose one failure at a time. So your grep finds the same words.",
@@ -118,6 +127,8 @@ export const DETAILS: Record<string, ShopDetail> = {
   docker: {
     slug: "docker-break-fix",
     title: "Docker Break-Fix Field Guide: exits, ports, networking, permissions, huge images",
+    seoTitle: "Docker Break-Fix Guide: exits, ports, huge images",
+    seoDesc: "Containers that exit, ports that answer nothing, networking, volume permissions, huge images and a full disk. Every error is from my lab, lab included.",
     intro: [
       "Your container exited. Or it says Up and answers nothing. This tells you what to run next, what the output means, and what to change.",
       "Every error, log line and number came from a real Docker engine, broken on purpose one failure at a time.",
@@ -142,6 +153,8 @@ export const DETAILS: Record<string, ShopDetail> = {
   nginx: {
     slug: "nginx-break-fix",
     title: "Nginx Break-Fix Field Guide: 502, 504, 413, SPA 404s, redirect loops",
+    seoTitle: "Nginx Break-Fix Guide: 502, 504, 413, redirect loops",
+    seoDesc: "The five kinds of 502, 504 and 413 on upload, SPA 404 on refresh, redirect loops behind HTTPS and WebSockets. Real error.log lines from my lab, lab included.",
     intro: [
       "502 Bad Gateway. 504 Gateway Time-out. 413 Request Entity Too Large. This tells you which side broke, what to run next, and what to change.",
       "Every error.log line, curl result and timing came from a real nginx 1.27.5, broken on purpose.",
@@ -165,6 +178,7 @@ export const DETAILS: Record<string, ShopDetail> = {
   gateway: {
     slug: "ingress-nginx-to-gateway-api",
     title: "Ingress NGINX to Gateway API: the tested migration runbook",
+    seoTitle: "Ingress NGINX to Gateway API migration runbook",
     intro: [
       "ingress-nginx stopped getting releases and security fixes in March 2026. If you still run it, you have to move. ingress2gateway makes it look like one command. It isn't.",
       "11 production-style Ingresses went through ingress2gateway and onto Envoy Gateway. The same 16 checks ran before and after. As converted: 8 same, 1 better, 7 broke. After 7 hand-written fixes, 16 of 16.",
@@ -190,6 +204,8 @@ export const DETAILS: Record<string, ShopDetail> = {
   sampler: {
     slug: "kubernetes-break-fix-free",
     title: "Kubernetes Break-Fix free sampler: CrashLoopBackOff and ImagePullBackOff",
+    seoTitle: "Free Kubernetes troubleshooting sampler",
+    seoDesc: "Two charts from the Kubernetes guide, CrashLoopBackOff and ImagePullBackOff, and the 14 kubectl commands I actually use. Pay nothing, or what you like.",
     intro: [
       "Five pages from the Kubernetes guide, free. Pay nothing, or what you like.",
       "One thing from it: a pod stuck in a crash loop still reports PHASE Running. One command shows how every pod in a namespace last died, and it's on page 3.",

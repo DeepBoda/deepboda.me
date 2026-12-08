@@ -205,7 +205,7 @@ export default function Home() {
                 What autoscaling actually looks like.
               </h2>
               <p className="lede mt-5 max-w-[46ch] reveal">
-                One application, six workloads, and the two statefulsets that hold the state. Only the socket service moves. That last part is the whole design.
+                One application, six workloads, and the two statefulsets that hold the state. Only the socket service moves.
               </p>
               <p className="mt-5 text-[var(--mid)] max-w-[48ch] leading-relaxed reveal">
                 Splitting workloads so a spike stays contained is the difference

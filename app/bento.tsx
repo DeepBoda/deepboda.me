@@ -66,7 +66,7 @@ export default function Bento() {
           <Link href={`/writing/${latest.slug}`} className="bento-card bento-wide tile" style={{ ["--tint" as string]: "var(--l1)" }}>
             <p className="bento-k">Latest writing · {latest.read}</p>
             <p className="bento-t mt-2 max-w-[30ch]">{latest.title}</p>
-            <p className="mt-2 t-sm text-[var(--soft)] max-w-[52ch] line-clamp-2">{latest.summary}</p>
+            <p className="mt-2 pr-10 t-sm text-[var(--soft)] max-w-[52ch] line-clamp-2">{latest.summary}</p>
             <span className="bento-go" aria-hidden="true">&rarr;</span>
           </Link>
 

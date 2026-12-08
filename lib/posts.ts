@@ -66,13 +66,13 @@ export const POSTS: Post[] = [
     slug: "docker-image-1-88-gb",
     title: "Same Express app. 1.88 GB, then 244 MB.",
     summary:
-      "One small app built seven ways. The base image, a missing .dockerignore and dev tools in production, each measured. 158 MB of the final image is Node itself.",
+      "One small app built 7 ways. The base image, a missing .dockerignore and dev tools in production, each measured. 158 MB of the final image is Node itself.",
     date: "2026-12-05",
     read: "4 min",
     tags: ["Docker", "Node.js", "CI/CD"],
     image: "/writing/docker-image-1-88-gb.webp",
     imageAlt:
-      "Seven horizontal bars drawn to scale, from node:22 without a .dockerignore at 1.88 GB down to alpine multi-stage at 244 MB, with a handwritten note that the app itself is 16.4 kB.",
+      "7 horizontal bars drawn to scale, from node:22 without a .dockerignore at 1.88 GB down to alpine multi-stage at 244 MB, with a handwritten note that the app itself is 16.4 kB.",
   },
   {
     slug: "developer-id-1-feb-2027",
@@ -174,13 +174,13 @@ export const POSTS: Post[] = [
     slug: "boring-reliability",
     title: "None of it was exciting",
     summary:
-      "Four years of infrastructure work. The things that genuinely moved reliability were embarrassingly boring, and the exciting ones did nothing.",
+      "Four years of infrastructure work. The things that actually moved reliability were boring, and the exciting ones did nothing.",
     date: "2026-08-17",
     read: "4 min",
     tags: ["Reliability", "SRE", "DevOps"],
     image: "/writing/boring-reliability.webp",
     imageAlt:
-      "A printed procedures card in monospace with seven ticked reliability items and three struck out, stamped BORING in red.",
+      "A printed procedures card in monospace with 7 ticked reliability items and three struck out, stamped BORING in red.",
   },
   {
     slug: "restore-time",
@@ -192,7 +192,7 @@ export const POSTS: Post[] = [
     tags: ["Reliability", "Disaster Recovery", "AWS"],
     image: "/writing/restore-time.webp",
     imageAlt:
-      "A typographic poster asking how long a full restore actually takes, with a blank fill-in line and the seven steps of a real restore listed below.",
+      "A typographic poster asking how long a full restore actually takes, with a blank fill-in line and the 7 steps of a real restore listed below.",
   },
 ];
 

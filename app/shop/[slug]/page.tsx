@@ -53,10 +53,10 @@ export async function generateMetadata({
   const url = `${SITE.url}/shop/${slug}`;
   const img = `/og/shop-${f.item.id}.jpg`;
   return {
-    title: f.d.title,
-    description: f.item.what.slice(0, 158),
+    title: f.d.seoTitle,
+    description: (f.d.seoDesc ?? f.item.what).slice(0, 160),
     alternates: { canonical: url },
-    openGraph: { title: f.d.title, url, images: [img], type: "website" },
+    openGraph: { title: f.d.seoTitle, url, images: [img], type: "website" },
     twitter: { card: "summary_large_image", images: [img] },
   };
 }
@@ -220,7 +220,7 @@ export default async function ShopItemPage({
           {others.map((p) => (
             <li key={p.id}>
               <Link href={`/shop/${DETAILS[p.id].slug}`} className="tile shop-mini" style={{ ["--tint" as string]: p.tint }}>
-                <img src={p.img} alt="" width={960} height={540} loading="lazy" decoding="async" />
+                <img src={p.img} alt={`Cover of ${p.name}`} width={960} height={540} loading="lazy" decoding="async" />
                 <span className="mono t-xs text-[var(--faint)]">{p.price} · {p.pages}</span>
                 <span className="font-semibold leading-snug">{p.name}</span>
               </Link>

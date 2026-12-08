@@ -196,7 +196,7 @@ export default function HowThisSiteIsBuilt() {
               <Row
                 k="analytics"
                 v="Google Analytics 4"
-                note="Loads after the page is interactive, so it never delays the first paint. The CSP allows Google's analytics domains and nothing else third-party."
+                note="Loads after the page is interactive, so it never delays the first paint. The CSP allows Google's and Cloudflare's analytics domains and nothing else third-party."
               />
             </dl>
           </Panel>
@@ -205,8 +205,8 @@ export default function HowThisSiteIsBuilt() {
             <dl className="mt-6">
               <Row
                 k="type"
-                v="Inter, plus one serif italic"
-                note="Inter in four weights does the work. Instrument Serif italic appears only on the hero's accent word. Both are self hosted at build time."
+                v="Inter, a serif italic, and a hand"
+                note="Inter in four weights does the work. Instrument Serif italic appears only on the hero's accent word. Caveat writes the handwritten notes on the doodles and figures, and loads late so it never holds up the page. All three are self hosted at build time."
               />
               <Row
                 k="colour"

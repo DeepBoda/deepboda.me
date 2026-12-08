@@ -48,7 +48,7 @@ export default function GuidesStrip() {
                       <span className="guide-sheet s1" />
                       <img
                         src={s.img}
-                        alt=""
+                        alt={`Cover of ${s.name}`}
                         width={1280}
                         height={720}
                         loading="lazy"

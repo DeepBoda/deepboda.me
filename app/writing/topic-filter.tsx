@@ -107,7 +107,7 @@ export default function TopicFilter({
               <div className="relative aspect-[16/10] border-b border-[var(--hair)] overflow-hidden">
                 <Image
                   src={p.image}
-                  alt=""
+                  alt={p.imageAlt}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 350px"
                   className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"

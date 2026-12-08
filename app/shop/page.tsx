@@ -78,7 +78,7 @@ export default function Shop() {
               >
                 <img
                   src={p.img}
-                  alt=""
+                  alt={`Cover of ${p.name}`}
                   width={960}
                   height={540}
                   loading="lazy"

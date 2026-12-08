@@ -30,7 +30,7 @@ const DECISIONS = [
     q: "How do you run accounts on a product where anonymity is the point?",
     a: "Auth is a hashed device identifier and nothing else. The device generates a UUID, the server stores a SHA-256 hash of it, and that hash is the account. Tokens are JWTs signed RS256 with refresh tokens that can be invalidated the moment somebody is banned.",
     tradeoff:
-      "Lose the device, lose the account. There is no recovery flow because there is nothing to recover against. That is a genuine cost, and I took it deliberately: a product about confessions should not be holding a table of phone numbers. The best way to not leak personal data is to never collect it.",
+      "Lose the device, lose the account. There is no recovery flow because there is nothing to recover against. That is a real cost, and I took it deliberately: a product about confessions should not be holding a table of phone numbers. The best way to not leak personal data is to never collect it.",
   },
   {
     n: "02",
@@ -57,7 +57,7 @@ const DECISIONS = [
     q: "The profanity filter already existed in the Flutter app. Why move it?",
     a: "Anything enforced in the client is a suggestion. The filter, the rate limits, the reports, the bans and the audit log all moved server side. Rate limits are Redis backed and scoped per action, so posting, commenting and reacting each have their own budget.",
     tradeoff:
-      "Every write now costs a Redis round trip and the app cannot give instant local feedback on a blocked word. Slower and less pleasant, and correct. A moderation system a determined user can disable by editing the client is not a moderation system.",
+      "Every write now costs a Redis round trip and the app cannot give instant local feedback on a blocked word. Slower and less pleasant, and correct.",
   },
   {
     n: "05",
@@ -264,10 +264,6 @@ export default function AnonymousIndia() {
               </li>
             ))}
           </ul>
-          <p className="mt-8 pt-6 border-t border-[var(--line)] text-[var(--soft)] max-w-[60ch] leading-relaxed">
-            Owning one layer teaches you the layer. Owning all of them teaches
-            you the seams, and the seams are where the expensive problems live.
-          </p>
         </div>
       </section>
 

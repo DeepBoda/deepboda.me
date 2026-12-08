@@ -5,7 +5,7 @@ import { SITE } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Experience: DevOps to the whole stack",
   description:
-    "Four and a half years at one company. Started in DevOps, built the backends, then owned releases and the platform as a senior. What I owned each year, and the stack.",
+    "Four and a half years at one company. Started in DevOps, built the backends, then owned releases and the platform as a senior. What I owned each year.",
   alternates: { canonical: `${SITE.url}/experience` },
   openGraph: {
     title: "Experience: DevOps to the whole stack",
@@ -62,7 +62,7 @@ const OWNED = [
     t: "Infrastructure and platform",
     tint: "--l3",
     items: [
-      "Architected and ran EKS clusters for high traffic consumer platforms, including cluster design, node groups, autoscaling and rollout strategy.",
+      "Designed and ran EKS clusters for high traffic consumer platforms, including cluster design, node groups, autoscaling and rollout strategy.",
       "Ran ECS microservices for a platform with 100,000+ users, split into separate task definitions so one service scaling could not exhaust shared capacity.",
       "Terraform for everything, including the things we swore we would only do once.",
       "Query latency and sustained load across PostgreSQL, MySQL, Redis and Elasticsearch. Caching strategy, replication and query tuning.",
@@ -75,7 +75,7 @@ const OWNED = [
     items: [
       "Delivery pipelines across Jenkins, ArgoCD, CircleCI and AWS CodeBuild or CodePipeline, matched to how each project is hosted rather than forced into one standard.",
       "Cut rollback from a manual scramble to a single reverted commit by moving Kubernetes delivery to GitOps with ArgoCD.",
-      "Declarative, version controlled, auditable. A bad release stops being an event.",
+      "Every change is a commit, so a rollback is a git revert and not a late night.",
     ],
   },
   {
@@ -104,7 +104,7 @@ const OWNED = [
       "Backend development across the portfolio: Node.js, Express and NestJS services, REST APIs, WebSocket and Socket.io services, and schema design across PostgreSQL, MySQL and MongoDB.",
       "Architecture across all three shapes: monolithic where it fit, microservices where a workload needed to scale alone, and event-driven with SQS, Lambda and Redis pub/sub for anything that did not belong on the request path.",
       "AI features in shipped products, not demos: prompt-based search over a catalogue via the OpenAI API, and card recognition that turns a photographed business card into a contact.",
-      "Next.js and React front ends, so technical scope of a request runs from requirements to rendering.",
+      "Next.js and React front ends too, so one request can go from the spec to the screen without changing hands.",
       "Security as part of the build rather than a later pass: JWT auth, bcrypt, Helmet, per-route rate limiting and role based access, applied consistently across the portfolio rather than per project.",
       "Client delivery directly, not through a layer. Urgent releases and production fixes outside business hours, often in languages and codebases I did not write.",
     ],
@@ -317,10 +317,6 @@ export default function Experience() {
             </div>
           </div>
 
-          <p className="mt-10 pt-7 border-t border-[var(--line)] t-md text-[var(--mid)] max-w-[52ch] leading-relaxed">
-            Nobody notices infrastructure when it works. I made peace with that
-            a long time ago.
-          </p>
         </div>
       </section>
 

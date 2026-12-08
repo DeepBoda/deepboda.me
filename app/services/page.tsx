@@ -20,7 +20,7 @@ const CAPABILITIES = [
     tint: "--l3",
     t: "Mobile apps",
     lead: "Flutter, one codebase, both stores.",
-    body: "Built and shipped across a large portfolio of apps on a consistent toolchain. GetX for state, Dio for the API layer, Firebase for auth, push and crash reporting. I also handle the part most people underestimate: the store accounts, the signing certificates, and the review submission.",
+    body: "37 apps, the same toolchain every time. GetX for state, Dio for the API layer, Firebase for auth, push and crash reporting. I also handle the part most people underestimate: the store accounts, the signing certificates, and the review submission.",
     proof: "37 Flutter apps",
     tags: ["Flutter", "Dart", "GetX", "Dio", "Firebase", "Play Console", "App Store Connect"],
   },
@@ -47,7 +47,7 @@ const CAPABILITIES = [
     tint: "--l6",
     t: "Infrastructure and delivery",
     lead: "The part that decides whether any of it stays up.",
-    body: "AWS and Azure, Docker, Kubernetes where it is genuinely needed and a single box where it is not. CI/CD so a release is a commit rather than an evening. Monitoring tuned so an alert means somebody has to act, and backups you have actually restored.",
+    body: "AWS and Azure, Docker, Kubernetes only where it is actually needed and a single box where it is not. CI/CD so a release is a commit rather than an evening. Monitoring tuned so an alert means somebody has to act, and backups you have actually restored.",
     proof: "EKS at millions of requests a day",
     tags: ["AWS", "Azure", "Docker", "Kubernetes", "Terraform", "Jenkins", "ArgoCD", "Nginx"],
   },
@@ -95,7 +95,7 @@ const ENGAGEMENTS = [
 const DIFFERENT = [
   {
     t: "The person who writes it is the person who gets paged",
-    b: "No handoff between a build team and an ops team, because there is no handoff. That gap is where most of the expensive problems live.",
+    b: "No handoff between a build team and an ops team, because there is no handoff. Most of the expensive problems start in that gap.",
   },
   {
     t: "No account manager in between",

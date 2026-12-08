@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Tools I use",
+  title: "Tools I use: machine, terminal, cloud and shipping",
   description:
     "The hardware, editor, terminal and tools I use to run production infrastructure and write the code on top of it. What is open right now, not a wish list.",
   alternates: { canonical: `${SITE.url}/tools` },
@@ -35,7 +35,7 @@ const GROUPS: {
     items: [
       ["VS Code", "With Vim keybindings. I have tried to leave and keep coming back."],
       ["iTerm2 + zsh", "Split panes, one per environment. Colour-coded so prod looks different from staging."],
-      ["k9s", "Faster than kubectl for the ninety percent of cluster work that is just looking at things."],
+      ["k9s", "Faster than kubectl for the 90% of cluster work that is just looking at things."],
     ],
   },
   {

@@ -79,7 +79,8 @@ export default function ArticleHeader({ slug }: { slug: string }) {
           alt={p.imageAlt}
           width={1080}
           height={1350}
-          priority
+          preload
+          fetchPriority="high"
           sizes="(max-width: 768px) 100vw, 720px"
           className="w-full h-auto"
         />

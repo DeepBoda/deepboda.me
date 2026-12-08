@@ -416,7 +416,7 @@ export const ROUNDS: Round[] = [
       "Zero, Multi-AZ covers it",
     ],
     answer: 2,
-    why: "The console only reports step four. The real recovery time is all seven steps added up, and picking the right snapshot can take longer than the restore. A backup you have never restored is a hypothesis.",
+    why: "The console only reports step four. The real recovery time is all 7 steps added up, and picking the right snapshot can take longer than the restore. A backup you have never restored is a hypothesis.",
     fix: [
       "Restore into a throwaway environment on a calm day and time every step",
       "Give the client the measured number, not the comfortable one",

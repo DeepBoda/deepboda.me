@@ -45,8 +45,8 @@ export default function WritingIndex() {
           Things that broke, and what they cost.
         </h1>
         <p className="lede mt-5 max-w-[56ch] reveal">
-          Notes from running production. Mostly about the gaps between layers,
-          because that is where the expensive problems live.
+          Notes from running production, and from labs where I break things on
+          purpose and copy what the terminal actually printed.
         </p>
       </section>
 
@@ -61,9 +61,10 @@ export default function WritingIndex() {
             <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] border-b md:border-b-0 md:border-r border-[var(--hair)] overflow-hidden">
               <Image
                 src={lead.image}
-                alt=""
+                alt={lead.imageAlt}
                 fill
-                priority
+                preload
+                fetchPriority="high"
                 sizes="(max-width: 768px) 100vw, 560px"
                 className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
               />
