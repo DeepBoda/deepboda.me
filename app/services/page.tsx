@@ -47,7 +47,7 @@ const CAPABILITIES = [
     tint: "--l6",
     t: "Infrastructure and delivery",
     lead: "The part that decides whether any of it stays up.",
-    body: "AWS and Azure, Docker, Kubernetes only where it is actually needed and a single box where it is not. CI/CD so a release is a commit rather than an evening. Monitoring tuned so an alert means somebody has to act, and backups you have actually restored.",
+    body: "AWS, GCP and Azure, Docker, Kubernetes only where it is actually needed and a single box where it is not. CI/CD so a release is a commit rather than an evening. Monitoring tuned so an alert means somebody has to act, and backups you have actually restored.",
     proof: "EKS at millions of requests a day",
     tags: ["AWS", "Azure", "Docker", "Kubernetes", "Terraform", "Jenkins", "ArgoCD", "Nginx"],
   },
@@ -178,7 +178,7 @@ export default function Services() {
             ["Mobile", "37", "Flutter apps shipped", "--l3"],
             ["Backend", "4.5 yrs", "Node across a portfolio", "--l4"],
             ["Stores", "3", "Play, App Store, macOS", "--l1"],
-            ["Clouds", "2", "AWS and Azure in production", "--l6"],
+            ["Clouds", "3", "AWS, GCP and Azure", "--l6"],
           ].map(([k, v, n, tint]) => (
             <div key={k} className="stat-card" style={{ ["--tint" as string]: `var(${tint})` }}>
               <dt className="eyebrow">{k}</dt>
