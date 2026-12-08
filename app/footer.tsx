@@ -91,9 +91,9 @@ export default function Footer() {
                   </li>
                 ))}
                 <li>
-                  <Link href="/writing/rss.xml" className="block py-1.5 -my-1.5 text-[var(--faint)] hover:text-[var(--ink)] transition-colors">
+                  <a href="/writing/rss.xml" className="block py-1.5 -my-1.5 text-[var(--faint)] hover:text-[var(--ink)] transition-colors">
                     RSS
-                  </Link>
+                  </a>
                 </li>
               </ul>
             </nav>
