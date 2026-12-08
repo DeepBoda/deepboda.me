@@ -60,13 +60,13 @@ export default function WritingIndex() {
           <div className="grid md:grid-cols-2">
             <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] border-b md:border-b-0 md:border-r border-[var(--hair)] overflow-hidden">
               <Image
-                src={lead.image}
-                alt={lead.imageAlt}
+                src={`/writing/cards/${lead.slug}.webp`}
+                alt=""
                 fill
                 preload
                 fetchPriority="high"
                 sizes="(max-width: 768px) 100vw, 560px"
-                className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
               />
             </div>
 
