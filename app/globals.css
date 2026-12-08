@@ -2652,3 +2652,41 @@ a.bento-card:hover .bento-go { transform: translateX(3px) rotate(-30deg); color:
   .stk { transition: rotate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .stat-card:hover .stk { rotate: 0deg; }
 }
+
+/* release lanes: an icon on every step, and a drawn scene per store */
+.rel-lane { display: grid; gap: 14px; }
+@media (min-width: 900px) {
+  .rel-lane { grid-template-columns: minmax(0, 1fr) 220px; align-items: center; column-gap: 20px; }
+}
+.rs-ic {
+  width: 16px; height: 16px; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.ra-box {
+  justify-self: start;
+  width: 100%; max-width: 240px;
+  padding: 8px 10px 2px;
+  border-radius: 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--tint) 45%, transparent);
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--tint) 32%, transparent) 1px, transparent 1.5px) 0 0 / 13px 13px,
+    color-mix(in srgb, var(--tint) 7%, transparent);
+}
+@media (min-width: 900px) { .ra-box { justify-self: end; rotate: 1deg; } }
+.ra-badge { fill: var(--tint); stroke: var(--ink); stroke-width: 1.8; }
+.ra-tick { fill: none; stroke: var(--bg-raised); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ra-bar { fill: color-mix(in srgb, var(--tint) 45%, transparent); stroke: var(--ink); stroke-width: 2; filter: url(#dd-rough); }
+.ra-stamp { rotate: -10deg; transform-box: fill-box; transform-origin: center; }
+.dd .ra-stamp-t { fill: var(--tint); }
+@media (prefers-reduced-motion: no-preference) {
+  .ra-plane { animation: ra-fly 3.2s ease-in-out infinite; }
+  .ra-pop { transform-box: fill-box; transform-origin: center; animation: ra-pop 3.2s ease-in-out infinite; }
+  .ra-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: ra-grow 4.5s ease-in-out infinite; }
+  .ra-bar-1 { animation-delay: 0.35s; }
+  .ra-bar-2 { animation-delay: 0.7s; }
+  .ra-stamp { animation: ra-stamp 5s ease-in-out infinite; }
+}
+@keyframes ra-fly { 0%, 100% { translate: -6px 4px; } 50% { translate: 6px -4px; } }
+@keyframes ra-pop { 0%, 55% { scale: 0.4; opacity: 0; } 70%, 100% { scale: 1; opacity: 1; } }
+@keyframes ra-grow { 0%, 15% { scale: 1 0.25; } 45%, 100% { scale: 1 1; } }
+@keyframes ra-stamp { 0%, 40% { scale: 1.5; opacity: 0; } 52% { scale: 0.94; opacity: 1; } 60%, 100% { scale: 1; opacity: 1; } }

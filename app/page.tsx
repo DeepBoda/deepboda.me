@@ -14,6 +14,7 @@ import Bento from "./bento";
 import WorkWithMe from "./work-with-me";
 import GuidesStrip from "./guides-strip";
 import { HandNote } from "./doodles";
+import { StepIcon, LaneArt } from "./release-art";
 
 const NODES = [
   { x: 60, label: "Browser", to: "edge" },
@@ -309,9 +310,10 @@ export default function Home() {
               {RELEASE.lanes.map((lane, li) => (
                 <div
                   key={lane.name}
-                  className="layer-card reveal"
+                  className="layer-card rel-lane reveal"
                   style={{ ["--tint" as string]: ["var(--l1)", "var(--l2)", "var(--l3)"][li] }}
                 >
+                  <div className="min-w-0">
                   <div className="flex items-center gap-3">
                     <span className="tint-dot" />
                     <h3 className="font-semibold t-md tracking-[-0.02em]">
@@ -340,6 +342,7 @@ export default function Home() {
                             <span className="mono t-xs opacity-60">
                               {String(i + 1).padStart(2, "0")}
                             </span>
+                            <StepIcon name={step} />
                             {step}
                           </span>
                           {!last && (
@@ -352,6 +355,8 @@ export default function Home() {
                       );
                     })}
                   </ol>
+                  </div>
+                  <LaneArt i={li} />
                 </div>
               ))}
             </div>
