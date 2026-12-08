@@ -47,6 +47,15 @@ export default function Play() {
         </p>
       </section>
 
+      <section className="wrap pb-8">
+        <Link href="/play/lab" className="ow-promo reveal">
+          <span className="mono ow-promo-k">New · Break it, fix it</span>
+          <span className="ow-promo-t">Watch traffic flow through a live system, then fix it when it breaks.</span>
+          <span className="ow-promo-b">Seven scenarios: bad deploy, OOMKilled, stale nginx upstream, full disk, market-open spike, expired certificate, and rolling vs blue/green vs canary.</span>
+          <span className="mono ow-promo-go">Play →</span>
+        </Link>
+      </section>
+
       <section className="wrap pb-10 md:pb-14">
         <Game />
       </section>
