@@ -2690,3 +2690,47 @@ a.bento-card:hover .bento-go { transform: translateX(3px) rotate(-30deg); color:
 @keyframes ra-pop { 0%, 55% { scale: 0.4; opacity: 0; } 70%, 100% { scale: 1; opacity: 1; } }
 @keyframes ra-grow { 0%, 15% { scale: 1 0.25; } 45%, 100% { scale: 1 1; } }
 @keyframes ra-stamp { 0%, 40% { scale: 1.5; opacity: 0; } 52% { scale: 0.94; opacity: 1; } 60%, 100% { scale: 1; opacity: 1; } }
+
+/* ---------- 8 Dec: the request strip on phones (request-trace.tsx) ----------
+   The pinned diagram needs a second column, so below 1024px the same request
+   runs sideways in a strip that sticks under the nav. */
+.rt-mini {
+  position: sticky;
+  top: calc(var(--nav-h) + 10px);
+  z-index: 30;
+  margin: 0 0 28px;
+  padding: 10px 16px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-raised) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.35);
+}
+.rt-mini-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.rt-mini-k { font: 500 10.5px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.rt-mini-label { font: 600 13px var(--font-sans); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rt-mini-track { position: relative; height: 14px; margin: 0 6px; }
+.rt-mini-track::before,
+.rt-mini-fill { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -0.75px; border-radius: 2px; }
+.rt-mini-track::before { background: var(--line); }
+.rt-mini-fill { background: var(--accent); transform-origin: left center; transform: scaleX(var(--p, 0)); }
+.rt-mini-dot {
+  position: absolute; top: 50%;
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--tint); background: var(--bg);
+  transform: translate(-50%, -50%);
+  opacity: 0.45;
+}
+.rt-mini-dot.is-past { opacity: 0.85; }
+.rt-mini-dot.is-on { opacity: 1; background: var(--tint); transform: translate(-50%, -50%) scale(1.25); }
+.rt-mini-packet {
+  position: absolute; top: 50%; left: calc(var(--p, 0) * 100%);
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  transform: translate(-50%, -50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rt-mini-dot { transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease; }
+}

@@ -14,22 +14,52 @@ import LayerFigure from "./layer-figure";
  */
 export default function RequestTrace({ layers }: { layers: Layer[] }) {
   const root = useRef<HTMLDivElement>(null);
+  const mini = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia("(max-width: 1023px)").matches) return;
 
     const el = root.current;
     if (!el) return;
 
+    /* Wide screens only, but decided live, not once at mount: a page that
+       loaded in a narrow window and was then made wider used to keep a
+       diagram that never moved. */
+    const wide = window.matchMedia("(min-width: 1024px)");
     let ctx: { revert: () => void } | null = null;
     let extraCleanup = () => {};
+    let alive = true;
+    let busy = false;
 
-    (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
+    /* The scroll code is a separate chunk. A tab left open across a deploy
+       can ask for a chunk that is gone, so try twice, then stay static. */
+    const importAll = () => Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+    type Mods = Awaited<ReturnType<typeof importAll>>;
+    const load = () =>
+      importAll().catch(
+        () => new Promise<Mods>((ok, fail) => setTimeout(() => importAll().then(ok, fail), 1500))
+      );
+
+    const stop = () => {
+      extraCleanup();
+      extraCleanup = () => {};
+      ctx?.revert();
+      ctx = null;
+    };
+
+    const start = async () => {
+      if (ctx || busy || !wide.matches) return;
+      busy = true;
+      let mods: Mods;
+      try {
+        mods = await load();
+      } catch {
+        busy = false;
+        return;
+      }
+      busy = false;
+      if (!alive || !wide.matches || ctx) return;
+      const [{ gsap }, { ScrollTrigger }] = mods;
       gsap.registerPlugin(ScrollTrigger);
 
       ctx = gsap.context(() => {
@@ -112,16 +142,94 @@ export default function RequestTrace({ layers }: { layers: Layer[] }) {
         window.removeEventListener("load", refresh);
         window.removeEventListener("resize", refresh);
       };
-    })();
+    };
+
+    const onChange = () => (wide.matches ? start() : stop());
+    wide.addEventListener("change", onChange);
+    start();
 
     return () => {
-      extraCleanup();
-      ctx?.revert();
+      alive = false;
+      wide.removeEventListener("change", onChange);
+      stop();
     };
   }, [layers.length]);
 
+  /* Phones and narrow windows: the pinned diagram does not fit, so a slim
+     strip sticks under the nav instead. Same idea, sideways: one dot per
+     layer, the request moves along as you read, and the layer you are on
+     lights up. Plain scroll math, no library. */
+  useEffect(() => {
+    const el = root.current;
+    const bar = mini.current;
+    if (!el || !bar) return;
+    const steps = Array.from(el.querySelectorAll<HTMLElement>("[data-step]"));
+    const dots = Array.from(bar.querySelectorAll<HTMLElement>("[data-mini-dot]"));
+    const label = bar.querySelector<HTMLElement>("[data-mini-label]");
+    const n = steps.length;
+    let last = -1;
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      if (!bar.offsetParent) return; // hidden on wide screens
+      const line = window.innerHeight * 0.45;
+      let i = 0;
+      for (let k = 0; k < n; k++) if (steps[k].getBoundingClientRect().top < line) i = k;
+      const r = steps[i].getBoundingClientRect();
+      const within = Math.min(Math.max((line - r.top) / Math.max(r.height, 1), 0), 1);
+      const first = steps[0].getBoundingClientRect().top;
+      const pos = first > line ? 0 : Math.min((i + within) / Math.max(n - 1, 1), 1);
+      bar.style.setProperty("--p", pos.toFixed(4));
+      if (i !== last) {
+        last = i;
+        dots.forEach((d, k) => {
+          d.classList.toggle("is-on", k === i);
+          d.classList.toggle("is-past", k < i);
+        });
+        if (label) {
+          label.textContent = `${layers[i].n} ${layers[i].layer}`;
+          label.style.color = layers[i].tint;
+        }
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [layers]);
+
   return (
     <div ref={root} className="relative lg:grid lg:grid-cols-[1fr_340px] lg:gap-14">
+      {/* ---------- phones: the request as a strip under the nav ---------- */}
+      <div ref={mini} className="rt-mini lg:hidden" aria-hidden="true">
+        <div className="rt-mini-row">
+          <span className="rt-mini-k">The request</span>
+          <span data-mini-label className="rt-mini-label" style={{ color: layers[0]?.tint }}>
+            {layers[0] ? `${layers[0].n} ${layers[0].layer}` : ""}
+          </span>
+        </div>
+        <div className="rt-mini-track">
+          <span className="rt-mini-fill" />
+          {layers.map((l, i) => (
+            <span
+              key={l.id}
+              data-mini-dot
+              className={i === 0 ? "rt-mini-dot is-on" : "rt-mini-dot"}
+              style={{ left: `${(i / Math.max(layers.length - 1, 1)) * 100}%`, ["--tint" as string]: l.tint }}
+            />
+          ))}
+          <span className="rt-mini-packet" />
+        </div>
+      </div>
+
       {/* ---------- left: the sections ---------- */}
       <ol className="space-y-14 lg:space-y-[92px]">
         {layers.map((l, i) => (
