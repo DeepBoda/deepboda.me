@@ -44,7 +44,6 @@ export default function CommandPalette() {
       ["/writing", "Writing", "Notes from production", "blog articles posts"],
       ["/tools", "Tools I use", "What is open right now", "setup uses"],
       ["/play/lab", "Break it, fix it", "Live infrastructure incident game", "game play lab incident deploy canary oom nginx"],
-      ["/feb-2027", "Feb 2027 store check", "16 KB, DEX, Developer ID, one command", "android apple play deadline 16kb r8 developer id"],
       ["/how-this-site-is-built", "How it's built", "This site, documented", "nextjs colophon"],
     ].map(([href, label, hint, keys]) => ({ group: "Pages", label, hint, keys, run: go(href) }));
 
