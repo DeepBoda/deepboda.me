@@ -3451,44 +3451,41 @@ a.bento-card:hover .bento-go { transform: translateX(3px) rotate(-30deg); color:
   :root:not([data-theme="light"]) { --ck-board: linear-gradient(160deg, #5b4430, #46341f); --ck-paper: #f4efe2; --ck-shadow: drop-shadow(0 20px 30px rgba(0,0,0,.6)); }
 }
 
-/* ---------- /services as a blueprint: drawing sheets, crop marks, a ruler under each heading ---------- */
-.bp { --bp: color-mix(in oklab, var(--l5) 9%, transparent); --bp-strong: color-mix(in oklab, var(--l5) 40%, var(--line)); }
+/* ---------- /services as a blueprint: grid paper behind, clean sheets on top, crop marks, a ruler under each heading ---------- */
+.bp { --bp: color-mix(in oklab, var(--l5) 9%, transparent); --bp-strong: color-mix(in oklab, var(--l5) 32%, var(--line)); }
 .bp .page-head.grid-bg {
   background-image:
     linear-gradient(var(--bp) 1px, transparent 1px), linear-gradient(90deg, var(--bp) 1px, transparent 1px),
     linear-gradient(color-mix(in oklab, var(--l5) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--l5) 4%, transparent) 1px, transparent 1px);
   background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
 }
-.bp .layer-card, .bp .stat-card {
-  border-radius: 3px; border: 1px solid var(--bp-strong); box-shadow: none;
-  background:
-    linear-gradient(var(--bp) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, var(--bp) 1px, transparent 1px) 0 0 / 24px 24px,
-    var(--bg-raised);
-}
+.bp > section:not(:first-child) { padding-top: clamp(44px, 6vw, 76px); }
+.bp .layer-card, .bp .stat-card { border-radius: 6px; border: 1px solid var(--bp-strong); box-shadow: none; background: var(--bg-raised); transform: none; }
+.bp .layer-card::after, .bp .stat-card::after { display: none; }
 .bp .layer-card::before {
-  inset: 7px; height: auto; opacity: 1;
+  --cm: 14px; inset: 8px; height: auto; opacity: 0.75;
   background:
-    linear-gradient(var(--tint), var(--tint)) top left / 16px 2px no-repeat,
-    linear-gradient(var(--tint), var(--tint)) top left / 2px 16px no-repeat,
-    linear-gradient(var(--tint), var(--tint)) top right / 16px 2px no-repeat,
-    linear-gradient(var(--tint), var(--tint)) top right / 2px 16px no-repeat,
-    linear-gradient(var(--tint), var(--tint)) bottom left / 16px 2px no-repeat,
-    linear-gradient(var(--tint), var(--tint)) bottom left / 2px 16px no-repeat,
-    linear-gradient(var(--tint), var(--tint)) bottom right / 16px 2px no-repeat,
-    linear-gradient(var(--tint), var(--tint)) bottom right / 2px 16px no-repeat;
+    linear-gradient(var(--tint), var(--tint)) top left / var(--cm) 2px no-repeat,
+    linear-gradient(var(--tint), var(--tint)) top left / 2px var(--cm) no-repeat,
+    linear-gradient(var(--tint), var(--tint)) top right / var(--cm) 2px no-repeat,
+    linear-gradient(var(--tint), var(--tint)) top right / 2px var(--cm) no-repeat,
+    linear-gradient(var(--tint), var(--tint)) bottom left / var(--cm) 2px no-repeat,
+    linear-gradient(var(--tint), var(--tint)) bottom left / 2px var(--cm) no-repeat,
+    linear-gradient(var(--tint), var(--tint)) bottom right / var(--cm) 2px no-repeat,
+    linear-gradient(var(--tint), var(--tint)) bottom right / 2px var(--cm) no-repeat;
+  transition: opacity 0.3s ease, inset 0.3s cubic-bezier(.2,.8,.2,1);
 }
-.bp .layer-card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 color-mix(in oklab, var(--tint) 35%, transparent); border-color: color-mix(in oklab, var(--tint) 55%, var(--line)); }
+.bp .layer-card:hover, .bp .stat-card:hover { transform: none; box-shadow: none; border-color: color-mix(in oklab, var(--tint) 45%, var(--line)); }
+.bp .layer-card:hover::before { opacity: 1; inset: 4px; }
 .bp .tint-dot { border-radius: 1px; transform: rotate(45deg); }
 .bp h2.h3 {
   padding-bottom: 14px; max-width: 100%;
-  background: repeating-linear-gradient(90deg, var(--bp-strong) 0 1px, transparent 1px 12px) left bottom / 100% 7px no-repeat,
+  background: repeating-linear-gradient(90deg, var(--bp-strong) 0 1px, transparent 1px 12px) left bottom / 100% 5px no-repeat,
               linear-gradient(var(--bp-strong), var(--bp-strong)) left bottom / 100% 1px no-repeat;
 }
 .bp h2.h3::before { content: "\00a7\00a0"; font-family: var(--font-mono); color: var(--l5); font-weight: 500; }
-.bp .stat-card { padding: 18px 18px 16px; }
 .bp .stat-card .stat-n { font-family: var(--font-mono); letter-spacing: -0.04em; }
-.bp .chip { border-radius: 3px; border-style: dashed; }
+.bp .chip { border-radius: 4px; }
 /* the brief builder reads as a work order pinned to the sheet */
 .bp .br {
   border-radius: 6px; border: 2px solid var(--ink);
@@ -3496,3 +3493,83 @@ a.bento-card:hover .bento-go { transform: translateX(3px) rotate(-30deg); color:
   background: var(--bg-raised);
 }
 .bp .br-chip, .bp .br-card { border-radius: 4px; }
+
+/* ---------- /hire as meeting the candidate: ID badge, week calendar, crossed list, interview chat ---------- */
+.hr-id {
+  position: relative; display: grid; gap: 18px; padding: 20px; border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--line); background: linear-gradient(135deg, color-mix(in oklab, var(--l2) 10%, var(--bg-raised)), var(--bg-raised) 45%, color-mix(in oklab, var(--l3) 8%, var(--bg-raised)));
+  box-shadow: 0 24px 50px -34px color-mix(in oklab, var(--l2) 70%, transparent);
+}
+@media (min-width: 900px) { .hr-id { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 36px; padding: 24px 28px 24px 24px; } }
+.hr-id::before { content: ""; position: absolute; left: 50%; top: -8px; width: 70px; height: 16px; border-radius: 0 0 10px 10px; background: var(--bg); border: 1px solid var(--line); border-top: 0; transform: translateX(-50%); }
+@media (min-width: 900px) { .hr-id::before { left: -8px; top: 50%; width: 16px; height: 70px; border-radius: 0 10px 10px 0; transform: translateY(-50%); border: 1px solid var(--line); border-left: 0; } }
+.hr-id-who { display: flex; align-items: center; gap: 16px; }
+@media (min-width: 900px) { .hr-id-who { padding-right: 32px; border-right: 1px dashed var(--line-strong); } }
+.hr-id-mono {
+  width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0;
+  font-weight: 800; font-size: 1.35rem; letter-spacing: -0.04em; color: #fff;
+  background: linear-gradient(135deg, var(--l2), var(--l3));
+}
+.hr-id-k { font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--l2); }
+.hr-id-name { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.03em; }
+.hr-id-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+@media (min-width: 640px) { .hr-id-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.hr-id-facts dt { font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); display: flex; align-items: center; gap: 7px; }
+.hr-id-facts dt::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tint); }
+.hr-id-facts dd { margin-top: 4px; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.hr-id-code { position: absolute; right: 18px; bottom: 10px; width: 90px; height: 14px; opacity: 0.35; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px); }
+@media (max-width: 899px) { .hr-id-code { display: none; } }
+
+.hr-weeks { display: grid; gap: 10px; }
+@media (min-width: 768px) { .hr-weeks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } }
+.hr-weeks li { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+@media (min-width: 768px) { .hr-weeks li { border: 0; border-radius: 0; border-right: 1px solid var(--line); } .hr-weeks li:last-child { border-right: 0; } }
+.hr-week { display: block; margin: -16px -16px 14px; padding: 8px 16px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tint); background: color-mix(in oklab, var(--tint) 10%, var(--bg-raised)); border-bottom: 1px solid var(--line); }
+.hr-weeks li p:first-of-type { font-weight: 650; }
+
+.hr-no { position: relative; padding-left: 30px; }
+.hr-no::before, .hr-no::after { content: ""; position: absolute; left: 3px; top: 0.72em; width: 14px; height: 2.5px; border-radius: 2px; background: var(--accent); }
+.hr-no::before { transform: rotate(45deg); } .hr-no::after { transform: rotate(-45deg); }
+
+.hr-chat { border-radius: 24px; border: 1px solid var(--line); background: var(--bg-raised); overflow: hidden; }
+.hr-chat-bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: color-mix(in oklab, var(--l2) 6%, var(--bg-raised)); }
+.hr-chat-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; color: #fff; background: linear-gradient(135deg, var(--l2), var(--l3)); position: relative; }
+.hr-chat-av::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--l6); box-shadow: 0 0 0 2px var(--bg-raised); }
+.hr-chat-t { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+.hr-chat-log {
+  display: grid; gap: 18px; padding: 22px 14px 26px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1.4px) 0 0 / 18px 18px;
+}
+@media (min-width: 640px) { .hr-chat-log { padding: 28px 28px 32px; } }
+.hr-turn { display: grid; gap: 6px; }
+.hr-msg { max-width: min(86%, 560px); padding: 11px 15px; line-height: 1.5; font-size: 0.95rem; }
+.hr-you { justify-self: start; font-weight: 600; border-radius: 18px 18px 18px 5px; background: var(--hair); color: var(--ink); border: 1px solid var(--line); }
+.hr-me { justify-self: end; border-radius: 18px 18px 5px 18px; color: #fff; background: linear-gradient(135deg, color-mix(in oklab, var(--l2) 85%, #000), color-mix(in oklab, var(--l3) 85%, #000)); }
+
+/* ---------- /work as case files: folder tabs, a stamp, a redaction bar ---------- */
+.wk-redact { font-size: 0.78rem; color: var(--soft); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.wk-redact b { color: var(--ink); font-weight: 600; }
+.wk-bar { display: inline-block; width: 120px; height: 14px; background: var(--ink); border-radius: 2px; transform: skewX(-6deg); }
+.wk-bar-s { width: 74px; }
+.wk-files { display: grid; gap: 58px; counter-reset: file; padding-top: 30px; }
+.wk .wk-file {
+  counter-increment: file; overflow: visible; border-top-left-radius: 0;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--tint) 6%, var(--bg-raised)), var(--bg-raised) 220px);
+  border-color: color-mix(in oklab, var(--tint) 30%, var(--line));
+}
+.wk .wk-file::before {
+  content: "FILE " counter(file, decimal-leading-zero); inset: auto; top: -31px; left: -1px; height: 31px; width: auto; padding: 0 22px;
+  display: flex; align-items: center; opacity: 1; border-radius: 12px 12px 0 0;
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; color: var(--tint);
+  background: color-mix(in oklab, var(--tint) 6%, var(--bg-raised));
+  border: 1px solid color-mix(in oklab, var(--tint) 30%, var(--line)); border-bottom: 0;
+}
+.wk .wk-file::after {
+  content: "names left out"; inset: auto; top: -15px; right: 20px; width: auto; height: auto; background: var(--bg); opacity: 1;
+  padding: 4px 10px; border: 2px solid var(--accent); border-radius: 6px; color: var(--accent);
+  font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  transform: rotate(5deg); transition: none;
+}
+.wk .wk-file[data-own="1"]::after { content: "mine, real name"; border-color: var(--l6); color: var(--l6); }
+@media (max-width: 480px) { .wk .wk-file::after { right: 10px; font-size: 0.58rem; padding: 3px 7px; } }
+.hr .layer-card:has(.hr-weeks) .ghost-n { display: none; }

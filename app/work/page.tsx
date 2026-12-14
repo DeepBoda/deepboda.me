@@ -30,7 +30,7 @@ const FACTS: { k: string; v: string; note: string; tint: string }[] = [
 
 export default function WorkPage() {
   return (
-    <main id="top">
+    <main id="top" className="wk">
       {/* ---------- header ---------- */}
       <section className="wrap page-head pb-9 grid-bg glow" style={{ ["--tint" as string]: "var(--l3)" }}>
         <p className="eyebrow reveal">Work</p>
@@ -42,6 +42,9 @@ export default function WorkPage() {
           backend engineer on most. Client and company names are left out on
           purpose. The decisions are mine to talk about, the names are not. The
           one at the bottom of that list is mine, so it gets its real name.
+        </p>
+        <p className="wk-redact mono mt-5 reveal" aria-hidden="true">
+          client: <span className="wk-bar" /> · product: <span className="wk-bar wk-bar-s" /> · decisions: <b>all mine to talk about</b>
         </p>
 
         {/* at a glance */}
@@ -79,12 +82,13 @@ export default function WorkPage() {
 
       {/* ---------- projects ---------- */}
       <div className="wrap pb-4">
-        <ol className="space-y-5 md:space-y-7">
+        <ol className="wk-files">
           {WORK.map((w, i) => (
             <li
               key={w.id}
               id={w.id}
-              className="layer-card scroll-mt-14 reveal pad-lg"
+              className="layer-card wk-file scroll-mt-14 reveal pad-lg"
+              data-own={w.id === "anonymous" ? "1" : "0"}
               style={{ ["--tint" as string]: `var(${TINTS[i % TINTS.length]})` }}
             >
               <span aria-hidden="true" className="ghost-n">

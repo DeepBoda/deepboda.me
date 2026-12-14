@@ -94,7 +94,7 @@ const NOT_LOOKING = [
 
 export default function Hire() {
   return (
-    <main id="top">
+    <main id="top" className="hr">
       {/* ---------- header ---------- */}
       <section
         className="wrap page-head pb-9 grid-bg glow"
@@ -134,21 +134,30 @@ export default function Hire() {
           </a>
         </div>
 
-        <dl className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 reveal">
-          {[
-            ["Available", AVAILABLE_NOW ? "Now" : "1 Sept 2026", "--l6"],
-            ["Notice", "Immediate joiner", "--l2"],
-            ["Based", "Gujarat, IN", "--l3"],
-            ["Open to", "Remote or Gujarat", "--l1"],
-          ].map(([k, v, tint]) => (
-            <div key={k} className="stat-card" style={{ ["--tint" as string]: `var(${tint})` }}>
-              <dt className="eyebrow">{k}</dt>
-              <dd className="mt-2 t-lg font-semibold tracking-[-0.03em] leading-tight">
-                {v}
-              </dd>
+        <div className="hr-id mt-12 reveal">
+          <div className="hr-id-who">
+            <span className="hr-id-mono" aria-hidden="true">DB</span>
+            <div className="min-w-0">
+              <p className="mono hr-id-k">Candidate</p>
+              <p className="hr-id-name">{SITE.name}</p>
+              <p className="t-sm text-[var(--soft)]">Senior DevOps &amp; Full-Stack</p>
             </div>
-          ))}
-        </dl>
+          </div>
+          <dl className="hr-id-facts">
+            {[
+              ["Available", AVAILABLE_NOW ? "Now" : "1 Sept 2026", "--l6"],
+              ["Notice", "Immediate joiner", "--l2"],
+              ["Based", "Gujarat, IN", "--l3"],
+              ["Open to", "Remote or Gujarat", "--l1"],
+            ].map(([k, v, tint]) => (
+              <div key={k} style={{ ["--tint" as string]: `var(${tint})` }}>
+                <dt className="mono">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <span className="hr-id-code" aria-hidden="true" />
+        </div>
       </section>
 
       {/* ---------- roles ---------- */}
@@ -191,12 +200,10 @@ export default function Hire() {
             yours instead, but this is where I go if nobody tells me otherwise.
           </p>
 
-          <ol className="mt-8 grid md:grid-cols-2 gap-x-10 gap-y-7">
+          <ol className="hr-weeks mt-8">
             {FIRST_MONTH.map((w) => (
-              <li key={w.n} className="relative pl-14">
-                <span className="absolute left-0 top-0 mono t-xs text-[var(--faint)] w-11">
-                  {w.n}
-                </span>
+              <li key={w.n}>
+                <span className="hr-week mono">{w.n}</span>
                 <p className="font-semibold tracking-[-0.02em] leading-snug">{w.t}</p>
                 <p className="mt-1.5 t-body text-[var(--soft)] leading-relaxed max-w-[46ch]">
                   {w.b}
@@ -222,7 +229,7 @@ export default function Hire() {
             {NOT_LOOKING.map((n) => (
               <li
                 key={n}
-                className="relative pl-6 text-[var(--mid)] leading-relaxed max-w-[64ch] before:absolute before:left-0 before:top-[0.6em] before:w-[7px] before:h-[7px] before:rounded-[2px] before:bg-[var(--tint)]"
+                className="hr-no text-[var(--mid)] leading-relaxed max-w-[64ch]"
               >
                 {n}
               </li>
@@ -233,21 +240,19 @@ export default function Hire() {
 
       {/* ---------- faq ---------- */}
       <section className="wrap pb-4">
-        <div className="layer-card reveal pad-lg" style={{ ["--tint" as string]: "var(--l2)" }}>
-          <span aria-hidden="true" className="ghost-n">04</span>
-          <div className="flex items-center gap-3">
-            <span className="tint-dot" aria-hidden="true" />
-            <h2 className="h3">The questions I always get</h2>
+        <div className="hr-chat reveal">
+          <div className="hr-chat-bar">
+            <span className="hr-chat-av" aria-hidden="true">DB</span>
+            <div>
+              <h2 className="hr-chat-t">The questions I always get</h2>
+              <p className="mono t-xs text-[var(--soft)]">usually replies within a day</p>
+            </div>
           </div>
-          <dl className="mt-7 divide-y divide-[var(--hair)]">
+          <dl className="hr-chat-log">
             {FAQ.map((f) => (
-              <div key={f.q} className="grid md:grid-cols-[minmax(0,15rem)_1fr] gap-x-10 gap-y-1.5 py-5 first:pt-0">
-                <dt className="font-semibold tracking-[-0.02em] leading-snug">
-                  {f.q}
-                </dt>
-                <dd className="text-[var(--mid)] leading-relaxed max-w-[58ch]">
-                  {f.a}
-                </dd>
+              <div key={f.q} className="hr-turn">
+                <dt className="hr-msg hr-you">{f.q}</dt>
+                <dd className="hr-msg hr-me">{f.a}</dd>
               </div>
             ))}
           </dl>
