@@ -4,10 +4,11 @@ import { SITE } from "@/lib/content";
 import { ALL_LESSONS, QUESTION_COUNT, TRACKS } from "@/lib/learn";
 import LearnApp from "./learn-app";
 import Words from "./words";
+import { QuestHero } from "../scene-art";
 
 export const metadata: Metadata = {
   title: "Free DevOps courses, broken on purpose",
-  description: `${TRACKS.length} free courses, ${ALL_LESSONS.length} lessons and ${QUESTION_COUNT} checkpoint questions on Kubernetes, Docker, Nginx, app store releases, SRE and cloud cost. Every answer comes from a real lab or a real incident. XP, levels, badges, no signup.`,
+  description: `${TRACKS.length} free DevOps courses from real labs and incidents: Kubernetes, Docker, Nginx, app stores, on call, cloud cost. ${QUESTION_COUNT} quiz questions, XP, badges. No signup.`,
   alternates: { canonical: `${SITE.url}/learn` },
   openGraph: {
     title: "Free DevOps courses, broken on purpose",
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
 /* three honest starting points. Each one is an order through the courses */
 const PATHS = [
   {
+    mode: "Easy",
+    pips: 1,
     who: "Never touched a server",
     note: "Student, fresher, or coming from another field",
     plan: "Flip the tech words at the bottom of this page first, then Docker and Nginx. It is the layer every other course sits on.",
@@ -33,6 +36,8 @@ const PATHS = [
     tint: "--l2",
   },
   {
+    mode: "Normal",
+    pips: 2,
     who: "I write code, never ran it live",
     note: "Developer, app builder, freelancer",
     plan: "Shipping to the stores if you build apps, otherwise Kubernetes. Then the On call game, to feel the clock.",
@@ -41,6 +46,8 @@ const PATHS = [
     tint: "--l1",
   },
   {
+    mode: "Hard",
+    pips: 3,
     who: "I already get paged",
     note: "DevOps, SRE, backend, team lead",
     plan: "On call and SRE, then cloud cost. Most of it is judgement calls, not commands. Then try Break it, fix it.",
@@ -54,59 +61,98 @@ const STEPS = [
   {
     n: "01",
     t: "Read what really happened",
-    b: "Every lesson is a post from a lab where I broke something on purpose, or from a production incident I worked. Real output, no made-up examples.",
+    b: "Each lesson is a lab I broke on purpose, or an incident I worked. Real output.",
   },
   {
     n: "02",
     t: "Pass the checkpoint",
-    b: "A few questions per lesson, each one answered by something in the post. Wrong answers show you why.",
+    b: "A few questions per lesson. Wrong answers tell you why.",
   },
   {
     n: "03",
-    t: "Practise under a clock",
-    b: "The On call game and Break it, fix it put the same failures in front of you with the timer running.",
+    t: "Beat the clock",
+    b: "Boss fights: the On call game and Break it, fix it.",
   },
 ];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Free DevOps courses by Deep Boda",
+  itemListElement: TRACKS.map((t, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Course",
+      name: t.title,
+      description: t.blurb,
+      url: `${SITE.url}/learn#${t.id}`,
+      isAccessibleForFree: true,
+      inLanguage: "en",
+      educationalLevel: "Beginner to advanced",
+      teaches: t.outcome,
+      provider: { "@type": "Person", name: SITE.name, url: SITE.url },
+      hasPart: t.lessons.map((l) => ({ "@type": "CreativeWork", url: `${SITE.url}/writing/${l.slug}` })),
+    },
+  })),
+};
 
 export default function Learn() {
   return (
     <main id="top">
-      <section
-        className="wrap page-head pb-8 grid-bg glow"
-        style={{ ["--tint" as string]: "var(--l3)" }}
-      >
-        <p className="eyebrow reveal">Learn</p>
-        <h1 className="h2 mt-4 max-w-[19ch] reveal">
-          Free DevOps courses, built from real labs and real incidents.
-        </h1>
-        <p className="lede mt-5 max-w-[60ch] reveal">
-          {TRACKS.length} courses, {ALL_LESSONS.length} lessons, {QUESTION_COUNT} checkpoint
-          questions. Kubernetes, Docker and Nginx, shipping apps to the stores,
-          on call, and cloud cost. Earn XP, level up from Intern to Platform
-          lead, collect badges. No signup, no email.
-        </p>
-        <ol className="lr-steps mt-9 reveal">
-          {STEPS.map((s) => (
-            <li key={s.n}>
-              <span className="mono t-xs text-[var(--faint)]">{s.n}</span>
-              <p className="font-semibold mt-1">{s.t}</p>
-              <p className="t-sm text-[var(--soft)] mt-1.5 leading-relaxed">{s.b}</p>
-            </li>
-          ))}
-        </ol>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <section className="page-head pb-10 lr-title" style={{ ["--tint" as string]: "var(--l3)" }}>
+        <div className="wrap lr-title-grid">
+          <div className="min-w-0">
+            <p className="lr-press mono reveal">
+              <span className="lr-press-dot" aria-hidden="true" />
+              Free · no signup · {TRACKS.length} worlds
+            </p>
+            <h1 className="lr-h1 mt-5 reveal">
+              Level up on the stuff that <span className="lr-h1-hl">actually breaks.</span>
+            </h1>
+            <p className="lede mt-6 max-w-[54ch] reveal">
+              Free DevOps courses made from real labs and real incidents.{" "}
+              {ALL_LESSONS.length} lessons, {QUESTION_COUNT} checkpoint questions, XP, streaks and
+              a trophy shelf. Start as an Intern. Finish as a Platform lead.
+            </p>
+            <ol className="lr-loop mt-8 reveal" aria-label="How it works">
+              {STEPS.map((st) => (
+                <li key={st.n}>
+                  <span className="lr-loop-n mono">{st.n}</span>
+                  <span>
+                    <b>{st.t}</b>
+                    <span className="lr-loop-b">{st.b}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="lr-title-art reveal-slow">
+            <QuestHero />
+          </div>
+        </div>
       </section>
 
-      <section className="wrap pb-10 md:pb-12" aria-labelledby="paths-h">
-        <h2 id="paths-h" className="eyebrow">Where do I start?</h2>
-        <ul className="lr-paths mt-5">
+      <section className="wrap pb-12 md:pb-16" aria-labelledby="paths-h">
+        <h2 id="paths-h" className="lr-sel-h">Choose your difficulty</h2>
+        <ul className="lr-modes mt-5">
           {PATHS.map((p) => (
-            <li key={p.who} className="lr-path" style={{ ["--tint" as string]: `var(${p.tint})` }}>
-              <p className="mono t-xs text-[var(--faint)]">{p.note}</p>
-              <p className="h4 mt-1.5">{p.who}</p>
-              <p className="t-sm text-[var(--mid)] mt-2 leading-relaxed">{p.plan}</p>
-              <a href={p.go} className="door-go mt-auto pt-4">
-                {p.cta}
-                <span aria-hidden="true">&rarr;</span>
+            <li key={p.who} style={{ ["--tint" as string]: `var(${p.tint})` }}>
+              <a href={p.go} className="lr-mode">
+                <span className="lr-mode-top">
+                  <span className="lr-mode-name mono">{p.mode}</span>
+                  <span className="lr-mode-pips" aria-label={`${p.pips} of 3`}>
+                    {[1, 2, 3].map((k) => <i key={k} data-on={k <= p.pips ? "1" : "0"} />)}
+                  </span>
+                </span>
+                <span className="lr-mode-who">{p.who}</span>
+                <span className="lr-mode-note mono">{p.note}</span>
+                <span className="lr-mode-plan">{p.plan}</span>
+                <span className="lr-mode-go">
+                  {p.cta}
+                  <span aria-hidden="true">&rarr;</span>
+                </span>
               </a>
             </li>
           ))}

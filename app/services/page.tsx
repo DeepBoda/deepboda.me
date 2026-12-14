@@ -173,7 +173,7 @@ const PROCESS = [
 
 export default function Services() {
   return (
-    <main id="top">
+    <main id="top" className="bp">
       {/* ---------- header ---------- */}
       <section
         className="wrap page-head pb-9 grid-bg glow"

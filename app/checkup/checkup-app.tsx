@@ -107,7 +107,13 @@ export default function CheckupApp() {
         <span className="mono t-xs text-[var(--soft)]">{answered} of {CHECKS.length} answered</span>
       </div>
 
-      <ol className="ck-list mt-6">
+      <div className="ck-board mt-8">
+      <span className="ck-clip" aria-hidden="true">
+        <svg viewBox="0 0 120 44"><rect x="6" y="12" width="108" height="30" rx="8" /><rect x="38" y="2" width="44" height="18" rx="9" /><circle cx="60" cy="11" r="4" /></svg>
+      </span>
+      <div className="ck-sheet">
+      <p className="ck-sheet-head mono"><span>Patient: your app</span><span>Doctor: Deep</span></p>
+      <ol className="ck-list">
         {CHECKS.map((c, i) => {
           const v = a[c.id];
           const opts: [Answer, string][] = [["yes", "Yes"], ["unsure", "Not sure"], ["no", "No"]];
@@ -132,6 +138,9 @@ export default function CheckupApp() {
                     data-val={val}
                     onClick={() => pick(c.id, val)}
                   >
+                    <span className="ck-box" aria-hidden="true">
+                      <svg viewBox="0 0 20 20"><path d="M4 10.5l4 4l8-9" /></svg>
+                    </span>
                     {label}
                   </button>
                 ))}
@@ -143,6 +152,8 @@ export default function CheckupApp() {
           );
         })}
       </ol>
+      </div>
+      </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <button type="button" className="btn-primary" disabled={!all} onClick={reveal}>
@@ -156,22 +167,27 @@ export default function CheckupApp() {
       </div>
 
       {show && all && (
-        <div ref={resultRef} className="ck-result layer-card mt-10" style={{ ["--tint" as string]: `var(${grade.tint})` }}>
+        <div ref={resultRef} className="ck-slip-wrap mt-12">
+        <div className="ck-result" style={{ ["--tint" as string]: `var(${grade.tint})` }}>
+          <p className="ck-slip-head mono">
+            <span>Checkup report</span>
+            <span>{yes} of {counted} passed</span>
+          </p>
           <div className="ck-result-top">
             <div className="ck-dial">
               <Gauge score={score} tint={grade.tint} />
               <p className="ck-score"><span>{yes}</span>/{counted}</p>
             </div>
             <div className="min-w-0">
-              <p className="eyebrow" style={{ color: `var(${grade.tint})` }}>Your result</p>
-              <h2 className="h3 mt-3">{grade.t}</h2>
+              <p className="ck-stamp" aria-hidden="true">{grade.t.replace(".", "")}</p>
+              <h2 className="h3 mt-5">{grade.t}</h2>
               <p className="mt-3 text-[var(--mid)] leading-relaxed max-w-[52ch]">{grade.b}</p>
             </div>
           </div>
 
           {gaps.length > 0 && (
             <>
-              <p className="eyebrow mt-10">What to fix, in this order</p>
+              <p className="ck-rx mono mt-10"><span aria-hidden="true">Rx</span> What to fix, in this order</p>
               <ol className="ck-gaps mt-4">
                 {gaps.map((g) => {
                   const p = g.post ? postBySlug(g.post) : null;
@@ -226,6 +242,7 @@ export default function CheckupApp() {
           <p className="t-xs text-[var(--faint)] mt-4">
             Your answers stay in this browser. Nothing is sent until you press a button.
           </p>
+        </div>
         </div>
       )}
     </div>

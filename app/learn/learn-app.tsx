@@ -143,40 +143,50 @@ export default function LearnApp() {
     setSaved(EMPTY);
   };
 
+  const segs = 12;
+  const lit = Math.round((pct / 100) * segs);
+  const current = TRACKS.find((t) => !t.lessons.every((l) => lessonDone(l, sets)))?.id ?? null;
+
   return (
     <div className="lr">
-      {/* ---------- HUD ---------- */}
-      <section className="oc-shell lr-hud" style={{ ["--tint" as string]: "var(--l3)" }} aria-label="Your progress">
-        <div className="lr-hud-main">
-          <p className="eyebrow">Your level</p>
-          <p className="lr-level mt-2">
-            <span className="mono lr-level-n">L{level.index + 1}</span> {level.name}
-          </p>
+      {/* ---------- player card ---------- */}
+      <section className="lr-player" aria-label="Your progress">
+        <div className="lr-emblem" aria-hidden="true">
+          <svg viewBox="0 0 80 88">
+            <path d="M40 3 L75 16 V44 C75 66 60 80 40 85 C20 80 5 66 5 44 V16 Z" className="lr-emblem-o" />
+            <path d="M40 11 L67 21 V44 C67 61 56 72 40 77 C24 72 13 61 13 44 V21 Z" className="lr-emblem-i" />
+          </svg>
+          <span className="lr-emblem-n">{level.index + 1}</span>
+        </div>
+        <div className="lr-player-main">
+          <p className="mono t-xs lr-player-k">Player · level {level.index + 1}</p>
+          <p className="lr-level">{level.name}</p>
           <div
-            className="lr-bar mt-4"
+            className="lr-segs mt-3"
             role="progressbar"
             aria-label="XP towards the next level"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(pct)}
           >
-            <span style={{ width: `${pct}%` }} />
+            {Array.from({ length: segs }, (_, k) => (
+              <i key={k} data-on={ready && k < lit ? "1" : "0"} />
+            ))}
           </div>
-          <p className="mono t-xs text-[var(--soft)] mt-2">
-            {level.next
-              ? `${xp} XP · ${level.next - xp} to ${level.nextName}`
-              : `${xp} XP · top level`}
+          <p className="mono t-xs lr-player-sub mt-2">
+            {level.next ? `${xp} XP · ${level.next - xp} more for ${level.nextName}` : `${xp} XP · top level, nothing left to prove`}
           </p>
         </div>
         <dl className="lr-stats">
           {[
-            ["XP", String(xp)],
-            ["Streak", `${streak} ${streak === 1 ? "day" : "days"}`],
-            ["Lessons", `${doneCount}/${ALL_LESSONS.length}`],
-            ["Badges", `${badgeCount}/${badges.length}`],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="eyebrow">{k}</dt>
+            ["XP", String(xp), "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"],
+            ["Streak", `${streak}d`, "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"],
+            ["Lessons", `${doneCount}/${ALL_LESSONS.length}`, "M4 5h7v14H4zM13 5h7v14h-7z"],
+            ["Badges", `${badgeCount}/${badges.length}`, "M12 3l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7z"],
+          ].map(([k, v, d]) => (
+            <div key={k} className="lr-stat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+              <dt className="mono t-xs">{k}</dt>
               <dd className="lr-stat-v">{ready ? v : "·"}</dd>
             </div>
           ))}
@@ -186,12 +196,16 @@ export default function LearnApp() {
         </p>
       </section>
 
-      {/* ---------- tracks ---------- */}
-      <ol className="lr-tracks mt-8">
+      {/* ---------- quest map ---------- */}
+      <h2 className="sr-only">The five courses</h2>
+      <ol className="qm mt-12">
         {TRACKS.map((t, i) => (
-          <TrackCard
+          <World
             key={t.id}
             n={i + 1}
+            last={i === TRACKS.length - 1}
+            side={i % 2 ? "right" : "left"}
+            here={ready && current === t.id}
             track={t}
             open={openTrack === t.id}
             onToggle={() => setOpenTrack((o) => (o === t.id ? null : t.id))}
@@ -203,29 +217,34 @@ export default function LearnApp() {
         ))}
       </ol>
 
-      {/* ---------- badges ---------- */}
-      <section className="mt-14" aria-labelledby="badges-h">
-        <h2 id="badges-h" className="h3">
-          Badges
-        </h2>
-        <ul className="lr-badges mt-6">
-          {badges.map((b) => (
-            <li
-              key={b.id}
-              className="lr-badge"
-              data-got={ready && b.got ? "1" : "0"}
-              style={{ ["--tint" as string]: `var(${b.tint})` }}
-            >
-              <span className="lr-badge-medal" aria-hidden="true">
-                <svg viewBox="0 0 40 40" width="40" height="40">
-                  <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" />
-                  <path d="M13 20.5l5 5 9-11" />
-                </svg>
-              </span>
-              <span className="lr-badge-name">{b.name}</span>
-              <span className="lr-badge-note">{b.got ? b.note : `Locked · ${b.note.toLowerCase()}`}</span>
-            </li>
-          ))}
+      {/* ---------- trophy shelf ---------- */}
+      <section className="lr-shelf-wrap mt-16" aria-labelledby="badges-h">
+        <div className="flex items-baseline justify-between gap-4 flex-wrap">
+          <h2 id="badges-h" className="h3">Trophy shelf</h2>
+          <p className="mono t-xs text-[var(--soft)]">{ready ? badgeCount : 0} of {badges.length} earned</p>
+        </div>
+        <ul className="lr-shelf mt-8">
+          {badges.map((b) => {
+            const got = ready && b.got;
+            return (
+              <li key={b.id} className="lr-trophy" data-got={got ? "1" : "0"} style={{ ["--tint" as string]: `var(${b.tint})` }}>
+                <span className="lr-medal" aria-hidden="true">
+                  <svg viewBox="0 0 64 70">
+                    <polygon points="32,3 60,18 60,50 32,66 4,50 4,18" className="lr-medal-o" />
+                    <polygon points="32,11 53,22 53,46 32,58 11,46 11,22" className="lr-medal-i" />
+                    {got ? (
+                      <path d="M21 34l8 8 14-16" className="lr-medal-mark" />
+                    ) : (
+                      <path d="M25 32v-4a7 7 0 0 1 14 0v4M23 32h18v12H23z" className="lr-medal-lock" />
+                    )}
+                  </svg>
+                </span>
+                <span className="lr-trophy-name">{b.name}</span>
+                <span className="lr-trophy-note">{b.note}</span>
+                <span className="sr-only">{got ? "Earned" : "Locked"}</span>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -252,8 +271,11 @@ export default function LearnApp() {
   );
 }
 
-function TrackCard({
+function World({
   n,
+  last,
+  side,
+  here,
   track,
   open,
   onToggle,
@@ -263,6 +285,9 @@ function TrackCard({
   update,
 }: {
   n: number;
+  last: boolean;
+  side: "left" | "right";
+  here: boolean;
   track: Track;
   open: boolean;
   onToggle: () => void;
@@ -272,40 +297,71 @@ function TrackCard({
   update: (fn: (s: Saved) => Saved, gained: number) => void;
 }) {
   const done = track.lessons.filter((l) => lessonDone(l, sets)).length;
+  const total = track.lessons.length;
+  const complete = done === total;
   const qs = track.lessons.reduce((k, l) => k + l.questions.length, 0);
   const mins = track.lessons.reduce((k, l) => k + (parseInt(postBySlug(l.slug)?.read ?? "0", 10) || 0), 0);
   const started = track.lessons.some((l) => sets.read.has(l.slug) || l.questions.some((q) => sets.correct.has(q.id)));
-  const label = done === track.lessons.length ? "Review" : started ? "Continue" : "Start";
+  const label = complete ? "Replay" : started ? "Continue" : "Enter";
+  const r = 47;
+  const c = 2 * Math.PI * r;
 
   return (
-    <li id={track.id} className="layer-card lr-track" style={{ ["--tint" as string]: `var(${track.tint})` }}>
-      <div className="lr-track-head">
-        <div className="lr-track-main">
-        <div className="lr-track-art"><TrackArt id={track.id} /></div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="mono t-xs text-[var(--faint)]">Course {String(n).padStart(2, "0")}</span>
-            <span className="chip">{track.tag}</span>
+    <li
+      id={track.id}
+      className="qm-world"
+      data-side={side}
+      data-open={open ? "1" : "0"}
+      data-done={complete ? "1" : "0"}
+      style={{ ["--tint" as string]: `var(${track.tint})` }}
+    >
+      <div className="qm-row">
+        <button type="button" className="qm-node" onClick={onToggle} aria-expanded={open} aria-label={`${open ? "Close" : label} world ${n}: ${track.title}`}>
+          <svg viewBox="0 0 100 100" className="qm-ring" aria-hidden="true">
+            <circle cx="50" cy="50" r={r} className="qm-ring-bg" />
+            <circle
+              cx="50" cy="50" r={r}
+              className="qm-ring-fg"
+              strokeDasharray={c}
+              strokeDashoffset={c * (1 - done / total)}
+              transform="rotate(-90 50 50)"
+            />
+          </svg>
+          <span className="qm-island"><TrackArt id={track.id} /></span>
+          <span className="qm-num mono" aria-hidden="true">{String(n).padStart(2, "0")}</span>
+          {here && <span className="qm-pin mono" aria-hidden="true">you are here</span>}
+          {complete && (
+            <span className="qm-flag" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6" /></svg>
+            </span>
+          )}
+        </button>
+
+        <div className="qm-info">
+          <p className="mono t-xs qm-k">World {String(n).padStart(2, "0")} · {track.tag}</p>
+          <h3 className="qm-title">{track.title}</h3>
+          <p className="qm-blurb">{track.blurb}</p>
+          <div className="qm-meta">
+            <span className="qm-pips" aria-label={`${done} of ${total} lessons done`}>
+              {track.lessons.map((l) => (
+                <i key={l.slug} data-on={lessonDone(l, sets) ? "1" : "0"} />
+              ))}
+            </span>
+            <span className="mono t-xs text-[var(--soft)]">
+              {total} stages · {qs} questions · {mins} min
+            </span>
           </div>
-          <h2 className="h4 mt-3">{track.title}</h2>
-          <p className="mt-2 text-[var(--mid)] leading-relaxed max-w-[60ch]">{track.blurb}</p>
-          <p className="mono t-xs text-[var(--soft)] mt-3">
-            {track.lessons.length} lessons · {qs} questions · about {mins} min of reading
-          </p>
-        </div>
-        </div>
-        <div className="lr-track-side">
-          <Ring value={done} total={track.lessons.length} />
-          <button type="button" className="btn-primary" aria-expanded={open} onClick={onToggle}>
-            {open ? "Close" : label}
+          <button type="button" className="qm-go" aria-expanded={open} onClick={onToggle}>
+            {open ? "Close world" : label}
+            <span aria-hidden="true">{open ? "↑" : "→"}</span>
           </button>
         </div>
       </div>
 
       {open && (
-        <div className="lr-track-body">
+        <div className="qm-panel">
           <p className="t-sm">
-            <span className="eyebrow mr-2">You will be able to</span>
+            <span className="eyebrow mr-2">Clear it and you can</span>
             {track.outcome}
           </p>
           <ol className="lr-lessons mt-5">
@@ -313,6 +369,7 @@ function TrackCard({
               <LessonRow
                 key={l.slug}
                 i={i}
+                world={n}
                 lesson={l}
                 open={openLesson === l.slug}
                 onToggle={() => setOpenLesson(openLesson === l.slug ? null : l.slug)}
@@ -322,7 +379,7 @@ function TrackCard({
             ))}
           </ol>
           <div className="lr-practice mt-6">
-            <span className="eyebrow">Practise</span>
+            <span className="eyebrow">Boss fights</span>
             {track.practice.map((p) =>
               p.href.startsWith("http") ? (
                 <a key={p.href} href={p.href} className="link-u" target="_blank" rel="noopener">
@@ -337,37 +394,24 @@ function TrackCard({
           </div>
         </div>
       )}
-    </li>
-  );
-}
 
-function Ring({ value, total }: { value: number; total: number }) {
-  const r = 22;
-  const c = 2 * Math.PI * r;
-  const f = total ? value / total : 0;
-  return (
-    <span className="lr-ring" role="img" aria-label={`${value} of ${total} lessons done`}>
-      <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
-        <circle cx="28" cy="28" r={r} className="lr-ring-bg" />
-        <circle
-          cx="28"
-          cy="28"
-          r={r}
-          className="lr-ring-fg"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - f)}
-          transform="rotate(-90 28 28)"
-        />
-      </svg>
-      <span className="mono">
-        {value}/{total}
-      </span>
-    </span>
+      {!last && (
+        <div className="qm-road" aria-hidden="true">
+          <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
+            <path
+              d={side === "left" ? "M120 0 C120 70, 880 50, 880 120" : "M880 0 C880 70, 120 50, 120 120"}
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        </div>
+      )}
+    </li>
   );
 }
 
 function LessonRow({
   i,
+  world,
   lesson,
   open,
   onToggle,
@@ -375,6 +419,7 @@ function LessonRow({
   update,
 }: {
   i: number;
+  world: number;
   lesson: Lesson;
   open: boolean;
   onToggle: () => void;
@@ -395,7 +440,7 @@ function LessonRow({
     <li id={`lesson-${lesson.slug}`} className="lr-lesson" data-done={done ? "1" : "0"}>
       <button type="button" className="lr-lesson-row" aria-expanded={open} onClick={onToggle}>
         <span className="lr-check" aria-hidden="true">
-          {done ? "✓" : String(i + 1)}
+          {done ? "✓" : `${world}-${i + 1}`}
         </span>
         <span className="lr-lesson-t">{lesson.short}</span>
         <span className="mono t-xs text-[var(--faint)] lr-lesson-meta">

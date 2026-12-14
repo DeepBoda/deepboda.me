@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE, LAYERS, RELEASE, STATS, TIMELINE } from "@/lib/content";
 import RequestTrace from "./request-trace";
@@ -70,6 +71,10 @@ function RequestPath() {
     </svg>
   );
 }
+
+export const metadata: Metadata = {
+  alternates: { canonical: SITE.url },
+};
 
 /* one word of the hero headline, staggered by its index */
 function W({ i, children }: { i: number; children: React.ReactNode }) {

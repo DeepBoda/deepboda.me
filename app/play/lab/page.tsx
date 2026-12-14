@@ -5,13 +5,14 @@ import Lab from "./lab";
 
 const TITLE = "Break it, fix it: a live infrastructure incident game";
 const DESC =
-  "Watch traffic flow through a small production system, see it break, inspect the boxes and pick the command that fixes it. Seven scenarios: bad deploy, OOMKilled, stale nginx upstream, full disk, traffic spike, expired certificate, and rolling vs blue/green vs canary.";
+  "A free DevOps game. Watch traffic flow through a small system, see it break, pick the fix. Bad deploy, OOMKilled, full disk, expired cert and more.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
   alternates: { canonical: `${SITE.url}/play/lab` },
-  openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/play/lab` },
+  openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/play/lab`, images: ["/og/lab.png"] },
+  twitter: { card: "summary_large_image", title: TITLE, images: ["/og/lab.png"] },
 };
 
 export default function LabPage() {

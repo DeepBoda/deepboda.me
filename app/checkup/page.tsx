@@ -6,7 +6,7 @@ import CheckupApp from "./checkup-app";
 import { DoorShop } from "../scene-art";
 
 const TITLE = "Is your app one bad day away from a bad week?";
-const DESC = `${CHECKS.length} yes or no questions for people who own an app or a website and do not write code. Backups, alerts, who owns the accounts, the cloud bill. A score and a plain list of what to fix. No signup.`;
+const DESC = `${CHECKS.length} plain yes or no questions for owners who do not code: backups, alerts, who owns the accounts, the cloud bill. Get a score and a fix list. No signup.`;
 
 export const metadata: Metadata = {
   title: "The 2 minute app checkup",
@@ -39,6 +39,10 @@ export default function Checkup() {
             <DoorShop />
           </div>
         </div>
+        <svg className="ck-ecg" viewBox="0 0 1460 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 40 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h40 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h46 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h52 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h58 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h64 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h70" className="ck-ecg-dim" vectorEffect="non-scaling-stroke" />
+          <path d="M0 40 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h40 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h46 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h52 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h58 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h64 h70 l8 -7 l8 7 h22 l6 -32 l9 62 l8 -40 l5 10 h30 l10 -9 l12 9 h70" className="ck-ecg-live" vectorEffect="non-scaling-stroke" />
+        </svg>
       </section>
 
       <section className="wrap pb-10 md:pb-14">

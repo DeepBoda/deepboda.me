@@ -332,3 +332,41 @@ export function CheckIcon({ name }: { name: string }) {
     </svg>
   );
 }
+
+/* ---------- /learn title screen: the whole map at a glance ---------- */
+
+export function QuestHero() {
+  const road = "M30 250 C90 250 90 190 150 190 S230 240 280 200 S320 110 380 120 S470 170 500 110 S520 40 560 50";
+  const stops: [number, number, string][] = [
+    [150, 190, "--l3"],
+    [280, 200, "--l2"],
+    [380, 120, "--l1"],
+    [470, 150, "--l4"],
+    [560, 50, "--l5"],
+  ];
+  return (
+    <svg viewBox="0 0 600 290" className="dd sa sa-quest" aria-hidden="true">
+      <path d="M40 120 C30 100 50 84 70 92 C76 72 104 70 110 88 C126 84 134 102 122 112 Z" className="wash" style={{ ["--tint" as string]: "var(--l5)" }} />
+      <path d="M40 120 C30 100 50 84 70 92 C76 72 104 70 110 88 C126 84 134 102 122 112 Z" className="ink sa-drift" />
+      <path d={road} className="sa-road-base" />
+      <path d={road} className="flow sa-road" />
+      {stops.map(([x, y, t], i) => (
+        <g key={i} style={{ ["--tint" as string]: `var(${t})` }} className={`sa-stop sa-stop-${i}`}>
+          <circle cx={x} cy={y} r="17" className="wash" transform="translate(3 3)" />
+          <circle cx={x} cy={y} r="17" className="ink" />
+          <text x={x} y={y + 6} textAnchor="middle" className="hand">{i + 1}</text>
+        </g>
+      ))}
+      <g className="sa-flag-g">
+        <path d="M560 33 V4" className="ink" />
+        <path d="M560 4 h30 l-7 9 l7 9 h-30" className="ink-tint" style={{ ["--tint" as string]: "var(--accent)" }} />
+      </g>
+      <g className="sa-hero">
+        <circle cx="34" cy="222" r="8" className="ink" />
+        <path d="M34 230 v16 M34 236 l-9 6 M34 236 l9 -4 M34 246 l-7 10 M34 246 l7 10" className="ink" />
+      </g>
+      <text x="24" y="282" className="hand sm muted">you, today</text>
+      <text x="520" y="90" className="hand sm muted">platform lead</text>
+    </svg>
+  );
+}
