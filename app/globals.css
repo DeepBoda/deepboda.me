@@ -3533,3 +3533,7 @@ a.bento-card:hover .bento-go { transform: translateX(3px) rotate(-30deg); color:
 .wk .wk-file[data-own="1"]::after { content: "mine, real name"; border-color: var(--l6); color: var(--l6); }
 @media (max-width: 480px) { .wk .wk-file::after { right: 10px; font-size: 0.58rem; padding: 3px 7px; } }
 .hr .layer-card:has(.hr-weeks) .ghost-n { display: none; }
+
+/* ---------- email list card ---------- */
+.follow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; }
+.follow > .min-w-0 { flex: 1 1 320px; }

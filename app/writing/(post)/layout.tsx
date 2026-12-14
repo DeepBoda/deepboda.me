@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE } from "@/lib/content";
+import Follow from "../../follow";
 import { ReadingProgress, PostNav, ShopNudge, LearnNudge } from "../post-chrome";
 import { PostShare } from "../../share";
 
@@ -35,6 +36,8 @@ export default function PostLayout({
       <LearnNudge />
 
       <ShopNudge />
+
+      <Follow className="mt-8 max-w-[68ch]" where="post" />
 
       <PostNav />
 

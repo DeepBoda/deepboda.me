@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, Caveat } from "next/font/google";
+import TrackClicks from "./track-clicks";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { SITE } from "@/lib/content";
 import Nav from "./nav";
@@ -227,6 +228,7 @@ export default function RootLayout({
         <CommandPalette />
         {children}
         <Footer />
+        <TrackClicks />
       </body>
       {/* GA4. Loads after hydration, so it never delays the first paint.
           Page changes are picked up by GA's history-change tracking. */}

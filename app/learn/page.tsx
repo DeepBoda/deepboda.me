@@ -5,6 +5,7 @@ import { ALL_LESSONS, QUESTION_COUNT, TRACKS } from "@/lib/learn";
 import LearnApp from "./learn-app";
 import Words from "./words";
 import { QuestHero } from "../scene-art";
+import Follow from "../follow";
 
 export const metadata: Metadata = {
   title: "Free DevOps courses, broken on purpose",
@@ -173,6 +174,7 @@ export default function Learn() {
         <div className="mt-8">
           <Words />
         </div>
+        <Follow className="mt-12" where="learn" />
       </section>
 
       <section className="wrap pb-4 page-end">

@@ -181,13 +181,13 @@ export default function Brief() {
               <p className="mt-3 whitespace-pre-wrap">{body}</p>
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href={mail} className="btn-primary">
+              <a href={mail} className="btn-primary" data-ev="brief_send" data-ev-method="email" data-ev-who={who || "none"}>
                 Send by email
               </a>
-              <a href={wa} className="btn" target="_blank" rel="noopener">
+              <a href={wa} className="btn" target="_blank" rel="noopener" data-ev="brief_send" data-ev-method="whatsapp" data-ev-who={who || "none"}>
                 Send on WhatsApp
               </a>
-              <button type="button" className="btn" onClick={copy}>
+              <button type="button" className="btn" onClick={copy} data-ev="brief_send" data-ev-method="copy" data-ev-who={who || "none"}>
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>

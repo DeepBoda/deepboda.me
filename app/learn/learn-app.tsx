@@ -7,6 +7,7 @@ import { postBySlug } from "@/lib/posts";
 import { SITE } from "@/lib/content";
 import Share from "../share";
 import { TrackArt } from "../scene-art";
+import { track as trackEvent } from "@/lib/track";
 
 type Saved = { read: string[]; correct: string[]; days: string[] };
 const KEY = "learn-v1";
@@ -94,6 +95,7 @@ export default function LearnApp() {
       return withDay;
     });
     if (gained > 0) {
+      trackEvent("learn_xp", { xp: gained });
       setToast(`+${gained} XP`);
       if (toastT.current) clearTimeout(toastT.current);
       toastT.current = setTimeout(() => setToast(""), 1600);
@@ -351,7 +353,7 @@ function World({
               {total} stages · {qs} questions · {mins} min
             </span>
           </div>
-          <button type="button" className="qm-go" aria-expanded={open} onClick={onToggle}>
+          <button type="button" className="qm-go" aria-expanded={open} onClick={onToggle} data-ev={open ? undefined : "learn_world_open"} data-ev-world={track.id}>
             {open ? "Close world" : label}
             <span aria-hidden="true">{open ? "↑" : "→"}</span>
           </button>

@@ -6,6 +6,8 @@ import { CHECKS, FIX_ORDER, gradeOf, scoreOf, type Answer } from "@/lib/checkup"
 import { postBySlug } from "@/lib/posts";
 import { SITE } from "@/lib/content";
 import { CheckIcon } from "../scene-art";
+import Share from "../share";
+import { track } from "@/lib/track";
 
 const KEY = "checkup-v1";
 
@@ -95,6 +97,7 @@ export default function CheckupApp() {
 
   const reveal = () => {
     save(a, true);
+    track("checkup_complete", { yes, of: counted, gaps: gaps.length, grade: grade.t.replace(/\.$/, "") });
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
@@ -223,11 +226,13 @@ export default function CheckupApp() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <a href={mail} className="btn-primary">Email me my result</a>
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn">WhatsApp</a>
+              <a href={mail} className="btn-primary" data-ev="checkup_send" data-ev-method="email">Email me my result</a>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn" data-ev="checkup_send" data-ev-method="whatsapp">WhatsApp</a>
               <button
                 type="button"
                 className="btn"
+                data-ev="checkup_send"
+                data-ev-method="copy"
                 onClick={() => {
                   navigator.clipboard?.writeText(text).then(() => {
                     setCopied(true);
@@ -242,6 +247,15 @@ export default function CheckupApp() {
           <p className="t-xs text-[var(--faint)] mt-4">
             Your answers stay in this browser. Nothing is sent until you press a button.
           </p>
+          <div className="ck-share mt-8">
+            <p className="font-semibold">Know a founder who should take this?</p>
+            <Share
+              className="mt-3"
+              url={`${SITE.url}/checkup`}
+              title="The 2 minute app checkup"
+              text="Ten plain questions that tell you if your app is one bad day away from a bad week. Took me 2 minutes, no signup."
+            />
+          </div>
         </div>
         </div>
       )}

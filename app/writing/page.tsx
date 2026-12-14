@@ -4,6 +4,7 @@ import Image from "next/image";
 import { sortedPosts } from "@/lib/posts";
 import { SITE } from "@/lib/content";
 import TopicFilter from "./topic-filter";
+import Follow from "../follow";
 
 export const metadata: Metadata = {
   title: "Writing on DevOps, Kubernetes and AWS",
@@ -105,6 +106,7 @@ export default function WritingIndex() {
       {/* ---------- everything, filterable ---------- */}
       <section className="wrap pb-4 page-end">
         <TopicFilter posts={posts} leadSlug={lead.slug} />
+        <Follow className="mt-14" where="writing" />
       </section>
     </main>
   );
