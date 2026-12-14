@@ -1,0 +1,125 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug } from "@/lib/posts";
+
+export const metadata = {
+  title: postBySlug("node-oomkilled-heap").title,
+  description: postBySlug("node-oomkilled-heap").summary,
+  alternates: { canonical: "https://deepboda.in/writing/node-oomkilled-heap" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/node-oomkilled-heap",
+    title: postBySlug("node-oomkilled-heap").title,
+    description: postBySlug("node-oomkilled-heap").summary,
+    images: ["/og/node-oomkilled-heap.png"],
+  },
+};
+
+<ArticleHeader slug="node-oomkilled-heap" />
+
+I once found a Node service with its heap allowed 3 GB, inside a container limited to 1.5 GB. It restarted a few times a day. Nobody could find the error, because there wasn't one.
+
+So I rebuilt it in a lab, smaller. A kind cluster on Kubernetes v1.37.0, Node v24.24.0 on `node:24-alpine`, a memory limit of 256Mi, and an app that keeps about 8 MB more every second and prints what Node thinks it is using.
+
+This is what a Deployment looked like four minutes in:
+
+```
+$ kubectl get pods
+NAME                     READY   STATUS    RESTARTS      AGE
+e-api-6bdf4b45b5-nt4nq   1/1     Running   2 (66s ago)   4m1s
+```
+
+Running, ready, two restarts. The logs from before the last restart end like this:
+
+```
+$ kubectl logs e-api-6bdf4b45b5-nt4nq --previous | tail -2
+t=85s rss=294MB heapUsed=231MB heapTotal=235MB external=2MB
+t=86s rss=297MB heapUsed=234MB heapTotal=237MB external=2MB
+```
+
+No error, no stack trace. The log just stops. The only place the reason shows up is Last State:
+
+```
+$ kubectl describe pod e-api-6bdf4b45b5-nt4nq
+    State:          Running
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+    Ready:          True
+    Restart Count:  2
+```
+
+And Events at the bottom had no OOM line at all. Just `Back-off restarting failed container`.
+
+## Six pods, same app
+
+I ran the same app in six pods with the same 256Mi limit and changed one thing each time.
+
+| What I set | Heap Node allowed | How it died |
+|---|---|---|
+| `--max-old-space-size=1024` | 1027 MB | OOMKilled, 137, no error |
+| nothing | 259 MB | OOMKilled, 137, no error |
+| nothing, memory in Buffers | 259 MB | OOMKilled, 137, no error |
+| `--max-old-space-size=160` | 163 MB | Error, 139, heap out of memory |
+| `--max-old-space-size-percentage=75` | 195 MB | Error, 139, heap out of memory |
+| `--max-old-space-size-percentage=60` | 156 MB | Error, 139, heap out of memory |
+
+Three died in silence. Three died with a message you can search for. The only difference was how much heap Node was allowed against the limit.
+
+## Node 24 reads the limit. Then it takes all of it.
+
+I expected the pod with no flag to be the safe one. Node 24 does know about the container. At startup it printed:
+
+```
+start node=v24.24.0 mode=heap heap_limit=259MB container_limit=256MB
+```
+
+So it read the 256Mi limit, and then let the heap alone use about all of it. Node needs memory outside the heap too, so the kernel gets there first. The kill came at a heapUsed of 226 MB.
+
+One more thing from those logs. The last rss Node printed was 289 MB, above the 256Mi limit. The number Node prints and the number the kernel counts against your limit are not the same number. Don't watch one and expect the other.
+
+## Buffers don't show up in the heap
+
+In the third pod the app kept Buffers instead of JS objects. This is its last line:
+
+```
+t=30s rss=289MB heapUsed=4MB heapTotal=6MB external=242MB
+```
+
+heapUsed was 4 MB from start to kill. If your dashboard graphs heapUsed, it was a flat line right up to the kill. Uploads, image resizing and file streams that never get drained all live out here.
+
+## The fix: give the heap less than the limit
+
+When the heap limit sits below the container limit, V8 hits its own wall first and says so:
+
+```
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+```
+
+Now you have something to search for, and a stack to start from. Two things surprised me:
+
+- The exit code was 139, not the 134 a lot of guides tell you to expect. And the pod said Error, not OOMKilled. If your alert only matches OOMKilled, it will miss this. Alert on restarts.
+- Node 24 has `--max-old-space-size-percentage`. It works from `NODE_OPTIONS`, so nothing changes in the image. At 75% this pod reached an rss of 244 MB before the error, close to the 256 MB edge. Pick something between 60 and 75 and leave more room if your app uses a lot of Buffers.
+
+Check your version has the flag before you rely on it. In a 256 MB container this printed 195:
+
+```
+node --max-old-space-size-percentage=75 -e "console.log(require('v8').getHeapStatistics().heap_size_limit/1048576)"
+```
+
+If it doesn't, set `--max-old-space-size` by hand, in MB, below the limit.
+
+None of this fixes a leak. It turns a silent restart into a loud one, which is the part you can actually debug.
+
+## Check yours in two minutes
+
+1. How did it last die? Keep the single quotes in zsh:
+
+   ```
+   kubectl get pod <pod> -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'
+   ```
+
+2. What heap does it think it has? Run the `node -e` line above with `kubectl exec`, and compare it with the limit in the pod spec.
+3. Graph the container's memory, not heapUsed. On Prometheus that is `container_memory_working_set_bytes`.
+4. Restarts going up and no error in the logs? Treat it as memory until you prove it isn't.
+
+The app is 30 lines of Node. It keeps arrays of small objects (or Buffers) on a timer and prints `process.memoryUsage()` every second. If you want to see your own pod do this, that's all it takes.

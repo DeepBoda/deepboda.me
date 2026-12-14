@@ -45,8 +45,8 @@ export const TRACKS: Track[] = [
     tag: "Kubernetes",
     tint: "--l3",
     blurb:
-      "Pods that say Running while they crash, and AI agents that wipe production through a context called staging.",
-    outcome: "Read Last State and exit codes first, and keep agents away from production data.",
+      "Pods that say Running while they crash, Node pods killed for memory with nothing in the logs, and AI agents that wipe production through a context called staging.",
+    outcome: "Read Last State and exit codes first, size the heap below the limit, and keep agents away from production data.",
     lessons: [
       {
         slug: "crashloop-says-running",
@@ -89,6 +89,40 @@ export const TRACKS: Track[] = [
             options: ["A missing env var", "Memory: the limit against what the app really uses", "A bad image", "A failing readiness probe"],
             answer: 1,
             why: "The kernel killed it for memory. Different problem, different fix: compare the limit with what the app actually uses.",
+          },
+        ],
+      },
+      {
+        slug: "node-oomkilled-heap",
+        short: "Node heap fine, pod OOMKilled",
+        questions: [
+          {
+            id: "oom-1",
+            q: "A Node pod says 1/1 Running with 2 restarts. The previous logs just stop, no error. Where is the reason?",
+            options: ["Events, as an OOM warning", "Last State in kubectl describe", "kubectl logs without --previous", "The Deployment's status"],
+            answer: 1,
+            why: "Last State said OOMKilled, exit code 137. Events only had Back-off restarting failed container, and the logs ended mid stream.",
+          },
+          {
+            id: "oom-2",
+            q: "Node 24 with no heap flag in a 256Mi container. What heap limit did it give itself?",
+            options: ["About 2 GB, it ignores containers", "About 128 MB, half the limit", "About 259 MB, the whole limit", "Exactly 256 MB minus 64"],
+            answer: 2,
+            why: "It read the limit and printed heap_limit=259MB. Node also needs memory outside the heap, so the kernel killed it first, with no error.",
+          },
+          {
+            id: "oom-3",
+            q: "heapUsed stayed at 4 MB the whole time, and the pod was still OOMKilled. What was growing?",
+            options: ["The JS heap", "Buffers, which live outside the heap", "The image layers", "The liveness probe"],
+            answer: 1,
+            why: "Buffers count in external and rss, not heapUsed. external reached 242 MB. A heapUsed graph was flat right up to the kill.",
+          },
+          {
+            id: "oom-4",
+            q: "What turned the silent kill into a JavaScript heap out of memory error?",
+            options: ["A bigger memory limit", "Setting the heap below the limit, like --max-old-space-size-percentage=75", "Removing the limit", "A readiness probe"],
+            answer: 1,
+            why: "With the heap capped below the limit, V8 hits its own wall first and prints the error. In the lab it exited 139 with reason Error, so alert on restarts, not only OOMKilled.",
           },
         ],
       },

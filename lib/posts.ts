@@ -27,6 +27,18 @@ export const POSTS: Post[] = [
       "A printed kubeconfig where the prod and staging contexts both say cluster main and namespace shop, underlined in red, above a terminal showing kubectl config get-contexts and a TRUNCATE that left 0 orders out of 5000.",
   },
   {
+    slug: "node-oomkilled-heap",
+    title: "Node said the heap was fine. Kubernetes killed it anyway.",
+    summary:
+      "I ran one Node 24 app in six 256Mi pods. Three were OOMKilled with nothing in the logs. Giving the heap less than the limit turned it into a readable error.",
+    date: "2026-12-14",
+    read: "4 min",
+    tags: ["Kubernetes", "Node.js", "Debugging"],
+    image: "/writing/node-oomkilled-heap.webp",
+    imageAlt:
+      "A glass jar marked limit 256Mi, full of red with more bulging over the rim, under a taped label that says heap may use 1024 MB, next to a terminal showing the last log lines and Last State OOMKilled, exit code 137, while the pod says Running.",
+  },
+  {
     slug: "zipalign-16kb-said-ok",
     title: "zipalign said Verification successful. The library was 4 KB.",
     summary:
@@ -211,4 +223,4 @@ export const POSTS: Post[] = [
 export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);
 
 export const sortedPosts = () =>
-  [...POSTS].sort((a, b) => (a.date < b.date ? 1 : -1));
+  [...POSTS].sort((a, b) => b.date.localeCompare(a.date)); // stable: same day keeps list order
