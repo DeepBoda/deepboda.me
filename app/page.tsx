@@ -12,6 +12,7 @@ import Marquee from "./marquee";
 import HeroStack from "./hero-stack";
 import Bento from "./bento";
 import WorkWithMe from "./work-with-me";
+import Doors from "./doors";
 import GuidesStrip from "./guides-strip";
 import { HandNote } from "./doodles";
 import { StepIcon, LaneArt } from "./release-art";
@@ -165,6 +166,8 @@ export default function Home() {
         </section>
 
         <Marquee />
+
+        <Doors />
 
         <WorkWithMe />
 

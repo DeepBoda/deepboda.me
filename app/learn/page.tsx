@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/content";
 import { ALL_LESSONS, QUESTION_COUNT, TRACKS } from "@/lib/learn";
 import LearnApp from "./learn-app";
+import Words from "./words";
 
 export const metadata: Metadata = {
   title: "Free DevOps courses, broken on purpose",
@@ -20,6 +21,34 @@ export const metadata: Metadata = {
     images: ["/og/learn.png"],
   },
 };
+
+/* three honest starting points. Each one is an order through the courses */
+const PATHS = [
+  {
+    who: "Never touched a server",
+    note: "Student, fresher, or coming from another field",
+    plan: "Flip the tech words at the bottom of this page first, then Docker and Nginx. It is the layer every other course sits on.",
+    go: "/learn#containers",
+    cta: "Start with containers",
+    tint: "--l2",
+  },
+  {
+    who: "I write code, never ran it live",
+    note: "Developer, app builder, freelancer",
+    plan: "Shipping to the stores if you build apps, otherwise Kubernetes. Then the On call game, to feel the clock.",
+    go: "/learn#stores",
+    cta: "Start with the stores",
+    tint: "--l1",
+  },
+  {
+    who: "I already get paged",
+    note: "DevOps, SRE, backend, team lead",
+    plan: "On call and SRE, then cloud cost. Most of it is judgement calls, not commands. Then try Break it, fix it.",
+    go: "/learn#sre",
+    cta: "Start with on call",
+    tint: "--l4",
+  },
+];
 
 const STEPS = [
   {
@@ -67,8 +96,37 @@ export default function Learn() {
         </ol>
       </section>
 
+      <section className="wrap pb-10 md:pb-12" aria-labelledby="paths-h">
+        <h2 id="paths-h" className="eyebrow">Where do I start?</h2>
+        <ul className="lr-paths mt-5">
+          {PATHS.map((p) => (
+            <li key={p.who} className="lr-path" style={{ ["--tint" as string]: `var(${p.tint})` }}>
+              <p className="mono t-xs text-[var(--faint)]">{p.note}</p>
+              <p className="h4 mt-1.5">{p.who}</p>
+              <p className="t-sm text-[var(--mid)] mt-2 leading-relaxed">{p.plan}</p>
+              <a href={p.go} className="door-go mt-auto pt-4">
+                {p.cta}
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="wrap pb-10 md:pb-14">
         <LearnApp />
+      </section>
+
+      <section id="words" className="wrap pb-12 md:pb-16 lr-words" aria-labelledby="words-h">
+        <p className="eyebrow">Before you start, or instead</p>
+        <h2 id="words-h" className="h2 mt-4 max-w-[20ch]">Tech words, said plainly.</h2>
+        <p className="lede mt-5 max-w-[58ch]">
+          The sixteen words people throw around in every meeting about your
+          app. Tap one to flip it. No textbook definitions, just what it means.
+        </p>
+        <div className="mt-8">
+          <Words />
+        </div>
       </section>
 
       <section className="wrap pb-4 page-end">

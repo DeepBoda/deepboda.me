@@ -78,6 +78,7 @@ const AUDIENCE = [
     b: "An idea that needs to become an app, or a live product that keeps breaking. One person who builds it, ships it to the stores and answers when it breaks.",
     cta: "Brief me",
     href: "/services?for=business#brief",
+    alt: { href: "/checkup", label: "Not sure what you need? 2 minute checkup" },
     tint: "--l3",
   },
   {
@@ -234,6 +235,11 @@ export default function Services() {
               <a href={a.href} className="link-u mt-5 self-start t-sm font-medium" style={{ color: "var(--tint)" }}>
                 {a.cta} →
               </a>
+              {"alt" in a && a.alt && (
+                <a href={a.alt.href} className="link-u mt-2.5 self-start t-sm text-[var(--soft)]">
+                  {a.alt.label}
+                </a>
+              )}
             </div>
           ))}
         </div>

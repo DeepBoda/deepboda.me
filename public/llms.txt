@@ -14,6 +14,7 @@ Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
 - [Work](https://deepboda.in/work): the platforms I built and run, client names withheld
 - [Receipts](https://deepboda.in/receipts): real before and after diffs from production Kubernetes files
 - [Learn](https://deepboda.in/learn): 5 free courses built from the lab and incident posts, with checkpoint questions, XP, levels and badges, no signup
+- [App checkup](https://deepboda.in/checkup): 10 plain-language yes or no questions for business owners about backups, alerts, account ownership, secrets and the cloud bill, with a score and an ordered fix list
 - [On call](https://deepboda.in/play): a game of 12 real production failures with the fixes
 - [Writing](https://deepboda.in/writing): articles on incidents, Terraform drift, restore time, Kubernetes
 - [Shop](https://deepboda.in/shop): Kubernetes, Docker and Nginx break-fix field guides, an Ingress NGINX to Gateway API runbook, an Apple release guide (iOS upload, Xcode Cloud for Flutter, macOS notarization, certificates) a free Play Store release guide for Flutter and a free Linux A to Z server guide, every output from a real lab

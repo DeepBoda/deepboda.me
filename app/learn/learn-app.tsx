@@ -6,6 +6,7 @@ import { ALL_LESSONS, TRACKS, XP, levelFor, type Lesson, type Track } from "@/li
 import { postBySlug } from "@/lib/posts";
 import { SITE } from "@/lib/content";
 import Share from "../share";
+import { TrackArt } from "../scene-art";
 
 type Saved = { read: string[]; correct: string[]; days: string[] };
 const KEY = "learn-v1";
@@ -279,6 +280,8 @@ function TrackCard({
   return (
     <li id={track.id} className="layer-card lr-track" style={{ ["--tint" as string]: `var(${track.tint})` }}>
       <div className="lr-track-head">
+        <div className="lr-track-main">
+        <div className="lr-track-art"><TrackArt id={track.id} /></div>
         <div className="min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="mono t-xs text-[var(--faint)]">Course {String(n).padStart(2, "0")}</span>
@@ -289,6 +292,7 @@ function TrackCard({
           <p className="mono t-xs text-[var(--soft)] mt-3">
             {track.lessons.length} lessons · {qs} questions · about {mins} min of reading
           </p>
+        </div>
         </div>
         <div className="lr-track-side">
           <Ring value={done} total={track.lessons.length} />

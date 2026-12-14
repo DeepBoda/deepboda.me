@@ -1,0 +1,233 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CHECKS, FIX_ORDER, gradeOf, scoreOf, type Answer } from "@/lib/checkup";
+import { postBySlug } from "@/lib/posts";
+import { SITE } from "@/lib/content";
+import { CheckIcon } from "../scene-art";
+
+const KEY = "checkup-v1";
+
+/* a hand drawn half dial, the needle swings to the score */
+function Gauge({ score, tint }: { score: number; tint: string }) {
+  const a = Math.PI * (1 - score / 100);
+  const nx = 120 + Math.cos(a) * 74;
+  const ny = 120 - Math.sin(a) * 74;
+  return (
+    <svg viewBox="0 0 240 140" className="dd ck-gauge" style={{ ["--tint" as string]: `var(${tint})` }} aria-hidden="true">
+      <path d="M24 120 a96 96 0 0 1 192 0" className="ck-gauge-bg" />
+      <path
+        d="M24 120 a96 96 0 0 1 192 0"
+        className="ck-gauge-fg"
+        pathLength={100}
+        style={{ strokeDasharray: `${score} 100` }}
+      />
+      {[0, 25, 50, 75, 100].map((t) => {
+        const r = Math.PI * (1 - t / 100);
+        return (
+          <line
+            key={t}
+            x1={120 + Math.cos(r) * 104} y1={120 - Math.sin(r) * 104}
+            x2={120 + Math.cos(r) * 112} y2={120 - Math.sin(r) * 112}
+            className="ink"
+          />
+        );
+      })}
+      <line x1="120" y1="120" x2={nx} y2={ny} className="ink ck-needle" />
+      <circle cx="120" cy="120" r="7" className="ck-hub" />
+      <text x="20" y="138" className="hand sm muted">luck</text>
+      <text x="220" y="138" textAnchor="end" className="hand sm muted">solid</text>
+    </svg>
+  );
+}
+
+export default function CheckupApp() {
+  const [a, setA] = useState<Record<string, Answer>>({});
+  const [show, setShow] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || "{}");
+      if (s && typeof s === "object") {
+        setA(s.a || {});
+        setShow(!!s.show);
+      }
+    } catch {}
+  }, []);
+
+  const save = (next: Record<string, Answer>, sh: boolean) => {
+    setA(next);
+    setShow(sh);
+    try { localStorage.setItem(KEY, JSON.stringify({ a: next, show: sh })); } catch {}
+  };
+
+  const answered = CHECKS.filter((c) => a[c.id]).length;
+  const all = answered === CHECKS.length;
+  const score = scoreOf(a);
+  const grade = gradeOf(score);
+  const gaps = CHECKS.filter((c) => a[c.id] === "no" || a[c.id] === "unsure")
+    .sort((x, y) => FIX_ORDER.indexOf(x.id) - FIX_ORDER.indexOf(y.id));
+  const yes = CHECKS.filter((c) => a[c.id] === "yes").length;
+  const counted = CHECKS.filter((c) => a[c.id] && a[c.id] !== "na").length;
+
+  const { mail, wa, text } = useMemo(() => {
+    const subject = `Checkup: ${yes} of ${counted}, I would like help with the gaps`;
+    const lines = gaps.map((g, i) => `${i + 1}. ${g.q} (${a[g.id] === "no" ? "No" : "Not sure"})`);
+    const body = [
+      `Hi Deep, I took the checkup on your site. ${yes} of ${counted} were a yes.`,
+      "",
+      "The gaps:",
+      ...lines,
+      "",
+      "What we run on (if you know): ",
+      "",
+      "Name: ",
+    ].join("\n");
+    return {
+      mail: `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+      wa: `https://wa.me/${SITE.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`${subject}\n\n${body}`)}`,
+      text: `${subject}\n\n${body}`,
+    };
+  }, [a, gaps, yes, counted]);
+
+  const reveal = () => {
+    save(a, true);
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  const pick = (id: string, v: Answer) => save({ ...a, [id]: v }, show);
+
+  return (
+    <div className="ck">
+      <div className="ck-progress" role="status" aria-live="polite">
+        <div className="ck-bar"><span style={{ width: `${(answered / CHECKS.length) * 100}%` }} /></div>
+        <span className="mono t-xs text-[var(--soft)]">{answered} of {CHECKS.length} answered</span>
+      </div>
+
+      <ol className="ck-list mt-6">
+        {CHECKS.map((c, i) => {
+          const v = a[c.id];
+          const opts: [Answer, string][] = [["yes", "Yes"], ["unsure", "Not sure"], ["no", "No"]];
+          if (c.na) opts.push(["na", c.na]);
+          return (
+            <li key={c.id} className="ck-q" data-v={v || ""}>
+              <div className="ck-q-head">
+                <span className="ck-ic-wrap"><CheckIcon name={c.icon} /></span>
+                <div className="min-w-0">
+                  <span className="mono t-xs text-[var(--faint)]">{String(i + 1).padStart(2, "0")}</span>
+                  <p className="ck-q-t" id={`ck-${c.id}`}>{c.q}</p>
+                </div>
+              </div>
+              <div className="ck-opts" role="radiogroup" aria-labelledby={`ck-${c.id}`}>
+                {opts.map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    role="radio"
+                    aria-checked={v === val}
+                    className="ck-opt"
+                    data-val={val}
+                    onClick={() => pick(c.id, val)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {v && v !== "yes" && v !== "na" && (
+                <p className="ck-why t-sm">{c.why}</p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <button type="button" className="btn-primary" disabled={!all} onClick={reveal}>
+          {all ? "See my score" : `Answer all ${CHECKS.length} to see your score`}
+        </button>
+        {answered > 0 && (
+          <button type="button" className="link-u t-sm" onClick={() => save({}, false)}>
+            Start over
+          </button>
+        )}
+      </div>
+
+      {show && all && (
+        <div ref={resultRef} className="ck-result layer-card mt-10" style={{ ["--tint" as string]: `var(${grade.tint})` }}>
+          <div className="ck-result-top">
+            <div className="ck-dial">
+              <Gauge score={score} tint={grade.tint} />
+              <p className="ck-score"><span>{yes}</span>/{counted}</p>
+            </div>
+            <div className="min-w-0">
+              <p className="eyebrow" style={{ color: `var(${grade.tint})` }}>Your result</p>
+              <h2 className="h3 mt-3">{grade.t}</h2>
+              <p className="mt-3 text-[var(--mid)] leading-relaxed max-w-[52ch]">{grade.b}</p>
+            </div>
+          </div>
+
+          {gaps.length > 0 && (
+            <>
+              <p className="eyebrow mt-10">What to fix, in this order</p>
+              <ol className="ck-gaps mt-4">
+                {gaps.map((g) => {
+                  const p = g.post ? postBySlug(g.post) : null;
+                  return (
+                    <li key={g.id}>
+                      <span className="ck-ic-wrap sm"><CheckIcon name={g.icon} /></span>
+                      <div className="min-w-0">
+                        <p className="font-semibold leading-snug">{g.fix}</p>
+                        <p className="t-sm text-[var(--soft)] mt-1.5 leading-relaxed">
+                          {a[g.id] === "unsure" ? "You were not sure. Finding out is step one. " : ""}
+                          {g.why}
+                        </p>
+                        {p && (
+                          <Link href={`/writing/${p.slug}`} className="link-u t-sm mt-2 inline-block">
+                            Read: {p.title}
+                          </Link>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </>
+          )}
+
+          <div className="ck-cta mt-10">
+            <div className="min-w-0">
+              <p className="h4">{gaps.length ? "Want these fixed without learning all of it?" : "Want a second pair of eyes anyway?"}</p>
+              <p className="t-sm text-[var(--soft)] mt-2 max-w-[54ch] leading-relaxed">
+                Send me your result. I reply with what I would do first and
+                roughly how long it takes. If it is a ten minute fix, I will just
+                tell you how.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a href={mail} className="btn-primary">Email me my result</a>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn">WhatsApp</a>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  navigator.clipboard?.writeText(text).then(() => {
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1800);
+                  }).catch(() => {});
+                }}
+              >
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+          <p className="t-xs text-[var(--faint)] mt-4">
+            Your answers stay in this browser. Nothing is sent until you press a button.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

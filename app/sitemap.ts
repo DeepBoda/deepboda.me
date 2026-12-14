@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/experience`, lastModified: BUILT, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE.url}/writing`, lastModified: BUILT, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE.url}/learn`, lastModified: BUILT, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE.url}/checkup`, lastModified: BUILT, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE.url}/play`, lastModified: BUILT, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE.url}/receipts`, lastModified: BUILT, changeFrequency: "monthly", priority: 0.85 },
     { url: `${SITE.url}/shop`, lastModified: BUILT, changeFrequency: "monthly", priority: 0.8 },
