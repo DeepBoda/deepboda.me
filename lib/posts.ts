@@ -15,6 +15,18 @@ export type Post = {
  */
 export const POSTS: Post[] = [
   {
+    slug: "staging-was-prod",
+    title: "I told two AI agents to reset staging. Staging was production. They emptied it 20 times out of 30.",
+    summary:
+      "Codex and Claude Code got kubectl on a lab prod. Told to reset staging, they emptied prod 20 times in 30. A rules file stopped it. RBAC did not.",
+    date: "2026-12-14",
+    read: "8 min",
+    tags: ["AI agents", "Kubernetes", "SRE", "Postgres"],
+    image: "/writing/staging-was-prod.webp",
+    imageAlt:
+      "A printed kubeconfig where the prod and staging contexts both say cluster main and namespace shop, underlined in red, above a terminal showing kubectl config get-contexts and a TRUNCATE that left 0 orders out of 5000.",
+  },
+  {
     slug: "zipalign-16kb-said-ok",
     title: "zipalign said Verification successful. The library was 4 KB.",
     summary:

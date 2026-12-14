@@ -27,7 +27,7 @@ const components: MDXComponents = {
     hr: () => <hr className="my-12 border-0 border-t border-[var(--hair)]" />,
     table: (p) => (
       <div className="my-8 -mx-1 overflow-x-auto">
-        <table className="w-full min-w-[26rem] border-collapse text-left" {...p} />
+        <table className="w-full min-w-[20rem] border-collapse text-left" {...p} />
       </div>
     ),
     thead: (p) => <thead className="border-b border-[var(--line)]" {...p} />,
