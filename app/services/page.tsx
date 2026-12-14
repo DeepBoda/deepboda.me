@@ -90,7 +90,7 @@ const AUDIENCE = [
   },
   {
     t: "Companies hiring full time",
-    b: "Senior DevOps, SRE or full-stack, immediate joiner. Remote, or on site in Gujarat.",
+    b: "Senior DevOps, SRE or full-stack, immediate joiner. Remote, or on site anywhere in India.",
     cta: "See the hire page",
     href: "/hire",
     tint: "--l1",

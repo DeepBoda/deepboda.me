@@ -26,7 +26,7 @@ export default function Bento() {
             <p className="bento-big mt-3">{SITE.available}.</p>
             <p className="mt-3 text-[var(--mid)] leading-relaxed max-w-[36ch]">
               Senior DevOps and full-stack. Remote from anywhere, or onsite in
-              Ahmedabad, Gandhinagar or Rajkot. Notice already served.
+              any city in India. Notice already served.
             </p>
             <div className="mt-auto pt-7 flex flex-wrap gap-2.5">
               <a href={`mailto:${SITE.email}`} className="btn-primary">Get in touch</a>

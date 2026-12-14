@@ -5,7 +5,7 @@ import { SITE, AVAILABLE_NOW } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Hire a Senior DevOps & Full-Stack Engineer",
   description:
-    "Senior DevOps, Platform, SRE or full-stack role, remote or onsite in Gujarat. Immediate joiner, notice served. What I do, what I want, what recruiters ask first.",
+    "Senior DevOps, Platform, SRE or full-stack role, remote or onsite anywhere in India. Immediate joiner, notice served. What I do, what I want, what recruiters ask first.",
   alternates: { canonical: `${SITE.url}/hire` },
   openGraph: {
     title: "Hire a Senior DevOps & Full-Stack Engineer",
@@ -57,11 +57,11 @@ const FAQ = [
   },
   {
     q: "Remote, hybrid or onsite?",
-    a: "Remote from anywhere, or onsite and hybrid in Ahmedabad, Gandhinagar or Rajkot. For remote I have four and a half years of working with clients I never met in person.",
+    a: "Remote from anywhere, or onsite and hybrid in any city in India, Bengaluru included. For remote I have four and a half years of working with clients I never met in person.",
   },
   {
     q: "Would you relocate?",
-    a: "Within Gujarat, yes, and quickly, since there is no notice to serve. Outside Gujarat I am looking at remote roles.",
+    a: "Yes, anywhere in India, and quickly, since there is no notice to serve.",
   },
   {
     q: "Full time or contract?",
@@ -148,7 +148,7 @@ export default function Hire() {
               ["Available", AVAILABLE_NOW ? "Now" : "1 Sept 2026", "--l6"],
               ["Notice", "Immediate joiner", "--l2"],
               ["Based", "Gujarat, IN", "--l3"],
-              ["Open to", "Remote or Gujarat", "--l1"],
+              ["Open to", "Remote or any city in India", "--l1"],
             ].map(([k, v, tint]) => (
               <div key={k} style={{ ["--tint" as string]: `var(${tint})` }}>
                 <dt className="mono">{k}</dt>
