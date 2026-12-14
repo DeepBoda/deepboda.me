@@ -10,6 +10,7 @@ const PAGES = [
   { href: "/experience", label: "Experience" },
   { href: "/writing", label: "Writing" },
   { href: "/receipts", label: "Receipts" },
+  { href: "/learn", label: "Free courses" },
   { href: "/play", label: "On call game" },
   { href: "/shop", label: "Shop" },
   { href: "/log", label: "Site log" },

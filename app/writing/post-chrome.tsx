@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { sortedPosts } from "@/lib/posts";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
+import { ALL_LESSONS, TRACKS } from "@/lib/learn";
 
 /** Thin accent rule under the nav that fills as you read. */
 export function ReadingProgress() {
@@ -115,6 +116,28 @@ const NUDGE: Record<string, string> = {
   Nginx: "nginx",
   Kubernetes: "sampler",
 };
+/** If the post is a lesson in /learn, point at its checkpoint. */
+export function LearnNudge() {
+  const path = usePathname().replace(/\/+$/, "");
+  const lesson = ALL_LESSONS.find((l) => `/writing/${l.slug}` === path);
+  if (!lesson) return null;
+  const track = TRACKS.find((t) => t.id === lesson.track);
+  const n = lesson.questions.length;
+  return (
+    <Link
+      href={`/learn#${lesson.slug}`}
+      className="lr-nudge mt-10 max-w-[68ch]"
+      style={{ ["--tint" as string]: `var(${track?.tint ?? "--l3"})` }}
+    >
+      <span className="mono lr-nudge-k">Checkpoint · {n} questions · XP</span>
+      <span className="font-semibold">Did it stick? Take the quiz for this post.</span>
+      <span className="t-sm text-[var(--soft)]">
+        Lesson in the free course: {track?.title}
+      </span>
+    </Link>
+  );
+}
+
 export function ShopNudge() {
   const path = usePathname().replace(/\/+$/, "");
   const post = sortedPosts().find((p) => `/writing/${p.slug}` === path);

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/content";
+import Brief from "./brief";
 
 export const metadata: Metadata = {
   title: "DevOps, cloud, app, web and SaaS development services",
@@ -68,6 +69,30 @@ const CAPABILITIES = [
     body: "App, API, database, admin console, infrastructure and both store releases, by one person. I have done exactly this for my own product, so this is not a theory about what a small team could manage. It is what I already run.",
     proof: "Anonymous India, 4 codebases, 1 person",
     tags: ["Product", "Architecture", "Delivery", "Release", "Operations"],
+  },
+];
+
+const AUDIENCE = [
+  {
+    t: "Founders and small businesses",
+    b: "An idea that needs to become an app, or a live product that keeps breaking. One person who builds it, ships it to the stores and answers when it breaks.",
+    cta: "Brief me",
+    href: "/services?for=business#brief",
+    tint: "--l3",
+  },
+  {
+    t: "Agencies and freelancers",
+    b: "You keep the client. I take the part your team does not do: AWS and Docker setup, CI/CD, Play Store and App Store releases, the fix at 2 AM. Under your name, NDA welcome.",
+    cta: "Send an agency brief",
+    href: "/services?for=agency#brief",
+    tint: "--l2",
+  },
+  {
+    t: "Companies hiring full time",
+    b: "Senior DevOps, SRE or full-stack, immediate joiner. Remote, or on site in Gujarat.",
+    cta: "See the hire page",
+    href: "/hire",
+    tint: "--l1",
   },
 ];
 
@@ -165,8 +190,8 @@ export default function Services() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3 reveal">
-          <a href={`mailto:${SITE.email}`} className="btn-primary">
-            Start a conversation
+          <a href="#brief" className="btn-primary">
+            Brief me on a project
           </a>
           <Link href="/work" className="btn">
             See the work
@@ -189,6 +214,29 @@ export default function Services() {
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* ---------- who it is for ---------- */}
+      <section className="wrap pb-4">
+        <h2 className="h3 reveal">Who I work with</h2>
+        <div className="mt-8 grid md:grid-cols-3 gap-4">
+          {AUDIENCE.map((a) => (
+            <div
+              key={a.t}
+              className="layer-card reveal pad flex flex-col"
+              style={{ ["--tint" as string]: `var(${a.tint})` }}
+            >
+              <div className="flex items-center gap-3">
+                <span className="tint-dot" aria-hidden="true" />
+                <h3 className="h4">{a.t}</h3>
+              </div>
+              <p className="mt-4 t-body text-[var(--mid)] leading-relaxed flex-1">{a.b}</p>
+              <a href={a.href} className="link-u mt-5 self-start t-sm font-medium" style={{ color: "var(--tint)" }}>
+                {a.cta} →
+              </a>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ---------- capabilities ---------- */}
@@ -329,14 +377,26 @@ export default function Services() {
         </ol>
       </section>
 
+      {/* ---------- brief ---------- */}
+      <section id="brief" className="wrap pb-4 scroll-mt-24">
+        <h2 className="h3 reveal">Brief me in a minute</h2>
+        <p className="mt-3 t-body text-[var(--soft)] max-w-[60ch] reveal">
+          Pick what fits. It writes the message for you, so the first reply can
+          be an answer instead of ten questions.
+        </p>
+        <div className="mt-8">
+          <Brief />
+        </div>
+      </section>
+
       {/* ---------- close ---------- */}
       <section className="wrap pb-4 page-end">
         <div className="card pad-lg max-w-[68ch] reveal">
-          <h2 className="h3">Tell me what you are trying to build.</h2>
+          <h2 className="h3">Rather just write to me?</h2>
           <p className="mt-3 text-[var(--mid)] leading-relaxed">
-            Or what is already built and giving you trouble. A first call costs
-            nothing and I will tell you plainly whether I am the right person,
-            including when the answer is no.
+            Email or call. A first call costs nothing and I will tell you
+            plainly whether I am the right person, including when the answer is
+            no.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={`mailto:${SITE.email}`} className="btn-primary">

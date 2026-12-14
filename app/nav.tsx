@@ -14,7 +14,7 @@ const LINKS = [
   { href: "/services", label: "Services", note: "Projects, retainers, audits" },
   { href: "/writing", label: "Writing", note: "Notes from production" },
   { href: "/receipts", label: "Receipts", note: "The actual diffs from production" },
-  { href: "/play", label: "Play", note: "On call: eight alerts, find what broke" },
+  { href: "/learn", label: "Learn", note: "Free courses, XP, and the On call game" },
   { href: "/shop", label: "Shop", note: "Field guides from things I broke on purpose" },
   {
     href: "/how-this-site-is-built",
@@ -25,7 +25,9 @@ const LINKS = [
 
 /* /writing/restore-time should still light up Writing */
 const isActive = (path: string, href: string) =>
-  path === href || path.startsWith(href + "/");
+  path === href ||
+  path.startsWith(href + "/") ||
+  (href === "/learn" && (path === "/play" || path.startsWith("/play/")));
 
 export default function Nav() {
   const path = usePathname();

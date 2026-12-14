@@ -2,7 +2,7 @@
 
 > Senior DevOps and full-stack engineer in Gujarat, India. Four and a half years running production on AWS: Kubernetes on EKS, ECS microservices, Terraform, CI/CD on Jenkins, GitHub Actions and ArgoCD, Prometheus and Grafana, plus the Node.js, Next.js and React on top. Available immediately, remote or Gujarat.
 
-Also takes projects: DevOps and cloud setup on AWS, Flutter apps for Android and iOS, Next.js web apps and SaaS, Node.js APIs, AI features on the OpenAI API, and one week infrastructure audits. See https://deepboda.in/services
+Also takes projects: DevOps and cloud setup on AWS, Flutter apps for Android and iOS, Next.js web apps and SaaS, Node.js APIs, AI features on the OpenAI API, and one week infrastructure audits. Also works white-label for agencies and freelancers. Project brief builder: https://deepboda.in/services#brief
 
 Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
 
@@ -13,6 +13,7 @@ Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
 - [Experience](https://deepboda.in/experience): four and a half years, year by year
 - [Work](https://deepboda.in/work): the platforms I built and run, client names withheld
 - [Receipts](https://deepboda.in/receipts): real before and after diffs from production Kubernetes files
+- [Learn](https://deepboda.in/learn): 5 free courses built from the lab and incident posts, with checkpoint questions, XP, levels and badges, no signup
 - [On call](https://deepboda.in/play): a game of 12 real production failures with the fixes
 - [Writing](https://deepboda.in/writing): articles on incidents, Terraform drift, restore time, Kubernetes
 - [Shop](https://deepboda.in/shop): Kubernetes, Docker and Nginx break-fix field guides, an Ingress NGINX to Gateway API runbook, an Apple release guide (iOS upload, Xcode Cloud for Flutter, macOS notarization, certificates) a free Play Store release guide for Flutter and a free Linux A to Z server guide, every output from a real lab

@@ -114,15 +114,18 @@ export default function WorkWithMe() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
+            <Link href="/services#brief" className="btn-primary">
+              Brief me in a minute
+            </Link>
+            <a href="/services?for=agency#brief" className="btn">
+              Agency or freelancer?
+            </a>
             <a
               href={`mailto:${SITE.email}?subject=${encodeURIComponent("Project enquiry")}`}
-              className="btn-primary"
+              className="btn"
             >
-              Email me the project
+              Email me
             </a>
-            <Link href="/services" className="btn">
-              How projects run
-            </Link>
           </div>
         </div>
       </div>
