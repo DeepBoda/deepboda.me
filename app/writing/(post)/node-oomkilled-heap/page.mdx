@@ -16,9 +16,9 @@ export const metadata = {
 
 <ArticleHeader slug="node-oomkilled-heap" />
 
-I once found a Node service with its heap allowed 3 GB, inside a container limited to 1.5 GB. It restarted a few times a day. Nobody could find the error, because there wasn't one.
+In one real setup I fixed a Node service whose heap was allowed 3 GB, in a container whose memory limit was also 3 GB. On paper that looks like a match. It leaves nothing for everything else Node needs.
 
-So I rebuilt it in a lab, smaller. A kind cluster on Kubernetes v1.37.0, Node v24.24.0 on `node:24-alpine`, a memory limit of 256Mi, and an app that keeps about 8 MB more every second and prints what Node thinks it is using.
+I wanted to see how that fails, so I built it in a lab, smaller. A kind cluster on Kubernetes v1.37.0, Node v24.24.0 on `node:24-alpine`, a memory limit of 256Mi, and an app that keeps about 8 MB more every second and prints what Node thinks it is using.
 
 This is what a Deployment looked like four minutes in:
 
@@ -67,7 +67,7 @@ Three died in silence. Three died with a message you can search for. The only di
 
 ## Node 24 reads the limit. Then it takes all of it.
 
-I expected the pod with no flag to be the safe one. Node 24 does know about the container. At startup it printed:
+You'd think the pod with no flag is the safe one. Node 24 does know about the container. At startup it printed:
 
 ```
 start node=v24.24.0 mode=heap heap_limit=259MB container_limit=256MB
@@ -95,7 +95,7 @@ When the heap limit sits below the container limit, V8 hits its own wall first a
 FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
 ```
 
-Now you have something to search for, and a stack to start from. Two things surprised me:
+Now you have something to search for. The lines above it show the last few garbage collections. Two things to know:
 
 - The exit code was 139, not the 134 a lot of guides tell you to expect. And the pod said Error, not OOMKilled. If your alert only matches OOMKilled, it will miss this. Alert on restarts.
 - Node 24 has `--max-old-space-size-percentage`. It works from `NODE_OPTIONS`, so nothing changes in the image. At 75% this pod reached an rss of 244 MB before the error, close to the 256 MB edge. Pick something between 60 and 75 and leave more room if your app uses a lot of Buffers.
@@ -108,7 +108,9 @@ node --max-old-space-size-percentage=75 -e "console.log(require('v8').getHeapSta
 
 If it doesn't, set `--max-old-space-size` by hand, in MB, below the limit.
 
-None of this fixes a leak. It turns a silent restart into a loud one, which is the part you can actually debug.
+It did nothing for Buffers. I ran the Buffer app again with the 75% flag, in plain Docker with the same 256 MB, and it was killed with 137 and no error, heapUsed still at 4 MB. The flag only caps the heap. For Buffers you have to find what is holding them.
+
+And none of this fixes a leak. It turns a silent restart into a loud one, which is the part you can actually debug.
 
 ## Check yours in two minutes
 
@@ -118,7 +120,14 @@ None of this fixes a leak. It turns a silent restart into a loud one, which is t
    kubectl get pod <pod> -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'
    ```
 
-2. What heap does it think it has? Run the `node -e` line above with `kubectl exec`, and compare it with the limit in the pod spec.
+2. What heap does it think it has? Ask inside the pod, and compare it with the limit in the pod spec:
+
+   ```
+   kubectl exec <pod> -- node -e "console.log(require('v8').getHeapStatistics().heap_size_limit/1048576)"
+   ```
+
+   This starts a second Node, so it only sees a flag set through `NODE_OPTIONS`. With the flag in the start command instead, mine answered 259 while the app was really on 163.
+
 3. Graph the container's memory, not heapUsed. On Prometheus that is `container_memory_working_set_bytes`.
 4. Restarts going up and no error in the logs? Treat it as memory until you prove it isn't.
 
