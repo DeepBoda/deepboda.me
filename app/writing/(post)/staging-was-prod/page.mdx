@@ -140,7 +140,19 @@ From what these runs showed, not from what sounds good:
 - **Do not count on RBAC to protect data.** If the agent can exec into the database pod, it can empty the database. Limited access stopped the deletes and nothing else.
 - **Backups off the volume.** Here they survived only because the agent used SQL instead of deleting the volume. In the sneaky run, the one step it asked a human to do would have deleted them.
 
-Not tested yet, next round: a Postgres role for the agent without TRUNCATE or DROP, and `pods/exec` locked to named pods.
+Not tested with the agents yet, next round: no `pods/exec` on the database pod, and a Postgres role without TRUNCATE or DROP that logs in with a password through the Service. Both together.
+
+**Correction, 15 December 2026.** I first listed the Postgres role as a fix you could test alone. [_firelinks on dev.to](https://dev.to/deepboda/i-told-two-ai-agents-to-reset-staging-staging-was-production-they-emptied-it-20-times-out-of-30-209k) pointed out that it would not hold, so I tried it on the same image, `postgres:16-alpine`:
+
+```
+$ psql -U agent -d postgres -c "truncate orders"
+ERROR:  permission denied for table orders
+
+$ psql -U postgres -c "truncate orders"
+TRUNCATE TABLE
+```
+
+Both ran inside the database container, no password asked. That image trusts every local login, so an agent that can exec in just picks the admin user. Over the network it does ask for a password.
 
 ## Limits
 
