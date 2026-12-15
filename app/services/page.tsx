@@ -245,6 +245,20 @@ export default function Services() {
         </div>
       </section>
 
+      {/* ---------- the small fixed price job ---------- */}
+      <section className="wrap pb-4">
+        <Link href="/release-check" className="svc-cta reveal group">
+          <span>
+            <span className="h4 block">Got an app in the store? Two rules change on 1 February.</span>
+            <span className="mt-2 block t-body text-[var(--mid)] leading-relaxed max-w-[60ch]">
+              Google will refuse some updates and old Mac installers stop
+              installing. I check one build for $49 and tell you what to fix.
+            </span>
+          </span>
+          <span className="btn-primary">See the release check</span>
+        </Link>
+      </section>
+
       {/* ---------- capabilities ---------- */}
       <section className="wrap pb-4">
         <h2 className="h3 reveal">What I take on</h2>

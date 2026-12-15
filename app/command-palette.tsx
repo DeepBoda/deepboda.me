@@ -35,6 +35,7 @@ export default function CommandPalette() {
       ["/", "Home", "One request down the stack", "start index"],
       ["/work", "Work", "Platforms I built and run", "projects case study"],
       ["/experience", "Experience", "Four and a half years, year by year", "cv resume timeline"],
+      ["/release-check", "Release check, $49", "Will Google or Apple block your build in February", "16kb 16 kb play store app store developer id pkg aab apk deadline feb 2027 audit"],
       ["/checkup", "The 2 minute app checkup", "For business owners, no tech words", "checkup audit health check owner founder business backup risk score"],
       ["/learn", "Learn: free courses", "XP, levels, badges, checkpoint quizzes", "course learn quiz xp level badge tutorial training"],
       ["/play", "Play: On call", "Eight alerts, find what broke", "game quiz incident learn"],
