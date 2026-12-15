@@ -207,6 +207,13 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`,
           }}
         />
+        {/* Keeps my own visits and test browsers out of GA. Open any page with
+            ?notrack=1 once per browser to opt it out, ?notrack=0 to undo. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var q=/[?&]notrack=([01])/.exec(location.search);if(q)q[1]==="1"?localStorage.setItem("notrack","1"):localStorage.removeItem("notrack");if(navigator.webdriver||localStorage.getItem("notrack"))window["ga-disable-${SITE.gaId}"]=true}catch(e){}})()`,
+          }}
+        />
       </head>
       <body className="min-h-dvh flex flex-col">
         <a

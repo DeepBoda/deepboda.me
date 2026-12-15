@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { track } from "@/lib/track";
 
 /*
- * One listener for the clicks worth counting: CV downloads, email and
+ * One listener for the clicks worth counting: CV and free guide downloads, email and
  * WhatsApp contact, shop links, the email list, share buttons, and anything
  * marked data-ev="name" (extra data-ev-* attributes become event params).
  */
@@ -29,7 +29,9 @@ export default function TrackClicks() {
       }
       const href = el.getAttribute("href") || "";
       if (!href) return;
-      if (/\.pdf($|\?)/i.test(href)) track("cv_download", { page });
+      const file = href.match(/\/free\/([^/?#]+\.(?:pdf|zip))/i);
+      if (file) track("guide_download", { page, file: file[1] });
+      else if (/\.pdf($|\?)/i.test(href)) track("cv_download", { page });
       else if (href.startsWith("mailto:")) track("contact", { page, method: "email" });
       else if (href.includes("wa.me/91")) track("contact", { page, method: "whatsapp" });
       else if (href.includes("gumroad.com/subscribe")) track("subscribe_click", { page });
