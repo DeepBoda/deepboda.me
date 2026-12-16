@@ -1,6 +1,8 @@
 export type Post = {
   slug: string;
   title: string;
+  /* what Google shows, in the words people type. Falls back to title. */
+  seo?: string;
   summary: string;
   date: string; // ISO
   read: string;
@@ -14,6 +16,19 @@ export type Post = {
  * Each entry has a matching app/writing/<slug>/page.mdx
  */
 export const POSTS: Post[] = [
+  {
+    slug: "fix-16kb-flutter",
+    title: "My Flutter app had ten old libraries. Changing the NDK fixed one.",
+    seo: "Flutter 16 KB page size: find the old plugin and fix it",
+    summary:
+      "Google Play needs 16 KB support from 1 Feb 2027. I built a Flutter app that fails, then fixed it step by step. Copy the check, find the plugin, update it.",
+    date: "2026-12-16",
+    read: "6 min",
+    tags: ["Flutter", "Android", "Play Store"],
+    image: "/writing/fix-16kb-flutter.webp",
+    imageAlt:
+      "Ten books on a wooden shelf, each named after a native library such as barhopper_v3, modpdfium and sqlite3. Nine have a red 4 KB sticker and one, in_app, has a green 16 KB sticker. Below, a table: nothing changed 10 still old, NDK 28 in the app 9, NDK 28 in my plugin 8, updated 3 plugins 0.",
+  },
   {
     slug: "staging-was-prod",
     title: "I told two AI agents to reset staging. Staging was production. They emptied it 20 times out of 30.",
@@ -89,6 +104,7 @@ export const POSTS: Post[] = [
   {
     slug: "docker-image-1-88-gb",
     title: "Same Express app. 1.88 GB, then 244 MB.",
+    seo: "Docker image too big? One Node app, 1.88 GB to 244 MB",
     summary:
       "One small app built 7 ways. The base image, a missing .dockerignore and dev tools in production, each measured. 158 MB of the final image is Node itself.",
     date: "2026-12-05",
@@ -101,6 +117,7 @@ export const POSTS: Post[] = [
   {
     slug: "developer-id-1-feb-2027",
     title: "Old Developer ID certificates die on 1 Feb 2027. Here's how to check yours.",
+    seo: "Developer ID certificate expiring 1 Feb 2027: check yours",
     summary:
       "Apple's old Developer ID authority expires 1 Feb 2027, and codesign shows the same name for old and G2. Two checks: apps you shipped, and your CI cert.",
     date: "2026-12-05",

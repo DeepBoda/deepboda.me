@@ -1,0 +1,190 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug } from "@/lib/posts";
+
+export const metadata = {
+  title: postBySlug("fix-16kb-flutter").seo,
+  description: postBySlug("fix-16kb-flutter").summary,
+  alternates: { canonical: "https://deepboda.in/writing/fix-16kb-flutter" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/fix-16kb-flutter",
+    title: postBySlug("fix-16kb-flutter").title,
+    description: postBySlug("fix-16kb-flutter").summary,
+    images: ["/og/fix-16kb-flutter.png"],
+  },
+};
+
+<ArticleHeader slug="fix-16kb-flutter" />
+
+From 1 Feb 2027, Google Play won't let you release an update if your app doesn't support 16 KB memory pages. That's for apps targeting Android 15 and up.
+
+In a Flutter app, your Dart code is not the problem. It's the native libraries, the `.so` files that plugins bring with them. One old one is enough.
+
+So I made a Flutter app with the problem on purpose. A barcode scanner, a PDF viewer and SQLite, all on older versions, plus two small C libraries of my own. Then I fixed it one step at a time and checked after each step.
+
+## The old app still opened
+
+I ran it on an Android 16 emulator with 16 KB pages. I expected a crash. It opened, loaded every old library, and showed this:
+
+![Android dialog on top of the lab app: This app isn't 16 KB compatible. ELF alignment check failed. This app will be run using page size compatible mode.](/writing/fix-16kb-warning.webp)
+
+Android ran it in a compatibility mode. So "it opens on my phone" doesn't mean it's ready. And the build never warned me:
+
+```
+$ flutter build appbundle --release
+✓ Built build/app/outputs/bundle/release/app-release.aab (58.9MB)
+```
+
+## Step 1: find the old libraries
+
+Save this as `check16.sh`. It takes an APK or an AAB. You need the Android NDK installed and `ANDROID_HOME` set. I ran it on a Mac.
+
+```sh
+OBJDUMP=$(ls $ANDROID_HOME/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-objdump | tail -1)
+rm -rf /tmp/kb16 && unzip -q "$1" '*.so' -d /tmp/kb16
+find /tmp/kb16 -name '*.so' | grep -E 'arm64-v8a|x86_64' | sort | while read so; do
+  if "$OBJDUMP" -p "$so" | grep LOAD | grep -qE '2\*\*(12|13)'; then r=FIX; else r=ok; fi
+  echo "$r  ${so#/tmp/kb16/}"
+done
+```
+
+This is my old app, arm64 part only:
+
+```
+$ sh check16.sh app-release.apk
+ok  lib/arm64-v8a/libapp.so
+FIX  lib/arm64-v8a/libbarhopper_v3.so
+FIX  lib/arm64-v8a/libc++_shared.so
+ok  lib/arm64-v8a/libflutter.so
+FIX  lib/arm64-v8a/libimage_processing_util_jni.so
+FIX  lib/arm64-v8a/libin_app.so
+FIX  lib/arm64-v8a/libjniPdfium.so
+FIX  lib/arm64-v8a/libmodft2.so
+FIX  lib/arm64-v8a/libmodpdfium.so
+FIX  lib/arm64-v8a/libmodpng.so
+FIX  lib/arm64-v8a/libown_native.so
+FIX  lib/arm64-v8a/libsqlite3.so
+```
+
+Ten to fix. The two that pass are Flutter itself and my Dart code.
+
+Don't like the terminal? In Android Studio, click Build, then Analyze APK, pick your APK and open the `lib` folder. Google says the Alignment column shows a warning on the bad ones.
+
+## Step 2: find who brought each one
+
+The file names don't tell you much. But most of them came inside a download, and Gradle keeps those downloads on your machine:
+
+```sh
+so=libbarhopper_v3.so
+find ~/.gradle/caches -name '*.aar' -path '*files-2.1*' | while read a; do
+  unzip -l "$a" | grep -q "arm64-v8a/$so" && echo "$a" | sed 's#.*files-2.1/##'
+done
+```
+
+Mine came out like this:
+
+| Plugin | Libraries it brought | Built by |
+|---|---|---|
+| mobile_scanner 5.2.3 | libbarhopper_v3 | Google ML Kit 17.2.0 |
+| mobile_scanner 5.2.3 | libimage_processing_util_jni | AndroidX camera 1.3.3 |
+| flutter_pdfview 1.3.4 | libmodpdfium, libjniPdfium, libmodft2, libmodpng, libc++_shared | pdfium-android 1.9.2 |
+| sqlite3_flutter_libs 0.5.24 | libsqlite3 | sqlite3-native-library 3.46.0 |
+
+Ten names look scary. It was three plugins and my own two.
+
+The search looks at everything Gradle ever downloaded, so you may see more than one version. If nothing comes up, the library is probably built on your machine. That's step 4.
+
+## Step 3: update those plugins
+
+This fixed eight of the ten:
+
+| Plugin | Old | What I used |
+|---|---|---|
+| mobile_scanner | 5.2.3 | 7.5.1 |
+| flutter_pdfview | 1.3.4 | 1.4.5 |
+| sqlite3_flutter_libs | 0.5.24 | 0.5.42 |
+
+If your `pubspec.yaml` says `^1.3.4` and `^0.5.24`, the last two only need `flutter pub upgrade`. The lock file is what holds them back.
+
+mobile_scanner needs a bigger jump. Its changelog has the 16 KB update in 6.0.11, and `^5.2.3` will never reach that. Change the number yourself and read the changelog, because your scanner screen may need small edits.
+
+Be careful with `flutter pub upgrade --major-versions` on everything. Today the newest sqlite3_flutter_libs is `0.6.0+eol`. That's end of life, so you'd be moving to a package that is finished.
+
+## Step 4: the code your machine builds
+
+You may have read that the fix is "set the NDK to 28". The NDK is the tool that builds C and C++ code, and 28 makes 16 KB libraries by default. So it's true. But look what it did in my app:
+
+| What I changed | Fixed | Old |
+|---|---|---|
+| Nothing | 0 | 10 |
+| NDK 28 in the app | 1 | 9 |
+| + NDK 28 in my plugin | 2 | 8 |
+| + updated 3 plugins | 10 | 0 |
+
+It only fixes what gets built on your machine. The other eight were built by someone else, long before you typed `flutter build`.
+
+In `android/app/build.gradle.kts`, use the version Flutter picks. On Flutter 3.41.2 that is 28.2.13676358:
+
+```
+android {
+    ndkVersion = flutter.ndkVersion
+}
+```
+
+That fixed the C code inside `android/app`. It did not fix the C code inside my plugin. The plugin's own file says `ndkVersion = android.ndkVersion`, with a comment that it uses the version from the app. In my build it used 27.
+
+If the plugin is yours, write the number in its `android/build.gradle`:
+
+```
+ndkVersion = "28.2.13676358"
+```
+
+If it isn't yours, you can do it from your app. Put this in `android/build.gradle.kts`, above the first `subprojects` block:
+
+```
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
+            ndkVersion = "28.2.13676358"
+        }
+    }
+}
+```
+
+I put the plugin back to how it was and added only this. Its library went from FIX to ok. If the plugin has an old NDK number written in its own file, don't count on this. Check again after.
+
+## Step 5: check again
+
+```
+$ sh check16.sh app-release.apk
+ok  lib/arm64-v8a/libapp.so
+ok  lib/arm64-v8a/libbarhopper_v3.so
+ok  lib/arm64-v8a/libflutter.so
+ok  lib/arm64-v8a/libimage_processing_util_jni.so
+ok  lib/arm64-v8a/libin_app.so
+ok  lib/arm64-v8a/libown_native.so
+ok  lib/arm64-v8a/libpdfium.cr.so
+ok  lib/arm64-v8a/libpdfiumandroid.so
+ok  lib/arm64-v8a/libsqlite3.so
+ok  lib/arm64-v8a/libsurface_util_jni.so
+```
+
+Same emulator, new build. It opened with no warning.
+
+Google's page has a second check, called RELRO. Seven of my ten old libraries failed that one too. After the updates they all passed, so I had nothing extra to do. My script doesn't check it. The steps are on Google's page, linked below.
+
+## When a plugin has no new version
+
+Look for another plugin that does the same job, or ask the person who maintains it. If you can get the C source, build it yourself with NDK 28. No Gradle setting will fix a ready-made `.so`. This is the slow part, so find out now and not in the last week of January.
+
+Check your Android Gradle Plugin too. Google asks for 8.5.1 or newer, because of how the libraries get packed. Mine was 8.11.1.
+
+## What I didn't test
+
+I didn't upload this app to Play, and I used an emulator, not a real 16 KB phone. I checked that the libraries load. I didn't scan a barcode or open a PDF with the new versions, so try your own screens after you update.
+
+`zipalign` can say all good when it isn't. I wrote about that here: [zipalign said Verification successful. The library was 4 KB](/writing/zipalign-16kb-said-ok).
+
+Not sure about your build, or no time for this? I check one build for $49 and tell you what to fix: [release check](/release-check).
+
+**Sources:** [Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes) (Android Developers), [mobile_scanner changelog](https://pub.dev/packages/mobile_scanner/changelog).

@@ -101,6 +101,8 @@ On my lab bundle:
 
 If it's your own code, build it with NDK r28 or newer, or add the linker flags on older ones. If it came from an SDK, update the SDK. Rebuilding your app doesn't fix a library you didn't build.
 
+I did the whole fix on a Flutter app later, step by step, with the plugins named: [how to fix 16 KB in Flutter](/writing/fix-16kb-flutter).
+
 What I didn't test: a real upload to Play, or running the app on a 16 KB device. This is about the checks before that.
 
 This check is one of the four I run on every bundle in [Play Store Release: Signed Right](/shop/play-store-release), with signing, versionCode and targetSdk, and download size. It's free.

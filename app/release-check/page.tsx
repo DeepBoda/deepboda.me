@@ -261,7 +261,7 @@ export default function ReleaseCheck() {
             just don&apos;t want to open a terminal, that is what the $49 is for.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/writing/zipalign-16kb-said-ok" className="btn">Check an Android app</Link>
+            <Link href="/writing/fix-16kb-flutter" className="btn">Check and fix an Android app</Link>
             <Link href="/writing/developer-id-1-feb-2027" className="btn">Check a Mac app</Link>
             <a href="#check" className="btn-primary">Ask me to do it</a>
           </div>

@@ -255,7 +255,7 @@ export const TRACKS: Track[] = [
     tag: "Android · Apple",
     tint: "--l1",
     blurb:
-      "A release build signed with the debug key, a 4 KB library that passed zipalign, and the 1 Feb 2027 Developer ID cliff.",
+      "A release build signed with the debug key, a 4 KB library that passed zipalign, how to fix one in Flutter, and the 1 Feb 2027 Developer ID cliff.",
     outcome: "Check what signed a bundle, what alignment its libraries really have, and which authority your certificate comes from.",
     lessons: [
       {
@@ -317,6 +317,36 @@ export const TRACKS: Track[] = [
             options: ["Yes, a clean build realigns it", "No, update the SDK", "Yes, if you run zipalign again", "Only on release builds"],
             answer: 1,
             why: "Alignment is set when the library is built. No packaging step changes it later, so a library you did not build has to be fixed by whoever builds it.",
+          },
+        ],
+      },
+      {
+        slug: "fix-16kb-flutter",
+        short: "Ten old libraries, and what fixed each one",
+        questions: [
+          {
+            id: "fix16-1",
+            q: "You set the app to NDK 28 and build again. libbarhopper_v3.so, from a barcode plugin, is still 4 KB. Why?",
+            options: [
+              "NDK 28 also builds 4 KB libraries by default",
+              "You need flutter clean first",
+              "It came ready-made inside a download. Your NDK never builds it",
+              "Only an AAB can be 16 KB",
+            ],
+            answer: 2,
+            why: "Your NDK only touches code your machine builds. In the lab it fixed one library of ten. Eight came ready-made from plugins, and updating the plugins fixed those.",
+          },
+          {
+            id: "fix16-2",
+            q: "The app opens fine on a 16 KB Android 16 emulator. Is it ready for Play?",
+            options: [
+              "Yes, a 4 KB library would crash it",
+              "Not for sure. Android can run it in a compatibility mode, so check the libraries",
+              "Yes, if the release build passed too",
+              "Only if it is under 50 MB",
+            ],
+            answer: 1,
+            why: "The old lab app opened every 4 KB library and Android only showed a message. The release build gave no warning at all. Check each .so.",
           },
         ],
       },

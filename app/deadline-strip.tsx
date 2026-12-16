@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { Gate } from "./release-check/art";
+import DaysLeft from "./release-check/days-left";
+
+/* One date that matters to anyone with an app in a store. Drops off the home
+   page on the first build after the deadline week. */
+const OVER = Date.now() > Date.UTC(2027, 1, 8);
+
+export default function DeadlineStrip() {
+  if (OVER) return null;
+  return (
+    <section className="wrap" aria-labelledby="deadline-h">
+      <div className="dl reveal" style={{ ["--tint" as string]: "var(--l4)" }}>
+        <div className="dl-art"><Gate /></div>
+        <div className="min-w-0">
+          <p className="t-sm text-[var(--soft)]"><DaysLeft /></p>
+          <h2 id="deadline-h" className="h3 mt-2 max-w-[24ch]">Got an app on Google Play? Check it before February.</h2>
+          <p className="mt-3 t-body text-[var(--mid)] leading-relaxed max-w-[52ch]">
+            Google will refuse updates that have one old library inside. Your
+            build may not warn you. Pick what you have and see if it affects
+            you. Takes ten seconds.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link href="/release-check" className="btn-primary" data-ev="release_check_home">See if you need it</Link>
+            <Link href="/writing/fix-16kb-flutter" className="btn">Fix it yourself, free</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
