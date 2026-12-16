@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/content";
 import { BUILD } from "@/lib/build-info";
 import { sortedPosts } from "@/lib/posts";
-import { SUBSCRIBE } from "./follow";
+import { X_URL } from "./follow";
 
 const PAGES = [
   { href: "/hire", label: "Hire me" },
@@ -16,7 +16,7 @@ const PAGES = [
   { href: "/checkup", label: "App checkup" },
   { href: "/play", label: "On call game" },
   { href: "/shop", label: "Shop" },
-  { href: SUBSCRIBE, label: "Weekly lab by email" },
+  { href: X_URL, label: "New labs on X" },
   { href: "/log", label: "Site log" },
   { href: "/tools", label: "Tools I use" },
   { href: "/how-this-site-is-built", label: "How this site is built" },

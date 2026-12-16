@@ -141,8 +141,8 @@ export default async function ShopItemPage({
         </div>
         {files && item.buy ? (
           <p className="mt-4 t-sm text-[var(--soft)] reveal">
-            Want an email when it gets updated?{" "}
-            <a href={item.buy} className="link-u" target="_blank" rel="noopener">Get it on Gumroad</a> instead.
+            Prefer Gumroad?{" "}
+            <a href={item.buy} className="link-u" target="_blank" rel="noopener">It is free there too</a>.
           </p>
         ) : null}
       </section>
