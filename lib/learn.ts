@@ -245,8 +245,8 @@ export const TRACKS: Track[] = [
     ],
     practice: [
       { label: "Break it, fix it: stale nginx upstream", href: "/play/lab" },
-      { label: "Docker field guide", href: "/shop/docker-break-fix" },
-      { label: "Nginx field guide", href: "/shop/nginx-break-fix" },
+      { label: "Docker fix guide", href: "/shop/docker-break-fix" },
+      { label: "Nginx fix guide", href: "/shop/nginx-break-fix" },
     ],
   },
   {

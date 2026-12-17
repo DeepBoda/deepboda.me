@@ -23,7 +23,7 @@ export const STORE = "https://deepboda.gumroad.com";
 export const SHOP: ShopItem[] = [
   {
     id: "bundle",
-    name: "All four, one download",
+    name: "DevOps Fix Bundle: all four, one download",
     what: "The Kubernetes, Docker and Nginx guides plus the Gateway API runbook, with all four labs. $60 if you buy them one by one.",
     found: [
       "4 PDFs and 4 lab folders",
@@ -91,8 +91,8 @@ export const SHOP: ShopItem[] = [
   },
   {
     id: "k8s",
-    name: "Kubernetes Break-Fix Field Guide",
-    what: "CrashLoopBackOff, Pending, ImagePullBackOff, OOMKilled, 502 and 504 at the ingress, HPA that does not scale, a dead node.",
+    name: "Kubernetes Fix Guide",
+    what: "CrashLoopBackOff, Pending, ImagePullBackOff, OOMKilled, 502 and 504 at the ingress, HPA that won't scale, a dead node. Now with a plain-words note and a try-it list on every chart.",
     found: [
       "OOM kills never showed up in Events",
       "A 2 second ingress timeout took 6.02\u00a0s, because of retries",
@@ -106,8 +106,8 @@ export const SHOP: ShopItem[] = [
   },
   {
     id: "docker",
-    name: "Docker Break-Fix Field Guide",
-    what: "Containers that exit, ports that answer nothing, networking, volume permissions, huge images, a full disk.",
+    name: "Docker Fix Guide",
+    what: "Container exits, port not working, can't reach the database, permission denied, huge image, disk full. Now with a plain-words note and a try-it list on every chart.",
     found: [
       "docker stop waited 3.2\u00a0s, not the 10\u00a0s every blog says",
       "Same app: 1.88\u00a0GB image, then 244\u00a0MB",
@@ -121,8 +121,8 @@ export const SHOP: ShopItem[] = [
   },
   {
     id: "nginx",
-    name: "Nginx Break-Fix Field Guide",
-    what: "The five kinds of 502, 504, 413 on upload, SPA 404 on refresh, redirect loops behind HTTPS, WebSockets.",
+    name: "Nginx Fix Guide",
+    what: "502 Bad Gateway, 504 timeout, 413 on upload, 403, redirect loop, React or SPA 404 on refresh, WebSockets. Now with a plain-words note and a try-it list on every chart.",
     found: [
       "A 3\u00a0s timeout made the user wait 6.02\u00a0s",
       "nginx kept sending traffic to a dead container's old IP",
