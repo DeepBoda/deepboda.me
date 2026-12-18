@@ -5,6 +5,8 @@ import { SITE } from "@/lib/content";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { sortedPosts } from "@/lib/posts";
+import { PEEKS } from "@/lib/peeks";
+import PeekPages from "./peek";
 
 /* Blog posts that cover the same ground as each guide, shown as a free read. */
 const READ_TAGS: Record<string, string[]> = {
@@ -155,6 +157,8 @@ export default async function ShopItemPage({
           height={540}
           className="shop-hero reveal"
         />
+
+        {PEEKS[item.id] ? <PeekPages pages={PEEKS[item.id]} id={item.id} heading="Look inside" /> : null}
 
         <div className="shop-cols mt-12">
           <section>

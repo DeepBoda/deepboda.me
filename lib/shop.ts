@@ -151,14 +151,14 @@ export const SHOP: ShopItem[] = [
   },
   {
     id: "sampler",
-    name: "Kubernetes Break-Fix: free sampler",
-    what: "Two charts from the Kubernetes guide and the 14 kubectl commands I actually use. Pay nothing, or what you like.",
+    name: "Kubernetes Fix Guide: free sampler",
+    what: "Your pod keeps restarting, or it can't pull its image. Two charts from the Kubernetes guide, a try-it list for your laptop, and the 14 kubectl commands I actually use.",
     found: ["CrashLoopBackOff and ImagePullBackOff, start to fix"],
     price: "Free",
-    pages: "sampler",
+    pages: "7 pages + lab",
     buy: `${STORE}/l/k8s-break-fix-free`,
     files: [
-      { label: "Download the PDF", href: "/free/kubernetes-break-fix-free-sampler.pdf", size: "1 MB" },
+      { label: "Download the PDF", href: "/free/kubernetes-break-fix-free-sampler.pdf", size: "7 pages, 1.2 MB" },
       { label: "Lab YAML", href: "/free/kubernetes-break-fix-sampler-lab.zip", size: "zip, 6 KB" },
     ],
     img: "/shop/sampler.webp",

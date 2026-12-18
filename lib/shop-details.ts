@@ -241,17 +241,18 @@ export const DETAILS: Record<string, ShopDetail> = {
   },
   sampler: {
     slug: "kubernetes-break-fix-free",
-    title: "Kubernetes Break-Fix free sampler: CrashLoopBackOff and ImagePullBackOff",
-    seoTitle: "Free Kubernetes troubleshooting sampler",
+    title: "Kubernetes Fix Guide free sampler: CrashLoopBackOff and ImagePullBackOff",
+    seoTitle: "Free Kubernetes fix guide: CrashLoopBackOff, ImagePullBackOff",
     seoDesc: "Two charts from the Kubernetes guide, CrashLoopBackOff and ImagePullBackOff, and the 14 kubectl commands I actually use. Pay nothing, or what you like.",
     intro: [
-      "Five pages from the Kubernetes guide, free. Pay nothing, or what you like.",
+      "Your pod keeps restarting, or it can't pull its image. This is the free part of the Kubernetes guide, 7 pages. No email, just download it.",
       "One thing from it: a pod stuck in a crash loop still reports PHASE Running. One command shows how every pod in a namespace last died, and it's on page 3.",
     ],
     inside: [
       "How to read the STATUS column, and which chart each value sends you to",
       "CrashLoopBackOff and its disguises (Error, Completed, RunContainerError), with the real output",
       "ImagePullBackOff: read the error line from the right-hand end",
+      "New: a plain-words note with a little drawing and a try-it list on both charts",
       "The 14 kubectl commands on one page",
     ],
     measured: [
