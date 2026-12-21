@@ -42,6 +42,7 @@ const PAGES: [string, string[]][] = [
   ["/log", ["."]],
   ["/tools", ["app/tools"]],
   ["/how-this-site-is-built", ["app/how-this-site-is-built"]],
+  ["/privacy", ["app/privacy"]],
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

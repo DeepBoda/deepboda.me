@@ -18,11 +18,11 @@ export const metadata = {
 
 <ArticleHeader slug="alert-fatigue" />
 
-I muted a production alert last month. It was the right call.
+I once muted a production alert. It was the right call.
 
 It had fired every single night for weeks. Disk at 81%, then 82%, then 81% again, a log directory that rotated itself by morning. Nobody had ever acted on it. Nobody ever would.
 
-That is not monitoring. That is furniture.
+That is not monitoring. It is just noise.
 
 ## One night on call
 
@@ -34,9 +34,9 @@ The other forty-five were CPU thresholds on a batch job that is supposed to use 
 
 It is what the noise teaches. People call it alert fatigue.
 
-After a few weeks of alerts that never mean anything, your brain stops reading them. So when target group 2-of-6 lands at 02:31, it arrives on a person who has been trained not to look.
+After a few weeks of alerts that never mean anything, your brain stops reading them. So when target group 2-of-6 lands at 02:44, it arrives on a person who has been trained not to look.
 
-Every alert you keep that does not require action makes the next real one harder to see. That is a real cost, and it is invisible until the night it isn't.
+Every alert you keep that does not require action makes the next real one harder to see. You pay for it on the night a real one gets missed.
 
 ## The rule I use now
 
@@ -54,6 +54,4 @@ If the first answer is no, delete it. If the third is no, send it to a chat chan
 
 And check the other side too. In [my worst outage](/writing/one-service-took-everything) a user told me before any alert did, because the one that mattered did not exist.
 
-So the question is not what else you should alert on.
-
-It is: what would you delete?
+Start small. Delete one alert today.

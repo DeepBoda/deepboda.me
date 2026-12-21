@@ -73,7 +73,7 @@ export const LAYERS: Layer[] = [
     sub: "Kubernetes · ECS · Terraform",
     title: "Kubernetes when it earns it. Not before.",
     body: "EKS clusters serving millions of requests a day, and ECS microservices behind a platform with 100,000+ users. Cluster design, HPA and Cluster Autoscaler, Helm charts, ECR, and GitOps delivery through ArgoCD so a bad release is one reverted commit. All of it defined in Terraform.",
-    bite: "Every rung up the ladder costs you a person. That is the real price, not the AWS bill.",
+    bite: "Every step up needs more people to look after it. That costs more than the AWS bill.",
     tools: [
       "Kubernetes (EKS)",
       "ECS",

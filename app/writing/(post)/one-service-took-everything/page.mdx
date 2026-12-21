@@ -17,7 +17,7 @@ export const metadata = {
 
 <ArticleHeader slug="one-service-took-everything" />
 
-Most incident stories get told as war stories. The point of a postmortem is that it is not a story. It is a document, it has a shape, and the shape is what makes it useful to somebody who was not there.
+A postmortem is not a war story. It is a short document with the same parts every time, so someone who was not there can still follow what happened.
 
 So here is one of mine, written the way I write them internally. Times are relative to the first failed request, because the wall clock does not matter and the gaps between the rows do.
 
@@ -41,9 +41,9 @@ Nothing was wrong with the code that failed. The code did exactly what it was wr
 | **T+2m** | The real-time service saturates CPU on the host. |
 | **T+3m** | The API, sharing that host, starts timing out. Health checks begin failing. |
 | **T+6m** | First user report. Not an alert. A person. |
-| **T+9m** | I am on the box. Load average is unrecoverable, SSH is slow. |
+| **T+9m** | I am on the server. It is overloaded and SSH is slow. |
 | **T+14m** | Real-time service killed manually. The rest of the host recovers within a minute. |
-| **T+22m** | Real-time restarted alone. Connections reconnect in a thundering herd and it saturates again. |
+| **T+22m** | Real-time restarted alone. Every client reconnects at once and it goes down again. |
 | **T+31m** | Restarted with connection limits in place. Holds. |
 | **T+40m** | Full service, degraded streaming. |
 
@@ -55,22 +55,22 @@ Here is the same timeline, played back. Scrub it, or let it run.
 
 ## Root cause
 
-One host, several processes, no isolation between them. The real-time service had no ceiling on connections and no reservation of its own resources, so when demand spiked it was free to take everything the machine had. Everything else on that machine was collateral.
+One host, several processes, no isolation between them. The real-time service had no ceiling on connections and no reservation of its own resources, so when demand spiked it was free to take everything the machine had. Everything else on that machine went down with it.
 
-The trigger was traffic. The cause was topology.
+Traffic set it off. The real problem was everything running on one box.
 
-## Contributing factors
+## What made it worse
 
-- **We were a rung too low.** The product had grown into needing separate, independently scalable services months before this. It stayed on one box because one box had never failed, which is not evidence, it is luck running out slowly.
+- **We stayed on one box too long.** The product had needed separate services for months before this. It stayed on one box because one box had never failed, which proves nothing. We were just lucky for a while.
 - **The alert that mattered did not exist.** We monitored whether the API responded. We did not monitor connection count on the service most likely to spike.
-- **No restart order was written down.** The recovery worked because I happened to know it. That is the definition of a bus factor.
+- **No restart order was written down.** The recovery worked because I happened to know it. If I had been on holiday, nobody would have known the order.
 - **Reconnects were unbounded.** The second outage at T+22m was self-inflicted. Every dropped client came back at once and killed the thing again.
 
 ## What changed
 
 - Services were split so the real-time workload scales on its own and cannot exhaust anything the API needs. This is the whole argument for separate task definitions, learned the expensive way.
-- Connection count became a first class alert with a threshold below the failure point rather than at it.
-- Exponential backoff with jitter on the client, so a recovery cannot immediately cause the next outage.
+- Connection count got its own alert, set below the point where things break and not at it.
+- Clients now wait a bit longer, plus a random time, before each retry. So coming back up cannot cause the next outage. If you want to search for it, it's called exponential backoff with jitter.
 - A restart runbook, written that same week while it still hurt.
 
 ## Copy the shape
@@ -106,8 +106,6 @@ Write the timeline first, while you still remember it. The rest comes out of the
 
 The instinct after an outage like this is to reach for the biggest tool available. That night, someone said Kubernetes.
 
-We did not need Kubernetes. We needed [one rung up](/writing/kubernetes-ladder), and we needed it four months earlier.
+We did not need Kubernetes. We needed the services split, which is [rung 4 on my ladder](/writing/kubernetes-ladder), and we needed it four months earlier.
 
-> Climbing too early costs money. Climbing too late costs you a night.
-
-The other thing, and this is the one I actually carry: **the fix took fourteen minutes and the noticing took six.** Almost half of that outage was the gap before anyone knew. If you want shorter incidents, do not get faster at fixing. Get faster at knowing.
+The other thing I still think about: **it took 6 minutes before anyone knew, and 8 more to stop it.** And it was a user who told us. The cheapest minutes to save were the first six.

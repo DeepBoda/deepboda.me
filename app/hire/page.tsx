@@ -5,7 +5,7 @@ import { SITE, AVAILABLE_NOW } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Hire a Senior DevOps & Full-Stack Engineer",
   description:
-    "Senior DevOps, Platform, SRE or full-stack role, remote or onsite anywhere in India. Immediate joiner, notice served. What I do, what I want, what recruiters ask first.",
+    "Senior DevOps, SRE or full-stack, remote or onsite anywhere in India. I can join now, notice served. What I do, what I want, what recruiters ask first.",
   alternates: { canonical: `${SITE.url}/hire` },
   openGraph: {
     title: "Hire a Senior DevOps & Full-Stack Engineer",
@@ -44,7 +44,7 @@ const FIRST_MONTH = [
   },
 ];
 
-const FAQ = [
+const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "When can you start?",
     a: AVAILABLE_NOW
@@ -54,6 +54,17 @@ const FAQ = [
   {
     q: "Notice period?",
     a: "None. It is already served.",
+  },
+  {
+    q: "What have you been doing since September?",
+    a: (
+      <>
+        Breaking things on purpose and writing down what fixed them. It turned into{" "}
+        <Link href="/shop" className="link-u">the fix guides</Link>, a lab where I{" "}
+        <Link href="/writing/staging-was-prod" className="link-u">let AI agents near a fake prod 80 times</Link>, and{" "}
+        <Link href="/release-check" className="link-u">a tool that checks an app before the store does</Link>.
+      </>
+    ),
   },
   {
     q: "Remote, hybrid or onsite?",

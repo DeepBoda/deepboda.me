@@ -25,20 +25,8 @@ const jsonLd = {
   itemListElement: SHOP.map((p, i) => ({
     "@type": "ListItem",
     position: i + 1,
-    item: {
-      "@type": "Product",
-      name: p.name,
-      description: p.what,
-      image: `${SITE.url}${p.img}`,
-      brand: { "@type": "Brand", name: "Deep Boda" },
-      offers: {
-        "@type": "Offer",
-        url: `${SITE.url}/shop/${DETAILS[p.id].slug}`,
-        price: p.price === "Free" ? "0" : p.price.replace("$", ""),
-        priceCurrency: "USD",
-        availability: "https://schema.org/InStock",
-      },
-    },
+    name: p.name,
+    url: `${SITE.url}/shop/${DETAILS[p.id].slug}`,
   })),
 };
 

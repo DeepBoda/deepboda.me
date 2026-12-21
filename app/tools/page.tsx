@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Tools I use: machine, terminal, cloud and shipping",
+  title: "Tools I use: laptop, terminal and cloud",
   description:
     "The hardware, editor, terminal and tools I use to run production infrastructure and write the code on top of it. What is open right now, not a wish list.",
   alternates: { canonical: `${SITE.url}/tools` },
@@ -44,7 +44,7 @@ const GROUPS: {
     note: "The things open on my second screen most days.",
     items: [
       ["AWS Console + CLI", "EKS, ECS, RDS, S3, CloudFront, IAM."],
-      ["Terraform", "Everything, including the things we swore we would only do once."],
+      ["Terraform", "Most of my infrastructure, even the things we swore we would only do once."],
       ["ArgoCD", "GitOps delivery. A bad release is one reverted commit."],
       ["Grafana + Prometheus", "Alerts tuned so a page means a human has to act."],
     ],

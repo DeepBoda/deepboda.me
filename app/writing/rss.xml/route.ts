@@ -29,7 +29,7 @@ export async function GET() {
     <link>${SITE.url}/writing</link>
     <description>Notes on running production infrastructure.</description>
     <language>en-GB</language>
-    <lastBuildDate>${new Date(posts[0].date).toUTCString()}</lastBuildDate>
+    <lastBuildDate>${new Date(posts.map((p) => p.updated ?? p.date).sort().at(-1) ?? posts[0].date).toUTCString()}</lastBuildDate>
     <atom:link href="${SITE.url}/writing/rss.xml" rel="self" type="application/rss+xml"/>
 ${items}
   </channel>

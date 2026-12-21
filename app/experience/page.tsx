@@ -64,7 +64,7 @@ const OWNED = [
     items: [
       "Designed and ran EKS clusters for high traffic consumer platforms, including cluster design, node groups, autoscaling and rollout strategy.",
       "Ran ECS microservices for a platform with 100,000+ users, split into separate task definitions so one service scaling could not exhaust shared capacity.",
-      "Terraform for everything, including the things we swore we would only do once.",
+      "Terraform for most of it, even the things we swore we would only do once.",
       "Query latency and sustained load across PostgreSQL, MySQL, Redis and Elasticsearch. Caching strategy, replication and query tuning.",
       "Linux estate: Nginx reverse proxy, SSL termination, load balancing, log rotation, hardening and remote execution.",
     ],
@@ -134,7 +134,9 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   url: `${SITE.url}/experience`,
-  mainEntity: { "@id": `${SITE.url}/#person` },
+  "@id": `${SITE.url}/experience#page`,
+  name: "Deep Boda, experience",
+  mainEntity: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url, jobTitle: SITE.role },
 };
 
 export default function Experience() {
@@ -189,7 +191,7 @@ export default function Experience() {
             this page. There was no platform team to hand things to and no
             single product to specialise in. Every client platform and every
             company product ran through the same infrastructure, and for most of
-            those four years I was the person it ran through.
+            those years I was the person it ran through.
           </p>
         </div>
       </section>

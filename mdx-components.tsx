@@ -1,8 +1,12 @@
 import type { MDXComponents } from "mdx/types";
 import Image from "next/image";
 
+/* "## Too big header" gets id="too-big-header", so a table at the top can link down */
+const anchor = (c: unknown) =>
+  typeof c === "string" ? c.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : undefined;
+
 const components: MDXComponents = {
-    h2: (p) => <h2 className="h3 mt-14 mb-4 scroll-mt-24" {...p} />,
+    h2: (p) => <h2 id={anchor(p.children)} className="h3 mt-14 mb-4 scroll-mt-24" {...p} />,
     h3: (p) => (
       <h3
         className="mt-10 mb-3 font-semibold t-md tracking-[-0.02em]"
@@ -40,7 +44,7 @@ const components: MDXComponents = {
     tr: (p) => <tr className="border-b border-[var(--hair)] last:border-0" {...p} />,
     td: (p) => (
       <td
-        className="py-3 pr-6 align-top text-[var(--mid)] leading-relaxed first:whitespace-nowrap first:font-medium first:text-[var(--ink)] first:w-[5.5rem]"
+        className="py-3 pr-6 align-top text-[var(--mid)] leading-relaxed first:font-medium first:text-[var(--ink)] sm:first:whitespace-nowrap sm:first:w-[5.5rem]"
         {...p}
       />
     ),

@@ -18,7 +18,7 @@ export const metadata = {
 
 <ArticleHeader slug="boring-reliability" />
 
-Four years of infrastructure work, and the things that actually moved reliability were embarrassingly boring.
+Four and a half years of infrastructure work, and the things that really kept systems up were boring.
 
 ## What boring reliability means
 
@@ -31,14 +31,14 @@ Boring reliability is the plain work that keeps a system up: health checks, limi
 - Autoscaling set from real peak traffic rather than a guess
 - [Alerts that fire only when a human actually has to act](/writing/alert-fatigue)
 - A staging environment that actually matches production, and is [not secretly production](/writing/staging-was-prod)
-- Terraform for everything, including the things we swore we would only ever do once, and [a plan every week to catch drift](/writing/terraform-drift)
+- Terraform, even for the things we swore we would only ever do once, and [a plan every week to catch drift](/writing/terraform-drift)
 - Log rotation
 
 That last one has saved more nights than any tool I have adopted. An application that dies because a disk filled with its own logs is not an application problem, and you will spend the first thirty minutes looking in entirely the wrong place.
 
 ## Do the log one today
 
-Docker keeps container logs forever by default. This stops it. Put it in `/etc/docker/daemon.json` and restart Docker:
+Docker keeps container logs forever by default. This stops it. Put it in `/etc/docker/daemon.json`. If that file already exists, add these lines to it, don't replace it:
 
 ```json
 {
@@ -46,6 +46,8 @@ Docker keeps container logs forever by default. This stops it. Put it in `/etc/d
   "log-opts": { "max-size": "10m", "max-file": "3" }
 }
 ```
+
+Then restart Docker. That stops your running containers for a moment, so pick a quiet time.
 
 It only works for containers you create after that, so recreate the old ones too. Each one then keeps 30 MB of logs at most.
 
@@ -60,5 +62,3 @@ None of those were bad ideas. They were answers to problems we did not have yet,
 ---
 
 Nobody gets promoted for log rotation. Everybody gets woken up without it.
-
-Reliability is not a project. It is a hundred boring decisions, made early, by someone who has been woken up before.

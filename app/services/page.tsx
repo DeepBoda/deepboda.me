@@ -40,7 +40,7 @@ const CAPABILITIES = [
     t: "Backend and APIs",
     lead: "Node.js, and the boring parts done properly.",
     body: "REST APIs, realtime over Socket.io, background jobs off the request path, and schema design that holds up when the table is not small any more. Auth, rate limiting and role based access applied from the start rather than added after an incident.",
-    proof: "Node backends across a four year portfolio",
+    proof: "4.5 years of Node backends, many products",
     tags: ["Node.js", "Express", "NestJS", "PostgreSQL", "MySQL", "Redis", "Socket.io", "Elasticsearch"],
   },
   {

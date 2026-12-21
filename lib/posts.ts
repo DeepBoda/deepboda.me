@@ -193,7 +193,7 @@ export const POSTS: Post[] = [
     title: "Do you actually need Kubernetes?",
     seo: "Do you need Kubernetes? 5 setups, simplest first",
     summary:
-      "Five rungs, simplest at the bottom. I run all of them in production right now. Climbing too early costs money, climbing too late costs a night.",
+      "Five setups, simplest first: one server, load balancer, Docker, ECS, Kubernetes. Climb when the one below starts to hurt, not before.",
     date: "2026-08-12",
     updated: "2026-12-21",
     read: "5 min",
@@ -237,7 +237,7 @@ export const POSTS: Post[] = [
     title: "47 alerts. Two mattered.",
     seo: "Alert fatigue: 47 alerts in one night, two mattered",
     summary:
-      "I muted a production alert last month and it was the right call. An alert that fires every night and never needs action is not monitoring.",
+      "I once muted a production alert and it was the right call. An alert that fires every night and never needs action is not monitoring.",
     date: "2026-08-16",
     updated: "2026-12-21",
     read: "4 min",
@@ -252,7 +252,7 @@ export const POSTS: Post[] = [
     title: "None of it was exciting",
     seo: "Boring reliability: the dull fixes that really worked",
     summary:
-      "Four years of infrastructure work. The things that actually moved reliability were boring, and the exciting ones did nothing.",
+      "Four and a half years of infrastructure work. The things that really kept systems up were boring, and the exciting ones did nothing.",
     date: "2026-08-17",
     updated: "2026-12-21",
     read: "4 min",

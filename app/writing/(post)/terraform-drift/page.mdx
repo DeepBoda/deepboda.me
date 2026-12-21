@@ -18,7 +18,7 @@ export const metadata = {
 
 <ArticleHeader slug="terraform-drift" />
 
-Ran `terraform plan` on prod last week. Not deploying anything, just checking.
+I ran `terraform plan` on prod one day. Not deploying anything, just checking.
 
 Three things came back changed.
 
@@ -42,7 +42,7 @@ Either way it lands on a random day, on whoever is on call, and that person usua
 
 People are going to touch the console, and sometimes they should. You are not writing Terraform at 2 AM while something is down.
 
-What I do now is run plan against prod on a schedule. Once a week. Nothing is deploying, nothing is wrong, it only tells me what stopped matching.
+What I do since then is run plan against prod once a week. Nothing is deploying, nothing is wrong, it only tells me what stopped matching.
 
 Takes a minute. It has caught things I would otherwise have found much later, in a much worse way.
 
@@ -61,7 +61,7 @@ echo $?
 | `2` | There is a difference. If all your code is already applied, that is drift. |
 | `1` | The plan itself failed. |
 
-So a weekly job can run this and message you only when it gets a `2`. A plan does not change anything in prod.
+So a weekly job can run this and message you when it gets a `2`. Make it message you on a `1` too. If the login expired and the job only speaks on `2`, it goes quiet and you think all is fine. A plan does not change anything in prod.
 
 If you only want to see what changed outside Terraform, use `terraform plan -refresh-only`.
 

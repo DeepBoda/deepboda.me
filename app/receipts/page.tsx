@@ -6,7 +6,7 @@ import { RECEIPTS } from "@/lib/receipts";
 export const metadata: Metadata = {
   title: "Kubernetes YAML fixes: real before and after",
   description:
-    "Real lines from production Kubernetes files: memory limits, a dead annotation, the ALB move for HTTP/2 and an IRSA trust policy. Client names cut, nothing made up.",
+    "Real lines from production Kubernetes files: memory limits, a dead annotation, the ALB move for HTTP/2, an IRSA policy. Client names cut, nothing made up.",
   alternates: { canonical: `${SITE.url}/receipts` },
   openGraph: {
     title: "Receipts: the actual diffs",

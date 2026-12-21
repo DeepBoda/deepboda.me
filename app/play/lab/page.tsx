@@ -8,7 +8,7 @@ const DESC =
   "A free DevOps game. Watch traffic flow through a small system, see it break, pick the fix. Bad deploy, OOMKilled, full disk, expired cert and more.";
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: "Break it, fix it: a live server incident game",
   description: DESC,
   alternates: { canonical: `${SITE.url}/play/lab` },
   openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/play/lab`, images: ["/og/lab.png"] },

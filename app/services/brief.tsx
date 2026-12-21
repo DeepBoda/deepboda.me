@@ -169,7 +169,7 @@ export default function Brief() {
                 value={name}
                 maxLength={80}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your name and company (optional)"
+                placeholder="Your name (company optional)"
               />
             </div>
           </div>

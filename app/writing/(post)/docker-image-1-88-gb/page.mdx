@@ -22,13 +22,13 @@ I built it 7 ways, same code every time, and wrote down what Docker reported (ar
 
 | Build | Size |
 | --- | --- |
-| `node:22`, no `.dockerignore` | 1.88 GB |
-| `node:22` | 1.70 GB |
-| `node:22-slim`, no `.dockerignore` | 607 MB |
-| `node:22-alpine`, no `.dockerignore` | 496 MB |
-| `node:22-slim` | 426 MB |
-| `node:22-alpine` | 315 MB |
-| alpine, multi-stage | 244 MB |
+| `node:22`, no `.dockerignore` | 1.88 GB |
+| `node:22` | 1.70 GB |
+| `node:22-slim`, no `.dockerignore` | 607 MB |
+| `node:22-alpine`, no `.dockerignore` | 496 MB |
+| `node:22-slim` | 426 MB |
+| `node:22-alpine` | 315 MB |
+| alpine, multi-stage | 244 MB |
 
 Nothing clever in the last one. Three boring changes, and each one shows up in a different place.
 

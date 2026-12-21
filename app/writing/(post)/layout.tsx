@@ -31,11 +31,11 @@ export default function PostLayout({
 
       <article className="mt-8 max-w-[68ch]">{children}</article>
 
+      <ShopNudge />
+
       <PostShare />
 
       <LearnNudge />
-
-      <ShopNudge />
 
       <Follow className="mt-8 max-w-[68ch]" where="post" />
 

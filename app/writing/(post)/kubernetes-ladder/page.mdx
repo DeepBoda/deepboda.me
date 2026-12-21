@@ -20,7 +20,7 @@ export const metadata = {
 
 Most teams asking for Kubernetes do not need Kubernetes.
 
-I say that while running EKS in production. And ECS. And a plain EC2 with systemd, all three right now, for different products.
+I say that after running EKS in production. And ECS. And a plain EC2 with systemd. Different products, different needs.
 
 Here is the ladder I actually think in. Five rungs, and the only rule is: climb when the rung below starts hurting, not before.
 
@@ -40,7 +40,7 @@ An MVP, a landing page and an API, and you are the whole team. Start here. Reall
 
 ## Rung 2. Add a load balancer and autoscaling
 
-Climb when one box cannot take the peak, or when downtime starts costing money. Boring, cheap, and most SaaS never outgrows it.
+Climb when one box cannot take the peak, or when downtime starts costing money. It's boring and cheap, and many small products can stay here for years.
 
 ## Rung 3. Docker
 
@@ -54,16 +54,14 @@ Climb when one part needs to scale without dragging the rest. Think of the shape
 
 Climb when teams are blocking each other on deploys and you need a platform rather than a server.
 
-And know that someone owns that cluster at 2 AM. That someone is a full-time job. The first night usually looks like [five pods that say Running while all of them are broken](/writing/crashloop-says-running).
+And know that someone owns that cluster at 2 AM. That is a lot of work for one person. The first night usually looks like [five pods that say Running while all of them are broken](/writing/crashloop-says-running).
 
 ---
 
-**Every rung up costs you a person.** That is the real price, not the AWS bill.
-
-Now the part people get backwards.
+**Every rung up needs more people to look after it.** That costs more than the AWS bill.
 
 [My worst outage](/writing/one-service-took-everything) was not caused by over-engineering. It was the opposite. We sat on rung 1 long after the product had grown to need rung 4. A traffic spike killed the real-time service and it took the whole API down with it.
 
-We did not need Kubernetes that night. We needed one rung up.
+We did not need Kubernetes that night. We needed the services split, which is rung 4.
 
 Climbing too early costs money. Climbing too late costs you a night.

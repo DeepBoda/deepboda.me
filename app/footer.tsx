@@ -115,6 +115,9 @@ export default function Footer() {
             <a href="/cv.txt" className="inline-block py-2 mono hover:text-[var(--ink)] transition-colors" title="Works in a terminal">
               $ curl deepboda.in/cv.txt
             </a>
+            <Link href="/privacy" className="inline-block py-2 hover:text-[var(--ink)] transition-colors">
+              Privacy
+            </Link>
             <a href="/sitemap.xml" className="inline-block py-2 hover:text-[var(--ink)] transition-colors">
               Sitemap
             </a>

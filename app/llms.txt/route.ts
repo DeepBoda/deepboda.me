@@ -35,7 +35,7 @@ export async function GET() {
     (p) => `- [${p.seo ?? p.title}](${SITE.url}/writing/${p.slug}): ${p.summary}`
   );
   const guides = SHOP.map(
-    (p) => `- [${p.name}](${SITE.url}/shop/${DETAILS[p.id].slug}), ${p.price}: ${p.what}`
+    (p) => `- [${p.name}](${SITE.url}/shop/${DETAILS[p.id].slug}): ${p.price === "Free" ? "" : `${p.price}. `}${p.what}`
   );
   const body = [HEAD, "", "## Guides", "", ...guides, "", "## Articles", "", ...posts, ""].join("\n");
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });

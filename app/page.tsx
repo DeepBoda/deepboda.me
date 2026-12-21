@@ -248,8 +248,8 @@ export default function Home() {
                 Where a two hour incident actually goes.
               </h2>
               <p className="lede mt-5 max-w-[42ch] reveal">
-                I timed one properly out of curiosity, then timed four more.
-                The numbers were consistent enough to change how I work.
+                The minutes here are an example, not one real night. But the
+                shape is one I know well: the typing is quick, the finding is slow.
               </p>
             </div>
             <div className="reveal-slow">

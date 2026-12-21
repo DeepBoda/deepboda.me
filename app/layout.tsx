@@ -45,46 +45,6 @@ export const metadata: Metadata = {
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
-  keywords: [
-    "DevOps Engineer",
-    "Site Reliability Engineer",
-    "Platform Engineer",
-    "Kubernetes",
-    "AWS",
-    "Terraform",
-    "ArgoCD",
-    "Node.js",
-    "Full-Stack Engineer",
-    "Full-Stack Developer",
-    "Next.js",
-    "Gujarat",
-    "India",
-    "Deep Boda",
-    "DevOps Engineer Ahmedabad",
-    "DevOps Engineer Gujarat",
-    "Immediate Joiner DevOps Engineer",
-    "Site Reliability Engineer India",
-    "Amazon ECS",
-    "CI/CD",
-    "Jenkins",
-    "GitHub Actions",
-    "AWS DevOps Engineer India",
-    "Remote DevOps Engineer",
-    "Amazon EKS",
-    "Hire DevOps Engineer",
-    "DevOps Consultant India",
-    "AWS Consultant",
-    "Freelance DevOps Engineer",
-    "Flutter App Development",
-    "Hire Flutter Developer India",
-    "SaaS Development",
-    "Next.js Developer",
-    "Web App Development",
-    "OpenAI API Integration",
-    "Cloud Cost Audit",
-    "Kubernetes Course",
-    "DevOps Guides",
-  ],
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
   openGraph: {
@@ -110,7 +70,6 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: SITE.url,
-    types: { "application/rss+xml": `${SITE.url}/writing/rss.xml` },
   },
   robots: {
     index: true,
@@ -147,6 +106,7 @@ const person = {
     "https://github.com/DeepBoda",
     "https://x.com/Deep__Boda",
     "https://www.quora.com/profile/Deep-Boda-6", "https://dev.to/deepboda", "https://medium.com/@deepboda",
+    "https://deepboda.gumroad.com",
   ],
   knowsAbout: [
     "Kubernetes",
@@ -231,6 +191,8 @@ export default function RootLayout({
             __html: `(function(){try{var q=/[?&]notrack=([01])/.exec(location.search);if(q)q[1]==="1"?localStorage.setItem("notrack","1"):localStorage.removeItem("notrack");if(navigator.webdriver||localStorage.getItem("notrack"))window["ga-disable-${SITE.gaId}"]=true}catch(e){}})()`,
           }}
         />
+        {/* here and not in metadata: a page that sets its own canonical wipes the whole alternates block */}
+        <link rel="alternate" type="application/rss+xml" title="Writing by Deep Boda" href={`${SITE.url}/writing/rss.xml`} />
       </head>
       <body className="min-h-dvh flex flex-col">
         <a

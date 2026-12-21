@@ -10,7 +10,7 @@ const DESC =
   "From 1 Feb 2027 Google Play refuses updates without 16 KB support, and old Mac installers stop installing. I check your build for $49 and tell you what to fix.";
 
 export const metadata: Metadata = {
-  title: "App release check for the Feb 2027 store rules, $49",
+  title: "App release check for Feb 2027 rules, $49",
   description: DESC,
   alternates: { canonical: `${SITE.url}/release-check` },
   openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/release-check`, images: ["/og/release-check.png"] },

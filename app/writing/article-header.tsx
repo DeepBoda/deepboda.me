@@ -9,6 +9,7 @@ export default function ArticleHeader({ slug }: { slug: string }) {
   const ld = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    "@id": `${SITE.url}/writing/${p.slug}#post`,
     headline: p.title,
     description: p.summary,
     datePublished: p.date,
@@ -35,7 +36,7 @@ export default function ArticleHeader({ slug }: { slug: string }) {
       {
         "@type": "ListItem",
         position: 3,
-        name: p.title,
+        name: p.seo ?? p.title,
         item: `${SITE.url}/writing/${p.slug}`,
       },
     ],

@@ -3604,3 +3604,11 @@ a.bento-card:hover .bento-go { transform: translateX(3px) rotate(-30deg); color:
 .peek-zoom[data-zoom="true"] { width: 230%; cursor: zoom-out; }
 @media (min-width: 960px) { .peek-zoom[data-zoom="true"] { width: 155%; } }
 .peek-zoom img { display: block; width: 100%; height: auto; }
+
+/* guide card at the end of a post: one real page next to the download button */
+.gcard { display: grid; gap: 20px; }
+.gcard-page { display: block; width: 132px; border-radius: 4px; overflow: hidden; background: #fcfbf8; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 16px 22px -16px rgb(0 0 0 / 0.5); transform: rotate(-1.6deg); }
+.gcard-page img { display: block; width: 100%; height: auto; }
+.gcard-page:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (min-width: 620px) { .gcard { grid-template-columns: 168px minmax(0, 1fr); gap: 28px; align-items: center; } .gcard-page { width: 168px; } }
+@media (prefers-reduced-motion: no-preference) { .gcard-page { transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1); } .gcard-page:hover { transform: rotate(0deg); } }

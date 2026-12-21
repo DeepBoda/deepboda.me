@@ -106,52 +106,56 @@ export function LearnNudge() {
   );
 }
 
+/* the page from the guide that fits the post best. files: public/shop/pages */
+const PAGE: Record<string, { file: string; title: string }> = {
+  sampler: { file: "sampler-3", title: "the CrashLoopBackOff page" },
+  linux: { file: "linux-7", title: "a service that comes back by itself" },
+  docker: { file: "docker-16", title: "the page about the 1.88 GB image" },
+  nginx: { file: "nginx-4", title: "the 502 page" },
+  play: { file: "play-5", title: "the four checks before you upload" },
+  apple: { file: "apple-2", title: "which certificate you need" },
+};
+
 export function ShopNudge() {
   const path = usePathname().replace(/\/+$/, "");
   const post = sortedPosts().find((p) => `/writing/${p.slug}` === path);
   if (!post) return null;
   /* the post's first tag that has a guide wins, so an Nginx post tagged Docker gets Nginx */
-  const id = post.tags.map((t) => NUDGE[t]).find(Boolean) ?? "sampler";
+  const match = post.tags.map((t) => NUDGE[t]).find(Boolean);
+  const id = match ?? "linux";
   const item = SHOP.find((s) => s.id === id);
   if (!item) return null;
-  const free = item.price === "Free" ? null : SHOP.find((s) => s.id === "sampler");
+  const href = `/shop/${DETAILS[item.id].slug}`;
+  const pdf = item.price === "Free" ? item.files?.[0] : undefined;
+  const page = PAGE[id];
 
   return (
-    <aside
-      className="layer-card mt-14 pad max-w-[68ch]"
-      style={{ ["--tint" as string]: item.tint }}
-    >
-      <p className="eyebrow">If you want to break things yourself</p>
-      <p className="mt-3 font-semibold tracking-[-0.028em] leading-snug">
-        {item.name}, {item.price}
-      </p>
-      <p className="mt-2 text-[var(--mid)] leading-relaxed">{item.what}</p>
-      <div className="mt-5 flex flex-wrap gap-3">
-        <Link
-          href={`/shop/${DETAILS[item.id].slug}`}
-          className="inline-flex items-center h-10 px-5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium t-sm hover:opacity-90 transition-opacity"
-        >
-          See the guide
+    <aside className="layer-card gcard mt-14 pad max-w-[68ch]" style={{ ["--tint" as string]: item.tint }}>
+      {page && (
+        <Link href={href} className="gcard-page" data-ev="guide_card" data-ev-guide={id} data-ev-part="page">
+          <img src={`/shop/pages/${page.file}-s.webp`} alt={`From the guide: ${page.title}`} width={480} height={679} loading="lazy" decoding="async" />
         </Link>
-        <Link
-          href="/shop"
-          className="inline-flex items-center h-10 px-5 rounded-full border border-[var(--line)] font-medium t-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
-        >
-          All guides
-        </Link>
-      </div>
-      {free && (
-        <p className="mt-4 t-sm text-[var(--mid)]">
-          Want to see the format first? Start with the{" "}
-          <Link
-            href={`/shop/${DETAILS[free.id].slug}`}
-            className="text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)] transition-colors"
-          >
-            {free.name}
-          </Link>
-          .
-        </p>
       )}
+      <div>
+        <p className="eyebrow">{!match ? "Free, for any server" : pdf ? "Free guide on this" : "The guide on this"}</p>
+        <p className="mt-3 font-semibold tracking-[-0.028em] leading-snug">{item.name}</p>
+        <p className="mt-2 t-body text-[var(--mid)] leading-relaxed">{item.what.replace(/^Free\. /, "")}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+          {pdf ? (
+            <a href={pdf.href} download className="btn-primary">Download the free PDF</a>
+          ) : (
+            <Link href={href} className="btn-primary" data-ev="guide_card" data-ev-guide={id} data-ev-part="button">
+              Look inside, {item.price}
+            </Link>
+          )}
+          <Link href={pdf ? href : "/shop"} className="link-u t-sm" data-ev="guide_card" data-ev-guide={id} data-ev-part={pdf ? "inside" : "all"}>
+            {pdf ? "See what's inside" : "All guides, 3 are free"}
+          </Link>
+        </div>
+        <p className="mt-4 t-sm text-[var(--soft)]">
+          {pdf ? `${pdf.size}. No email, no signup.` : "You can read real pages before you pay."}
+        </p>
+      </div>
     </aside>
   );
 }

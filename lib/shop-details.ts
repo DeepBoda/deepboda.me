@@ -14,6 +14,10 @@ export type ShopDetail = {
   forWho: string;
   note?: string;
   repo?: string;
+  /* a piece of the guide you can use before you download it */
+  demo?: { title: string; code: string; after: string };
+  /* the bigger guide, one line */
+  next?: { id: string; text: string };
 };
 
 export const DETAILS: Record<string, ShopDetail> = {
@@ -23,7 +27,7 @@ export const DETAILS: Record<string, ShopDetail> = {
     seoTitle: "DevOps Fix Bundle: Docker, Nginx, Kubernetes guides",
     seoDesc: "The Kubernetes, Docker and Nginx guides plus the Gateway API runbook, with all four labs. Every error copied from a real run. $60 if you buy them one by one.",
     intro: [
-      "All four paid DevOps guides in one zip, with all four labs. Bought one by one it's $60. Here it's $39.",
+      "All four paid server guides in one zip, with all four labs. Bought one by one it's $60. Here it's $39.",
       "Each PDF is also in there on its own, so you can keep just the one you need on your phone.",
     ],
     inside: [
@@ -161,7 +165,7 @@ export const DETAILS: Record<string, ShopDetail> = {
     slug: "docker-break-fix",
     title: "Docker Fix Guide: container exits, port not working, permission denied, huge image, disk full",
     seoTitle: "Docker Fix Guide: container exits, ports, huge images",
-    seoDesc: "Containers that exit, ports that answer nothing, networking, volume permissions, huge images and a full disk. Every error is from my lab, lab included.",
+    seoDesc: "Containers that exit, ports that answer nothing, volume permissions, huge images, a full disk. Every error is from my own lab, and you get the lab too.",
     intro: [
       "Your container quit 2 seconds after it started. Or it says Up and nothing answers. Or docker logs shows nothing at all. Find what you see, follow the arrows, run the fix.",
       "I broke every one of these on purpose on my own Mac and copied what the screen said. Nothing made up, so when you search your error, the same words are in here.",
@@ -190,7 +194,7 @@ export const DETAILS: Record<string, ShopDetail> = {
     slug: "nginx-break-fix",
     title: "Nginx Fix Guide: 502 Bad Gateway, 504 timeout, 413, 403, redirect loop, SPA 404 on refresh",
     seoTitle: "Nginx Fix Guide: 502 Bad Gateway, 504, 413, 403",
-    seoDesc: "The five kinds of 502, 504 and 413 on upload, SPA 404 on refresh, redirect loops behind HTTPS and WebSockets. Real error.log lines from my lab, lab included.",
+    seoDesc: "The five kinds of 502, 504 and 413 on upload, SPA 404 on refresh, redirect loops behind HTTPS and WebSockets. Real error.log lines, and you get the lab too.",
     intro: [
       "502 Bad Gateway. 504 Gateway Time-out. 413 Request Entity Too Large. Which side broke, nginx or your app? Take the status code and one line from error.log, find the chart, run the fix.",
       "I broke every one of these on purpose on nginx 1.27.5 and copied what the screen said. Nothing made up, so when you search your error, the same words are in here.",
@@ -243,10 +247,10 @@ export const DETAILS: Record<string, ShopDetail> = {
     slug: "kubernetes-break-fix-free",
     title: "Kubernetes Fix Guide free sampler: CrashLoopBackOff and ImagePullBackOff",
     seoTitle: "Free Kubernetes fix guide: CrashLoopBackOff, ImagePullBackOff",
-    seoDesc: "Two charts from the Kubernetes guide, CrashLoopBackOff and ImagePullBackOff, and the 14 kubectl commands I actually use. Pay nothing, or what you like.",
+    seoDesc: "Two charts from the Kubernetes guide, CrashLoopBackOff and ImagePullBackOff, and the 14 kubectl commands I actually use. Free PDF, no email.",
     intro: [
       "Your pod keeps restarting, or it can't pull its image. This is the free part of the Kubernetes guide, 7 pages. No email, just download it.",
-      "One thing from it: a pod stuck in a crash loop still reports PHASE Running. One command shows how every pod in a namespace last died, and it's on page 3.",
+      "One thing from it: a pod stuck in a crash loop still reports PHASE Running. The command below shows how every pod in a namespace last died. Try it on yours now.",
     ],
     inside: [
       "How to read the STATUS column, and which chart each value sends you to",
@@ -263,5 +267,19 @@ export const DETAILS: Record<string, ShopDetail> = {
     forWho: "Anyone who wants to see how the full guide works before paying for it.",
     note: "No email, no signup.",
     repo: "https://github.com/DeepBoda/kubernetes-crashloop-lab",
+    demo: {
+      title: "Try this one right now",
+      code: `kubectl get pods -o 'custom-columns=NAME:.metadata.name,PHASE:.status.phase,LAST:.status.containerStatuses[0].lastState.terminated.reason,EXIT:.status.containerStatuses[0].lastState.terminated.exitCode,RESTARTS:.status.containerStatuses[0].restartCount'
+
+NAME                             PHASE     LAST         EXIT   RESTARTS
+cache-warmer-676bdc54f6-b2w97    Running   OOMKilled    137    5
+db-migrate-657dcb95cd-s45rc      Running   Completed    0      5
+orders-api-5c9f9944f9-tbghc      Running   Error        1      5
+report-worker-66cc4877f7-jpbrt   Running   StartError   128    5
+web-dc8fdcb94-26gqv              Running   Completed    0      6`,
+      after:
+        "All five say Running and all five are broken. LAST and EXIT tell you where to look: 1 means read the app's logs, 128 means the command is wrong, 137 means it ran out of memory. Keep the single quotes, zsh on a Mac trips over the [0] without them.",
+    },
+    next: { id: "k8s", text: "The full guide is 25 pages. It adds Pending, OOMKilled, 502 and 504 at the ingress, HPA not scaling, DNS and a dead node." },
   },
 };

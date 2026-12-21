@@ -34,19 +34,19 @@ Those are completely different questions, and only one of them matters at 3 AM.
 
 7 steps. **Your RTO is the sum of all 7.** RTO means how long you can be down. RPO is the other one, how much data you can lose. Taking backups more often helps the RPO. It does nothing for the RTO.
 
-But when teams quote a recovery time, they are almost always quoting step four, the only one the tooling reports. The other six are guesses wearing a number's clothing.
+But when teams quote a recovery time, they are almost always quoting step four, the only one the tooling reports. The other six are guesses with a number put on them.
 
 And some of those guesses are large. "Which snapshot" can take longer than the restore itself, because it means working out exactly when the data went bad. Verifying is not a step people plan for at all, and it is the one you cannot skip.
 
 ## A backup you have never restored is a hypothesis
 
-Not a safety net. A hypothesis.
+You think it works. You don't know yet.
 
-The fix is unglamorous and takes an afternoon. Pick a calm Tuesday, restore into a throwaway environment, time every step, write the number down. Then tell the client that number instead of a comfortable one.
+Finding out is boring and takes an afternoon. Pick a calm Tuesday, restore into a throwaway environment, time every step, write the number down. Then tell the client that number instead of a comfortable one.
 
 ## Time it on RDS
 
-This makes a second database next to the real one, so prod is not touched:
+This makes a second database next to the real one, so prod is not touched. It's for a normal RDS database, Aurora has its own command:
 
 ```bash
 date
@@ -62,6 +62,14 @@ date
 
 The gap between the two dates is step four. The wait command gives up after 30 minutes, so for a big database just run it again.
 
-Now do the other six with the clock still running. Open the restored database, count the rows, point a test app at it. Then delete the copy, because you pay for it while it runs.
+Now do the other six with the clock still running. Open the restored database, count the rows, point a test app at it. If the app can't connect, look at the security group first. The copy gets the default one unless you add `--vpc-security-group-ids`.
 
-If someone asked you right now, could you answer with a measurement rather than a feeling?
+Then delete the copy, because you pay for it while it runs. Read the name twice before you press enter:
+
+```bash
+aws rds delete-db-instance \
+  --db-instance-identifier shop-db-test \
+  --skip-final-snapshot
+```
+
+Now when someone asks how long a restore takes, you have a real number.

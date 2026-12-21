@@ -80,23 +80,38 @@ export default async function ShopItemPage({
   const readTags = READ_TAGS[item.id] ?? [];
   const reads = sortedPosts().filter((p) => p.tags.some((t) => readTags.includes(t))).slice(0, 3);
 
+  /* a paid guide is a product with a price. a free one is just a document. */
+  const thing = {
+    "@context": "https://schema.org",
+    "@id": `${url}#guide`,
+    name: item.name,
+    description: item.what,
+    image: `${SITE.url}${item.img}`,
+    url,
+  };
   const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: item.name,
-      description: item.what,
-      image: `${SITE.url}${item.img}`,
-      url,
-      brand: { "@type": "Brand", name: "Deep Boda" },
-      offers: {
-        "@type": "Offer",
-        url: files ? url : item.buy,
-        price: free ? "0" : item.price.replace("$", ""),
-        priceCurrency: "USD",
-        availability: "https://schema.org/InStock",
-      },
-    },
+    free
+      ? {
+          ...thing,
+          "@type": "DigitalDocument",
+          isAccessibleForFree: true,
+          encodingFormat: "application/pdf",
+          author: { "@id": `${SITE.url}/#person` },
+        }
+      : {
+          ...thing,
+          "@type": "Product",
+          sku: slug,
+          brand: { "@type": "Brand", name: SITE.name },
+          offers: {
+            "@type": "Offer",
+            url,
+            price: item.price.replace("$", ""),
+            priceCurrency: "USD",
+            availability: "https://schema.org/InStock",
+            seller: { "@id": `${SITE.url}/#person` },
+          },
+        },
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -143,6 +158,19 @@ export default async function ShopItemPage({
             {free ? d.note : "Cards, PayPal and UPI · lower price in India"}
           </span>
         </div>
+        {free ? null : (
+          <p className="mt-4 t-sm text-[var(--mid)] reveal">
+            You get the PDF and the lab files. Download right after you pay. Updates are free.
+          </p>
+        )}
+        {d.next ? (
+          <p className="mt-4 t-sm text-[var(--mid)] max-w-[62ch] leading-relaxed reveal">
+            {d.next.text}{" "}
+            <Link href={`/shop/${DETAILS[d.next.id].slug}`} className="link-u text-[var(--ink)]">
+              {`See the full guide, ${SHOP.find((p) => p.id === d.next?.id)?.price}`}
+            </Link>
+          </p>
+        ) : null}
         {files && item.buy ? (
           <p className="mt-4 t-sm text-[var(--soft)] reveal">
             Prefer Gumroad?{" "}
@@ -160,6 +188,16 @@ export default async function ShopItemPage({
           fetchPriority="high"
           className="shop-hero reveal"
         />
+
+        {d.demo ? (
+          <section className="mt-12 max-w-[86ch]">
+            <h2 className="h3">{d.demo.title}</h2>
+            <pre className="mt-5 overflow-x-auto rounded-xl border border-[var(--hair)] bg-[var(--bg-raised)] px-4 py-3.5 t-sm leading-[1.75]" data-lenis-prevent tabIndex={0}>
+              <code className="mono">{d.demo.code}</code>
+            </pre>
+            <p className="mt-4 text-[var(--mid)] leading-relaxed max-w-[68ch]">{d.demo.after}</p>
+          </section>
+        ) : null}
 
         {PEEKS[item.id] ? <PeekPages pages={PEEKS[item.id]} id={item.id} heading="Look inside" /> : null}
 

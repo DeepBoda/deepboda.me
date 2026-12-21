@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Where a two-hour incident actually goes. The point of the chart is the
- * shape: the fix is the smallest bar, and it always is.
+ * shape. The minutes are an example and the page says so.
  */
 const ROWS = [
   { label: "Noticing at all", min: 18, tint: "var(--l1)" },
@@ -96,9 +96,8 @@ export default function IncidentChart() {
       </ul>
 
       <p className="mt-8 bite max-w-[52ch] t-body leading-relaxed">
-        The fix is the smallest bar. It always is. If you want shorter
-        incidents, do not get faster at fixing. Get faster at noticing and at
-        working out what broke.
+        The fix is usually the small bar. If you want shorter incidents, get
+        faster at noticing and at working out what broke.
       </p>
     </div>
   );

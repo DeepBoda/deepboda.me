@@ -24,7 +24,17 @@ A 502 means nginx reached for your backend and got something it couldn't use. An
 tail -n 20 /var/log/nginx/error.log
 ```
 
-I put nginx in front of a small app in Docker and broke it on purpose until I'd seen five different 502s. Each one leaves its own line.
+I put nginx in front of a small app in Docker and broke it on purpose until I'd seen five different 502s. Each one leaves its own line. Find yours:
+
+| In error.log | What it means |
+| --- | --- |
+| `Connection refused` | [Wrong port, or nothing is listening](#a-connection-refused) |
+| `upstream prematurely closed connection` | [The app took the request, then died](#b-upstream-closed-early) |
+| `upstream sent too big header` | [A cookie or header too big for nginx](#c-too-big-header) |
+| `host not found in upstream` | [nginx can't find that name](#d-host-not-found) |
+| `Connection refused`, but the app is fine | [nginx is still calling the old IP](#e-the-stale-ip) |
+
+This is nginx in front of an app on a port, Docker or not. If yours is PHP-FPM on a socket, the words are different, so check the socket path and its permissions first.
 
 ## A: Connection refused
 
@@ -97,4 +107,4 @@ Timeouts have their own surprise. With `proxy_read_timeout 3s` and two servers i
 
 Read the `upstream:` part of the error line first. The IP and the port. Most of the time, that IP or that port just isn't your app right now.
 
-All five, plus 504, 413 on upload, the SPA 404 on refresh, redirect loops and WebSockets, are one flowchart each in the [Nginx Fix Guide](/shop/nginx-break-fix). If you want to start with something free, the [Kubernetes sampler](/shop/kubernetes-break-fix-free) works the same way.
+All five, plus 504, 413 on upload, the SPA 404 on refresh, redirect loops and WebSockets, are one flowchart each in the [Nginx Fix Guide](/shop/nginx-break-fix).

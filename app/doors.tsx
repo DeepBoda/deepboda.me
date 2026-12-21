@@ -31,12 +31,12 @@ const DOORS = [
   {
     who: "I am already on call",
     sub: "Developer, DevOps, SRE",
-    line: "Real terminal output, the real diff that fixed it, and two games with a timer. Skip the theory, go straight to the 2 AM part.",
+    line: "Something broken right now? Find your error, see what the terminal printed for me, run the fix. Quiet night? Play the on call game.",
     tint: "var(--l4)",
     art: DoorOncall,
     links: [
-      { href: "/play", label: "Take the pager", primary: true },
-      { href: "/receipts", label: "See the real diffs" },
+      { href: "/writing", label: "Find your error", primary: true },
+      { href: "/play", label: "Play the on call game" },
     ],
   },
   {
