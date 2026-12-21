@@ -28,6 +28,8 @@ I ran it on an Android 16 emulator with 16 KB pages. I expected a crash. It open
 
 ![Android dialog on top of the lab app: This app isn't 16 KB compatible. ELF alignment check failed. This app will be run using page size compatible mode.](/writing/fix-16kb-warning.webp)
 
+The message says: "This app isn't 16 KB compatible. ELF alignment check failed."
+
 Android ran it in a compatibility mode. So "it opens on my phone" doesn't mean it's ready. And the build never warned me:
 
 ```

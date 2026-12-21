@@ -50,7 +50,7 @@ export const POSTS: Post[] = [
   {
     slug: "node-oomkilled-heap",
     title: "Node said the heap was fine. Kubernetes killed it anyway.",
-    seo: "Node.js OOMKilled in Kubernetes: set the heap below the limit",
+    seo: "Node.js OOMKilled in Kubernetes, exit 137: the heap fix",
     summary:
       "I ran one Node 24 app in six 256Mi pods. Three were OOMKilled with nothing in the logs. Giving the heap less than the limit turned it into a readable error.",
     date: "2026-12-14",
