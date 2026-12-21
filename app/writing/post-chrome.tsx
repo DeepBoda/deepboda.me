@@ -83,6 +83,7 @@ const NUDGE: Record<string, string> = {
   Docker: "docker",
   Nginx: "nginx",
   Kubernetes: "sampler",
+  Linux: "linux",
 };
 /** If the post is a lesson in /learn, point at its checkpoint. */
 export function LearnNudge() {

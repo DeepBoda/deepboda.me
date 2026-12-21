@@ -1,0 +1,114 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("pod-pending-nodes-are-available"),
+  description: postBySlug("pod-pending-nodes-are-available").summary,
+  alternates: { canonical: "https://deepboda.in/writing/pod-pending-nodes-are-available" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/pod-pending-nodes-are-available",
+    title: postBySlug("pod-pending-nodes-are-available").title,
+    description: postBySlug("pod-pending-nodes-are-available").summary,
+    images: ["/og/pod-pending-nodes-are-available.png"],
+  },
+};
+
+<ArticleHeader slug="pod-pending-nodes-are-available" />
+
+```
+Warning  FailedScheduling  0/2 nodes are available: 1 Insufficient cpu,
+1 node(s) had untolerated taint(s). preemption: 0/2 nodes are available:
+2 Preemption is not helpful for scheduling.
+```
+
+That line looks like noise. It's a tally. Every node was asked "can you take this pod?", and this is each one's reason for saying no.
+
+Count them: 1 + 1 = 2 nodes. In a cluster of 2, that's everybody. If the numbers add up to more than your nodes, one node had two problems, like no CPU and no memory. It gets counted once for each.
+
+If your pod sits in Pending, this is the only line you need. There are no logs yet, because nothing has started. Get it with:
+
+```
+kubectl describe pod <pod-name>
+```
+
+and read the Events at the bottom.
+
+## Fix the node you want, not all of them
+
+You don't need every node to say yes. You need one. So first decide which node this pod should run on, then fix only that node's reason.
+
+In my cluster, the "untolerated taint" was the control plane. It keeps normal pods away on purpose. That's not my problem and I shouldn't touch it. The worker said "Insufficient cpu". That's my problem.
+
+## Insufficient cpu
+
+My pod asked for 64 CPUs. No node I have is that big, so it can never fit. But look at how little was booked on that worker when it said no:
+
+```
+$ kubectl describe node breakfix-worker
+Allocated resources:
+  Resource   Requests      Limits
+  cpu        460m (5%)     0 (0%)
+  memory     1082Mi (27%)  1088Mi (27%)
+```
+
+The more common case is smaller and I didn't run it here. Kubernetes doesn't look at how busy a node is. It adds up what every pod **asked** for. So a node can sit at 10% real CPU and still be "full", because its pods asked for more than they use.
+
+Compare the two:
+
+```
+kubectl top pods
+kubectl describe node <node-name>
+```
+
+If your pod asks for 2 CPUs and uses 0.1, lower the request. If the requests are honest, you really do need another node.
+
+`Insufficient memory` works the same way.
+
+## Didn't match Pod's node affinity/selector
+
+```
+0/2 nodes are available: 1 node(s) didn't match Pod's node affinity/selector,
+1 node(s) had untolerated taint(s).
+```
+
+The pod wants a label that no node has. Mine asked for `workload: gpu`. Ask your nodes:
+
+```
+$ kubectl get nodes -L workload
+NAME                     STATUS   ROLES           WORKLOAD
+breakfix-control-plane   Ready    control-plane
+breakfix-worker          Ready    <none>
+```
+
+The last column is empty for both. So put the label on the node, or remove the selector:
+
+```
+kubectl label node breakfix-worker workload=gpu
+```
+
+Only do it if the node really is that kind of node. A `gpu` label on a machine without a GPU just moves the problem.
+
+On a cloud cluster, set the label on the node group. If you do it by hand, it's gone when the node gets replaced.
+
+## Untolerated taint
+
+A taint is a "staff only" sign on a node. If it's your control plane, leave it. If it's a node you made special on purpose, like a GPU box, the pod needs a matching toleration. Add one only when the pod really belongs there.
+
+If you see it on a normal worker, check the node is healthy. Kubernetes adds taints by itself when a node is `NotReady` or low on disk.
+
+## Unbound PersistentVolumeClaims
+
+I didn't break this one in the lab, but you'll meet it. If the reason mentions `unbound immediate PersistentVolumeClaims`, the pod is fine and the disk isn't ready. Look there instead:
+
+```
+kubectl describe pvc <claim-name>
+```
+
+## Two things that waste time
+
+**Restarting the pod.** The new one asks for the same thing and gets the same answer.
+
+**Reading the preemption part.** "Preemption is not helpful" only means that throwing out less important pods wouldn't make room either.
+
+If the pod got a node and then failed to start, it's not Pending any more in the same way. Next stops: [the image won't download](/writing/imagepullbackoff-pull-access-denied), or [it starts and keeps dying](/writing/crashloop-says-running).

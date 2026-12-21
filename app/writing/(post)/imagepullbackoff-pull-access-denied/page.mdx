@@ -1,0 +1,108 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("imagepullbackoff-pull-access-denied"),
+  description: postBySlug("imagepullbackoff-pull-access-denied").summary,
+  alternates: { canonical: "https://deepboda.in/writing/imagepullbackoff-pull-access-denied" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/imagepullbackoff-pull-access-denied",
+    title: postBySlug("imagepullbackoff-pull-access-denied").title,
+    description: postBySlug("imagepullbackoff-pull-access-denied").summary,
+    images: ["/og/imagepullbackoff-pull-access-denied.png"],
+  },
+};
+
+<ArticleHeader slug="imagepullbackoff-pull-access-denied" />
+
+ImagePullBackOff gives you an error the length of a paragraph. Here's one of mine, in full:
+
+```
+Failed to pull image "ghcr.io/acme-internal/payments-api:2.4.1": failed to pull
+and unpack image "ghcr.io/acme-internal/payments-api:2.4.1": failed to resolve
+reference "ghcr.io/acme-internal/payments-api:2.4.1": failed to authorize: failed
+to fetch anonymous token: unexpected status from GET request to
+https://ghcr.io/token?scope=repository%3Aacme-internal%2Fpayments-api%3Apull&service=ghcr.io:
+403 Forbidden
+```
+
+The start is the same for every pull problem. I broke three pods in three different ways, and the first half of all three messages said the same thing. **Read it from the end.** Mine ends with `403 Forbidden`. That's the answer, the rest is the road to it.
+
+```
+kubectl describe pod <pod-name>
+```
+
+Look for the `Failed to pull image` line in Events.
+
+| It ends with | It means |
+| --- | --- |
+| `not found` | [That tag isn't there](#not-found) |
+| `403 Forbidden`, `401`, `pull access denied` | [It's private and you sent no login](#forbidden-or-denied) |
+| `no such host`, `i/o timeout` | [The node can't reach the registry](#no-such-host) |
+
+## Not found
+
+```
+docker.io/library/nginx:1.99.99: not found
+```
+
+There's no such tag. A typo, or your pipeline pushed `v2.4.1` and the YAML says `2.4.1`. Check from your laptop:
+
+```
+docker manifest inspect nginx:1.99.99
+```
+
+## Forbidden or denied
+
+The registry wants a login and the node didn't send one. The word depends on the registry. GitHub's said `403 Forbidden` in my lab. Docker Hub usually says `pull access denied`, and it says the same thing when the repo name is wrong, so check the spelling first.
+
+"But it works on my laptop" is normal. Your laptop is logged in. The node isn't.
+
+Make a secret with the login:
+
+```
+kubectl create secret docker-registry regcred \
+  --docker-server=ghcr.io \
+  --docker-username=<user> \
+  --docker-password="$REGISTRY_TOKEN"
+```
+
+Put the token in that variable first, so it doesn't sit in your shell history. It only needs permission to read images.
+
+And point the pod to it:
+
+```yaml
+spec:
+  imagePullSecrets:
+    - name: regcred
+  containers:
+    - name: api
+      image: ghcr.io/acme-internal/payments-api:2.4.1
+```
+
+The secret has to be in the **same namespace** as the pod. That's the usual reason it "still doesn't work" after this.
+
+On AWS with ECR you don't need a secret. The node's role needs permission to read ECR.
+
+## No such host
+
+```
+dial tcp: lookup registry.internal.example on 192.168.65.254:53: no such host
+```
+
+The node couldn't even find the registry. Your laptop's view doesn't count here, because it may be on the VPN. Test from the node itself:
+
+```
+crictl pull registry.internal.example:5000/ledger:1.0.0
+```
+
+I haven't tested this next one here: on private subnets in AWS, it's often a missing NAT gateway or a missing endpoint for ECR.
+
+## ErrImagePull or ImagePullBackOff
+
+Same problem, two moments. `ErrImagePull` is the try that just failed. `ImagePullBackOff` is the wait before the next try. The word flips back and forth while you watch, and nothing about your problem has changed.
+
+After you fix it, Kubernetes tries again on its own, but the wait can grow to 5 minutes. Delete the pod if you don't want to wait, and its Deployment makes a new one straight away.
+
+If the image downloads and then the pod keeps restarting, [the next answer is in Last State](/writing/crashloop-says-running).

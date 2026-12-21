@@ -1,3 +1,4 @@
+import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/content";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 
 const CAPABILITIES = [
   {
+    id: "mobile",
     n: "01",
     tint: "--l3",
     t: "Mobile apps",
@@ -26,6 +28,7 @@ const CAPABILITIES = [
     tags: ["Flutter", "Dart", "GetX", "Dio", "Firebase", "Play Console", "App Store Connect"],
   },
   {
+    id: "web",
     n: "02",
     tint: "--l5",
     t: "Web apps, sites and SaaS",
@@ -35,6 +38,7 @@ const CAPABILITIES = [
     tags: ["Next.js", "React", "TypeScript", "Tailwind", "Razorpay", "Stripe", "CloudFront"],
   },
   {
+    id: "backend",
     n: "03",
     tint: "--l4",
     t: "Backend and APIs",
@@ -44,6 +48,7 @@ const CAPABILITIES = [
     tags: ["Node.js", "Express", "NestJS", "PostgreSQL", "MySQL", "Redis", "Socket.io", "Elasticsearch"],
   },
   {
+    id: "infra",
     n: "04",
     tint: "--l6",
     t: "Infrastructure and delivery",
@@ -53,6 +58,7 @@ const CAPABILITIES = [
     tags: ["AWS", "Azure", "Docker", "Kubernetes", "Terraform", "Jenkins", "ArgoCD", "Nginx"],
   },
   {
+    id: "ai",
     n: "05",
     tint: "--l2",
     t: "AI features",
@@ -62,6 +68,7 @@ const CAPABILITIES = [
     tags: ["OpenAI API", "Node.js", "Prompt design", "Redis", "Elasticsearch"],
   },
   {
+    id: "product",
     n: "06",
     tint: "--l1",
     t: "A whole product, from zero",
@@ -81,11 +88,12 @@ const jsonLd = {
     position: i + 1,
     item: {
       "@type": "Service",
+      "@id": `${SITE.url}/services#${c.id}`,
       name: c.t,
       description: `${c.lead} ${c.body}`,
       provider: { "@id": `${SITE.url}/#person` },
       areaServed: "Worldwide",
-      url: `${SITE.url}/services`,
+      url: `${SITE.url}/services#${c.id}`,
     },
   })),
 };
@@ -192,6 +200,7 @@ const PROCESS = [
 export default function Services() {
   return (
     <main id="top" className="svc-page">
+      <Crumbs name="Services" path="/services" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ---------- header ---------- */}
       <section
@@ -290,7 +299,8 @@ export default function Services() {
           {CAPABILITIES.map((c) => (
             <li
               key={c.n}
-              className="layer-card reveal pad-lg"
+              id={c.id}
+              className="layer-card reveal pad-lg scroll-mt-24"
               style={{ ["--tint" as string]: `var(${c.tint})` }}
             >
               <div className="grid lg:grid-cols-[1fr_230px] gap-6 lg:gap-10">
@@ -307,6 +317,9 @@ export default function Services() {
                   <p className="mt-2.5 text-[var(--mid)] leading-relaxed max-w-[62ch]">
                     {c.body}
                   </p>
+                  {c.id === "product" && (
+                    <Link href="/work/anonymous-india" className="link-u t-body mt-3 inline-block">See how I built it</Link>
+                  )}
                 </div>
                 <div className="lg:pt-1 lg:border-l lg:border-[var(--line)] lg:pl-8">
                   <p className="eyebrow mb-3">Stack</p>

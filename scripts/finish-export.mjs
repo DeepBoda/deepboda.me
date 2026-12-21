@@ -89,6 +89,9 @@ if (process.env.CF_PAGES) {
     for (const m of body.matchAll(/^\s*([A-Za-z-]+) = "(.*)"\s*$/gm)) lines.push(`  ${m[1]}: ${m[2]}`);
   }
   if (blocks.length < 4) throw new Error("could not read the header blocks from netlify.toml");
+  // Next writes a .txt next to every page for its own router. Keep those out of
+  // search, but not the two text files people are meant to read.
+  lines.push("/*.txt", "  X-Robots-Tag: noindex", "/cv.txt", "  ! X-Robots-Tag", "/llms.txt", "  ! X-Robots-Tag");
   await writeFile(join(OUT, "_headers"), lines.join("\n") + "\n");
   console.log(`cloudflare _headers: ${blocks.length} rules`);
   // real 301s here, the HTML files above are the fallback for other hosts

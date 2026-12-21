@@ -5,6 +5,8 @@ import { SITE } from "@/lib/content";
 export default function ArticleHeader({ slug }: { slug: string }) {
   const p = postBySlug(slug);
   if (!p) return null;
+  const card = `/writing/cards/${p.slug}.webp`;
+  const wide = p.image === card;
 
   const ld = {
     "@context": "https://schema.org",
@@ -91,16 +93,28 @@ export default function ArticleHeader({ slug }: { slug: string }) {
       </ul>
 
       <div className="mt-10 overflow-hidden rounded-xl border border-[var(--line)]">
-        <img
-          src={p.image}
-          srcSet={srcSet(p.image, 720, 1080)}
-          alt={p.imageAlt}
-          width={1080}
-          height={1350}
-          fetchPriority="high"
-          sizes="(max-width: 768px) 100vw, 720px"
-          className="w-full h-auto"
-        />
+        <picture>
+          {/* the tall posters have small print that a phone can't show, so phones get the big-word card */}
+          {!wide && (
+            <source
+              media="(max-width: 640px)"
+              srcSet={srcSet(card, 800, 1600)}
+              sizes="100vw"
+              width={1600}
+              height={1000}
+            />
+          )}
+          <img
+            src={p.image}
+            srcSet={wide ? srcSet(p.image, 800, 1600) : srcSet(p.image, 720, 1080)}
+            alt={p.imageAlt}
+            width={wide ? 1600 : 1080}
+            height={wide ? 1000 : 1350}
+            fetchPriority="high"
+            sizes="(max-width: 768px) 100vw, 720px"
+            className="w-full h-auto"
+          />
+        </picture>
       </div>
     </header>
   );

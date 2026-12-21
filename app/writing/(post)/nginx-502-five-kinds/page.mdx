@@ -97,14 +97,18 @@ server {
 
 With that, I recreated the backend on yet another IP and didn't reload anything. 7 seconds later it answered 200. And with the backend missing completely, nginx still started, and the request got a clean error instead: `b1 could not be resolved (3: Host not found)`.
 
+You can practise this exact one on a live system in [Break it, fix it](/play/lab). It's a small game, no signup.
+
 ## Not every dead backend is a 502
 
-I expected a stopped backend to give 502. It gave 504, after 60 seconds. A stopped container's IP doesn't refuse, it just never answers, so nginx waits for its 60 second connect timeout. That's a timeout problem, and a different hunt.
+I expected a stopped backend to give 502. It gave 504, after 60 seconds. A stopped container's IP doesn't refuse, it just never answers, so nginx waits for its 60 second connect timeout. That's a timeout problem, and [a different hunt](/writing/nginx-timeout-shorter-than-configured).
 
 Timeouts have their own surprise. With `proxy_read_timeout 3s` and two servers in the upstream, a slow GET made the user wait 6.02 seconds, because nginx retried it on the second server. A POST wasn't retried, it failed at 3.01.
 
 ## The short version
 
 Read the `upstream:` part of the error line first. The IP and the port. Most of the time, that IP or that port just isn't your app right now.
+
+Uploads failing with 413? [That one has its own page](/writing/nginx-413-still-after-client-max-body-size). So does [the 404 when you refresh a React page](/writing/react-404-on-refresh-docker-nginx).
 
 All five, plus 504, 413 on upload, the SPA 404 on refresh, redirect loops and WebSockets, are one flowchart each in the [Nginx Fix Guide](/shop/nginx-break-fix).

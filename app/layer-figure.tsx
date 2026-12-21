@@ -26,7 +26,7 @@ function Frame({
       <svg
         viewBox="0 0 520 112"
         className="h-auto block"
-        style={{ width: "100%", minWidth: 480 }}
+        style={{ width: "100%", minWidth: 540 }}
         role="img"
         aria-label={label}
       >
@@ -50,7 +50,7 @@ const txt = (
     y={y}
     fill={fill}
     textAnchor={anchor}
-    style={{ font: `${weight} ${size}px ${MONO}`, letterSpacing: "0.02em" }}
+    style={{ font: `${weight} ${Math.max(size, 11)}px ${MONO}`, letterSpacing: "0.02em" }}
   >
     {s}
   </text>
@@ -164,7 +164,7 @@ function Cluster({ tint }: { tint: string }) {
           </g>
         );
       })}
-      {txt(0, 106, "the bill is the cheap part.", 10, S, "start")}
+      {txt(0, 110, "the bill is the cheap part.", 10, S, "start")}
     </Frame>
   );
 }
@@ -263,7 +263,7 @@ function Machine({ tint }: { tint: string }) {
       <line x1="518" y1="18" x2="518" y2="54" stroke={BAD} strokeWidth="1.6" />
       {txt(0, 72, "the app did nothing wrong. it just had nowhere left to write.", 10, F)}
       {txt(0, 92, "exit code 137", 10.5, BAD, "start", 700)}
-      {txt(88, 92, "killed, out of space", 9.5, F)}
+      {txt(104, 92, "killed, out of space", 9.5, F)}
     </Frame>
   );
 }

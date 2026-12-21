@@ -250,7 +250,7 @@ export default async function ShopItemPage({
             <ul className="mt-4 grid gap-5 max-w-[68ch]">
               {reads.map((r) => (
                 <li key={r.slug}>
-                  <Link href={`/writing/${r.slug}`} className="font-semibold leading-snug hover:text-[var(--accent)] transition-colors">
+                  <Link href={`/writing/${r.slug}`} className="inline-block py-1 font-semibold leading-snug hover:text-[var(--accent)] transition-colors">
                     {r.title}
                   </Link>
                   <p className="mt-1 t-sm text-[var(--mid)] leading-relaxed">{r.summary}</p>

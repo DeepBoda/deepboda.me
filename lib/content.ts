@@ -13,7 +13,7 @@ export const SITE = {
   gaId: "G-HW044D1VEX",
   email: "deepboda18@gmail.com",
   phone: "+91 8128769896",
-  linkedin: "https://linkedin.com/in/deep-boda",
+  linkedin: "https://www.linkedin.com/in/deep-boda",
   location: "Gujarat, India",
   available: AVAILABLE_NOW ? "Open to work now" : "Available from 1 September",
   tagline:

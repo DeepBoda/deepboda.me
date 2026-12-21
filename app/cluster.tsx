@@ -133,7 +133,7 @@ function Badge({ kind }: { kind: Kind }) {
   const k = KIND[kind];
   return (
     <span
-      className="mono shrink-0 inline-flex items-center justify-center h-[18px] px-1.5 rounded text-[10px] font-semibold tracking-[0.06em]"
+      className="mono shrink-0 inline-flex items-center justify-center h-[18px] px-1.5 rounded text-[12px] font-semibold tracking-[0.06em]"
       style={{
         color: k.tint,
         background: `color-mix(in srgb, ${k.tint} 14%, transparent)`,
@@ -182,12 +182,12 @@ function Row({
         <Badge kind={kind} />
         <span className="mono t-sm text-[var(--ink)] truncate">{name}</span>
         {note && (
-          <span className="mono text-[10.5px] text-[var(--faint)] truncate hidden sm:inline">
+          <span className="mono text-[12px] text-[var(--faint)] truncate hidden sm:inline">
             {note}
           </span>
         )}
         {right && (
-          <span className="mono ml-auto shrink-0 text-[11px] text-[var(--soft)] tabular-nums">
+          <span className="mono ml-auto shrink-0 text-[12px] text-[var(--soft)] tabular-nums">
             {right}
           </span>
         )}
@@ -214,7 +214,7 @@ function Row({
           {children.map((c) => (
             <span key={c.kind + c.text} className="inline-flex items-center gap-1.5">
               <Badge kind={c.kind} />
-              <span className="mono text-[10.5px] text-[var(--faint)]">{c.text}</span>
+              <span className="mono text-[12px] text-[var(--faint)]">{c.text}</span>
             </span>
           ))}
         </div>
@@ -265,19 +265,19 @@ export default function Cluster() {
       {/* application header */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 border-b border-[var(--hair)]">
         <span className="mono t-sm text-[var(--ink)]">anonymous</span>
-        <span className="mono text-[11px] text-[var(--faint)]">production</span>
-        <span className="mono text-[11px] text-[var(--faint)] hidden sm:inline">
+        <span className="mono text-[12px] text-[var(--faint)]">production</span>
+        <span className="mono text-[12px] text-[var(--faint)] hidden sm:inline">
           8f2c1ad
         </span>
         <span className="ml-auto flex items-center gap-3">
-          <span className="mono text-[11px] flex items-center gap-1.5 text-[var(--soft)]">
+          <span className="mono text-[12px] flex items-center gap-1.5 text-[var(--soft)]">
             <span
               className="w-[7px] h-[7px] rounded-full"
               style={{ background: "var(--l6)" }}
             />
             {f.sync}
           </span>
-          <span className="mono text-[11px] flex items-center gap-1.5 text-[var(--soft)]">
+          <span className="mono text-[12px] flex items-center gap-1.5 text-[var(--soft)]">
             <span
               className="w-[7px] h-[7px] rounded-full transition-colors duration-500"
               style={{ background: healthTint }}
@@ -327,12 +327,12 @@ export default function Cluster() {
           style={{ background: healthTint }}
         />
         <p
-          className="mono text-[11.5px] text-[var(--soft)] leading-snug"
+          className="mono text-[12px] text-[var(--soft)] leading-snug"
           aria-live="polite"
         >
           {f.note}
         </p>
-        <span className="mono ml-auto shrink-0 text-[11px] text-[var(--faint)] tabular-nums">
+        <span className="mono ml-auto shrink-0 text-[12px] text-[var(--faint)] tabular-nums">
           {total} pods
         </span>
       </div>

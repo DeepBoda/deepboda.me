@@ -1,0 +1,121 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("docker-port-published-not-answering"),
+  description: postBySlug("docker-port-published-not-answering").summary,
+  alternates: { canonical: "https://deepboda.in/writing/docker-port-published-not-answering" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/docker-port-published-not-answering",
+    title: postBySlug("docker-port-published-not-answering").title,
+    description: postBySlug("docker-port-published-not-answering").summary,
+    images: ["/og/docker-port-published-not-answering.png"],
+  },
+};
+
+<ArticleHeader slug="docker-port-published-not-answering" />
+
+The container is Up. `docker ps` shows the port. And curl gives you this:
+
+```
+$ curl localhost:8081
+curl: (56) Recv failure: Connection reset by peer
+```
+
+I broke one small Node app four ways to see what each one looks like from outside. The number curl gives you already cuts the list in half.
+
+| curl says | Meaning |
+| --- | --- |
+| `(7) Failed to connect` | Nothing on your machine listens on that port |
+| `(56) Connection reset by peer` | Docker took the call, but nobody inside picked up |
+
+## (7) You never published the port
+
+```
+$ docker run -d --name p2 app
+$ curl localhost:3000
+curl: (7) Failed to connect to localhost port 3000 after 0 ms: Couldn't connect to server
+$ docker port p2
+(prints nothing)
+```
+
+Older curl versions end that line with `Connection refused`. Same thing.
+
+`docker port` printing nothing is the answer. `EXPOSE 3000` in a Dockerfile doesn't open anything, it's only a note. You need `-p`:
+
+```
+docker run -d -p 8084:3000 app
+```
+
+Left is your machine, right is the container. Then you curl **8084**, not 3000.
+
+## (56) The app only listens to itself
+
+The app runs, the port is right, and it still resets:
+
+```
+$ docker exec p1 netstat -tln
+Proto  Local Address      State
+tcp    127.0.0.1:3000     LISTEN
+```
+
+`127.0.0.1` inside a container means "only this container". Docker knocks from outside, so the app never hears it. A doorbell wired to an empty room.
+
+Make the app listen on `0.0.0.0`:
+
+```js
+server.listen(3000, '0.0.0.0');
+```
+
+Dev servers do this by default too. I didn't run these, they're from the docs. Vite needs `--host`, Flask needs `--host=0.0.0.0`, Rails needs `-b 0.0.0.0`.
+
+## (56) Right side of the colon is wrong
+
+Same curl error, different cause:
+
+```
+$ docker run -d --name p3 -p 8083:8080 app
+$ curl localhost:8083
+curl: (56) Recv failure: Connection reset by peer
+$ docker logs p3
+listening on 0.0.0.0:3000
+```
+
+I sent it to 8080. The app says 3000. The number after the colon has to match what the app prints when it starts.
+
+## The container won't start at all
+
+```
+Bind for 0.0.0.0:8084 failed: port is already allocated
+```
+
+Someone already has that port on your machine. The new container gets created but never starts. Find who has it:
+
+```
+docker ps --filter publish=8084
+lsof -i :8084
+```
+
+## The trap when you test from inside
+
+I went inside the container to check the app, and it looked dead:
+
+```
+$ docker exec p1 wget -qO- localhost:3000
+wget: can't connect to remote host: Connection refused
+
+$ docker exec p1 wget -qO- 127.0.0.1:3000
+ok from deb96d7a8384
+```
+
+Same container, same second. In Alpine, `localhost` pointed to the IPv6 address `::1` first, and the app only listened on IPv4. So a health check written with `localhost` can call a healthy app dead. If your app listens on IPv4, like most do, write `127.0.0.1` in the health check.
+
+## The order I check
+
+1. `docker port <name>`: is anything published?
+2. `docker logs <name>`: which port does the app say?
+3. `docker exec <name> netstat -tln`: `0.0.0.0` or `127.0.0.1`? If the image has no netstat, try `ss -tln`.
+4. curl from inside with `127.0.0.1`, then from your machine.
+
+If the container isn't Up in the first place, start with [its exit code](/writing/docker-exit-code-127). If nginx sits in front and shows a 502, [find your line here](/writing/nginx-502-five-kinds).

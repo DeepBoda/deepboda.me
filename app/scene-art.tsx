@@ -366,7 +366,7 @@ export function QuestHero() {
         <path d="M34 230 v16 M34 236 l-9 6 M34 236 l9 -4 M34 246 l-7 10 M34 246 l7 10" className="ink" />
       </g>
       <text x="24" y="282" className="hand sm muted">you, today</text>
-      <text x="520" y="90" className="hand sm muted">platform lead</text>
+      <text x="546" y="30" textAnchor="end" className="hand sm muted">platform lead</text>
     </svg>
   );
 }

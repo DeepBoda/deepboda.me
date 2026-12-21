@@ -1,3 +1,4 @@
+import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,6 +32,7 @@ const FACTS: { k: string; v: string; note: string; tint: string }[] = [
 export default function WorkPage() {
   return (
     <main id="top" className="wk">
+      <Crumbs name="Work" path="/work" />
       {/* ---------- header ---------- */}
       <section className="wrap page-head pb-9 grid-bg glow" style={{ ["--tint" as string]: "var(--l3)" }}>
         <p className="eyebrow reveal">Work</p>

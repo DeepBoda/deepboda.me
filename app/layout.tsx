@@ -134,15 +134,15 @@ const person = {
   ],
   /* what a client can hire me for, same list as the home page */
   makesOffer: [
-    "DevOps and cloud setup on AWS",
-    "Flutter mobile apps for Android and iOS",
-    "Web apps and SaaS with Next.js and Node.js",
-    "Backend and API development",
-    "AI features with the OpenAI API",
-    "Cloud and infrastructure audit",
-  ].map((name) => ({
+    ["infra", "DevOps and cloud setup on AWS"],
+    ["mobile", "Flutter mobile apps for Android and iOS"],
+    ["web", "Web apps and SaaS with Next.js and Node.js"],
+    ["backend", "Backend and API development"],
+    ["ai", "AI features with the OpenAI API"],
+  ].map(([id, name]) => ({
     "@type": "Offer",
-    itemOffered: { "@type": "Service", name, provider: { "@id": `${SITE.url}/#person` } },
+    name,
+    itemOffered: { "@id": `${SITE.url}/services#${id}`, "@type": "Service", name },
     areaServed: "Worldwide",
   })),
 };

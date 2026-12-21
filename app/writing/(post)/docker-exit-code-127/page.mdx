@@ -1,0 +1,97 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("docker-exit-code-127"),
+  description: postBySlug("docker-exit-code-127").summary,
+  alternates: { canonical: "https://deepboda.in/writing/docker-exit-code-127" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/docker-exit-code-127",
+    title: postBySlug("docker-exit-code-127").title,
+    description: postBySlug("docker-exit-code-127").summary,
+    images: ["/og/docker-exit-code-127.png"],
+  },
+};
+
+<ArticleHeader slug="docker-exit-code-127" />
+
+Exit code 127 means the command isn't in the image, so your code never ran. Usually a typo, a missing package, or a build stage that left it behind.
+
+I made one typo, `nodee` where it should say `node`, and ran it on two images.
+
+On Alpine:
+
+```
+$ docker run --name e5 alpine:3.20 nodee server.js
+exec: "nodee": executable file not found in $PATH
+$ echo $?
+127
+```
+
+On the Node image:
+
+```
+$ docker run --name e2 app:typo
+Error: Cannot find module '/app/nodee'
+```
+
+And that one exits with **1**, not 127. Same typo. If you're searching for "exit code 127" but your container says 1 with a strange "cannot find module", you might have the same mistake.
+
+## What 127 means
+
+You asked for a dish that's not on the menu. Your code didn't crash, it never got started. So `docker logs` is empty, and that's normal.
+
+The container also looks odd in the list. Its status is `Created`, not `Exited`, because it never got going.
+
+## Why the Node image says 1
+
+The official Node image has a small helper script in front of your command. When the first word isn't something it knows, it puts `node` before it. So this:
+
+```
+nodee server.js
+```
+
+became this:
+
+```
+node nodee server.js
+```
+
+Node did start, looked for a file called `nodee`, didn't find it, and quit with 1. You can see the helper yourself:
+
+```
+$ docker image inspect node:22-alpine --format 'Entrypoint={{.Config.Entrypoint}} Cmd={{.Config.Cmd}}'
+Entrypoint=[docker-entrypoint.sh] Cmd=[node]
+```
+
+## Check if the command is really in the image
+
+Ask the image:
+
+```
+docker run --rm --entrypoint sh your-image -c 'which node'
+```
+
+A path means it's there. Nothing means it isn't. If even `sh` isn't found, you're on a tiny image like distroless or `scratch`, and you'll have to check the Dockerfile.
+
+## Why it's missing
+
+The typo is the only one I ran in the lab. These are the others I'd look at, in this order:
+
+- **Multi-stage build.** You installed the tool in the first stage, and the last `FROM` starts clean. Only what you `COPY --from` comes along.
+- **Different name.** `python` when the image only has `python3`. `bash` on Alpine, which only has `sh`.
+- **Dev dependency.** `CMD ["nodemon", "server.js"]`, but the production install skipped dev packages.
+- **Windows line endings.** An entrypoint script saved on Windows starts with `#!/bin/sh` plus an invisible character, so Linux looks for a program with that odd name. Save the file with LF endings. This one can show `no such file or directory` even though you can see the file.
+
+## The neighbours of 127
+
+| Code | What happened |
+| --- | --- |
+| `125` | Docker itself refused, for example the port is already taken |
+| `126` | The file is there but can't be run. Usually `chmod +x` is missing |
+| `127` | The command isn't there |
+| `1` | It ran, and your app quit on its own. Read the logs |
+| `137` | Killed. Often [out of memory](/writing/node-oomkilled-heap) |
+
+In Kubernetes the same mistake shows up as `StartError` with code 128, and [the pod still says Running](/writing/crashloop-says-running).

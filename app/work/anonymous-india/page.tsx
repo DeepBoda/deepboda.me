@@ -108,6 +108,19 @@ const crumbs = {
   ],
 };
 
+const article = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": `${SITE.url}/work/anonymous-india#article`,
+  headline: "Anonymous India: Flutter and NestJS app case study",
+  image: `${SITE.url}/og/anonymous-india.png`,
+  url: `${SITE.url}/work/anonymous-india`,
+  inLanguage: "en",
+  author: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url },
+  isPartOf: { "@id": `${SITE.url}/#website` },
+  mainEntityOfPage: `${SITE.url}/work/anonymous-india`,
+};
+
 export default function AnonymousIndia() {
   return (
     <main id="top">
@@ -115,6 +128,7 @@ export default function AnonymousIndia() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }} />
       {/* ---------- header ---------- */}
       <section
         className="wrap page-head pb-9 grid-bg glow"

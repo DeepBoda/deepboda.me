@@ -1,0 +1,105 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("hpa-not-scaling-missing-cpu-request"),
+  description: postBySlug("hpa-not-scaling-missing-cpu-request").summary,
+  alternates: { canonical: "https://deepboda.in/writing/hpa-not-scaling-missing-cpu-request" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/hpa-not-scaling-missing-cpu-request",
+    title: postBySlug("hpa-not-scaling-missing-cpu-request").title,
+    description: postBySlug("hpa-not-scaling-missing-cpu-request").summary,
+    images: ["/og/hpa-not-scaling-missing-cpu-request.png"],
+  },
+};
+
+<ArticleHeader slug="hpa-not-scaling-missing-cpu-request" />
+
+Traffic is up, the pods are hot, and the replica count won't move. You check the autoscaler:
+
+```
+$ kubectl get hpa
+NAME      REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS
+catalog   Deployment/catalog   cpu: <unknown>/60%   1         5         1
+```
+
+`<unknown>` is the whole problem. The HPA can't see a CPU number, so it does nothing. Like an AC with no thermometer.
+
+Most of the time the fix is one line, [a CPU request on the container](#missing-request-for-cpu). There are two other causes, and the reason is printed here:
+
+```
+kubectl describe hpa catalog
+```
+
+I hit three different reasons in the same lab cluster, one after the other. Each fix uncovered the next.
+
+## The server could not find the requested resource
+
+```
+unable to fetch metrics from resource metrics API: the server could not find
+the requested resource (get pods.metrics.k8s.io)
+```
+
+metrics-server isn't installed. That's the small add-on that collects CPU and memory from the nodes. A fresh kind or kubeadm cluster doesn't have it.
+
+Quick test: `kubectl top pods`. If that fails, the HPA will fail too. Install metrics-server and the message changes.
+
+## The server is currently unable to handle the request
+
+```
+the server is currently unable to handle the request (get pods.metrics.k8s.io)
+```
+
+It's installed but not answering yet. In my lab this lasted about a minute while it started. Give it two minutes. If it's still there, look at the metrics-server pod's logs.
+
+## Missing request for cpu
+
+Now `kubectl top pods` works, and the HPA still says `<unknown>`:
+
+```
+failed to get cpu utilization: missing request for cpu in container catalog
+of Pod catalog-fdc855fd5-x8s4v
+```
+
+The 60% target isn't 60% of the machine. It's 60% of what the pod **asked** for. My Deployment asked for nothing, and you can't take 60% of nothing.
+
+Add a request:
+
+```yaml
+containers:
+  - name: catalog
+    image: nginx:1.27
+    resources:
+      requests:
+        cpu: 50m
+```
+
+Every container in the pod needs one. If a sidecar has no request, the HPA stops for that too, and the message names the container, so read the end of the line.
+
+## What it looks like when it works
+
+Same app, 50m request, target 60%, max 5 pods. I sent load for 4 minutes, then stopped:
+
+| Time | CPU | Pods |
+| --- | --- | --- |
+| 0:47 | 280% | 1 |
+| 1:02 | 54% | 4 |
+| 1:18 | 45% | 5 |
+| 4:00 | load stops | 5 |
+| 6:25 | 0% | 3 |
+| 10:28 | 0% | 1 |
+
+Up is quick. Down is slow on purpose. The HPA looks back 5 minutes before it removes pods, so a short quiet moment doesn't kill them. My load stopped at 4:00 and the last extra pod left at 10:28.
+
+So if your problem is "it won't scale **down**", wait 6 or 7 minutes after the load stops before you call it broken. To change it:
+
+```yaml
+behavior:
+  scaleDown:
+    stabilizationWindowSeconds: 60
+```
+
+## It shows a number and still won't grow
+
+Then compare REPLICAS with MAXPODS. If they're equal, it did its job and hit your limit. Raise `maxReplicas`. And check the new pods can fit on your nodes, or they'll [sit in Pending](/writing/pod-pending-nodes-are-available).

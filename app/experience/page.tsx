@@ -1,3 +1,4 @@
+import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/content";
@@ -142,6 +143,7 @@ const jsonLd = {
 export default function Experience() {
   return (
     <main id="top">
+      <Crumbs name="Experience" path="/experience" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ---------- header ---------- */}
       <section

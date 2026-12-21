@@ -1,3 +1,4 @@
+import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/content";
@@ -31,6 +32,7 @@ export default function Play() {
 
   return (
     <main id="top">
+      <Crumbs name="On call game" path="/play" />
       <section
         className="wrap page-head pb-8 grid-bg glow"
         style={{ ["--tint" as string]: "var(--l4)" }}

@@ -1,3 +1,4 @@
+import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/content";
@@ -101,6 +102,7 @@ const jsonLd = {
 export default function Learn() {
   return (
     <main id="top">
+      <Crumbs name="Learn" path="/learn" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="page-head pb-10 lr-title" style={{ ["--tint" as string]: "var(--l3)" }}>
         <div className="wrap lr-title-grid">
@@ -116,6 +118,11 @@ export default function Learn() {
               Free DevOps courses made from real labs and real incidents.{" "}
               {ALL_LESSONS.length} lessons, {QUESTION_COUNT} checkpoint questions, XP, streaks and
               a trophy shelf. Start as an Intern. Finish as a Platform lead.
+            </p>
+            <p className="mt-7 reveal">
+              <a href="#containers" className="btn-primary">
+                Start the first course <span aria-hidden="true">&rarr;</span>
+              </a>
             </p>
             <ol className="lr-loop mt-8 reveal" aria-label="How it works">
               {STEPS.map((st) => (

@@ -35,7 +35,7 @@ const DOORS = [
     tint: "var(--l4)",
     art: DoorOncall,
     links: [
-      { href: "/writing", label: "Find your error", primary: true },
+      { href: "/writing#errors", label: "Find your error", primary: true },
       { href: "/play", label: "Play the on call game" },
     ],
   },

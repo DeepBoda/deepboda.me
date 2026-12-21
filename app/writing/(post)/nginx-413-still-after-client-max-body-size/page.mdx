@@ -1,0 +1,108 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("nginx-413-still-after-client-max-body-size"),
+  description: postBySlug("nginx-413-still-after-client-max-body-size").summary,
+  alternates: { canonical: "https://deepboda.in/writing/nginx-413-still-after-client-max-body-size" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/nginx-413-still-after-client-max-body-size",
+    title: postBySlug("nginx-413-still-after-client-max-body-size").title,
+    description: postBySlug("nginx-413-still-after-client-max-body-size").summary,
+    images: ["/og/nginx-413-still-after-client-max-body-size.png"],
+  },
+};
+
+<ArticleHeader slug="nginx-413-still-after-client-max-body-size" />
+
+You added `client_max_body_size`, reloaded nginx, uploaded the same photo, and got the same 413.
+
+The setting is `client_max_body_size 20m;`, inside `http`, `server` or `location`, and then a reload. If you already did that and it still says 413, stop.
+
+Before you change the number again, find out who is saying no. It might not be nginx.
+
+```
+sudo grep "too large body" /var/log/nginx/error.log | tail -n 3
+```
+
+If it's nginx, there's a line with the exact size you sent. This is mine, for a 5 MB file:
+
+```
+client intended to send too large body: 5242880 bytes,
+request: "POST /upload HTTP/1.1"
+```
+
+**Line is there:** nginx refused it, and the limit you set isn't the one being used. Keep reading.
+
+**No line:** nginx let it through or never saw it. [Jump to the other counters](#its-not-nginx).
+
+## Where the line really is
+
+The default is 1 MB, and nginx means it to the byte. I sent two files, one byte apart:
+
+```
+1048576 bytes   received 1048576 bytes
+1048577 bytes   413 in 0.001301s
+```
+
+The 413 came back in about a millisecond. nginx reads the size from the request header and says no before the upload even starts. Your app never hears about it, which is why your app logs look clean.
+
+## It's nginx, and the new limit isn't used
+
+I set the limit for one path only:
+
+```nginx
+server {
+    listen 80;
+    location / {
+        proxy_pass http://app:3000;
+    }
+    location /upload {
+        client_max_body_size 20m;
+        proxy_pass http://app:3000;
+    }
+}
+```
+
+Then I sent the same 5 MB file to two addresses:
+
+```
+POST /upload   received 5242880 bytes
+POST /other    413 in 0.001484s
+```
+
+So check the address your form really sends to. If it posts to `/api/files` and you raised the limit in `location /upload`, you changed a limit nobody uses.
+
+See every value nginx has loaded:
+
+```
+sudo nginx -T | grep -nE 'configuration file|server_name|location|client_max_body_size'
+```
+
+- **No `client_max_body_size` anywhere:** your file isn't loaded, or you edited the wrong one. You're still on 1 MB.
+- **A big one and a small one:** the closest one wins. A `1m` inside a `location` beats a `50m` in `http`.
+- **Everything looks right:** you didn't reload. `sudo nginx -t && sudo nginx -s reload`.
+
+On HTTPS, also look at which `server` block has it. People add it to the port 80 block, but the upload arrives on 443.
+
+## It's not nginx
+
+Think of an airport. You weigh your bag at the first counter and it's fine. There are two more counters, and each has its own scale.
+
+I only tested nginx here. These are the documented limits people forget:
+
+- **Express, `express.json()`:** 100 KB. Set `express.json({ limit: '20mb' })`.
+- **PHP:** 2 MB in `upload_max_filesize` and 8 MB in `post_max_size`. Raise both in `php.ini`.
+- **Kubernetes with ingress-nginx:** 1 MB. Set the annotation `proxy-body-size` to `"20m"`. The full name starts with `nginx.ingress.kubernetes.io/`.
+- **Cloudflare, Free and Pro:** 100 MB. That's the plan's limit, so the upload has to go around it.
+
+Look at the error page too. If it says `nginx` at the bottom, an nginx sent it, maybe a second one you forgot about. If it's JSON, your app sent it.
+
+## Pick one number
+
+Decide how big an upload can be, write it down once, and put that number in nginx, the app and whatever sits in front. Check it in the browser before sending too, so people see "max 20 MB" and not an error page.
+
+For really big files, skip all of this. Let the browser upload straight to S3 with a signed link, so the file never passes through nginx.
+
+Does the upload start and then die after a minute? That's a timeout, not a size. [Here's how to tell which timeout](/writing/nginx-timeout-shorter-than-configured).

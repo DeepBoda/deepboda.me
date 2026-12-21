@@ -1,3 +1,4 @@
+import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE, AVAILABLE_NOW } from "@/lib/content";
@@ -106,6 +107,7 @@ const NOT_LOOKING = [
 export default function Hire() {
   return (
     <main id="top" className="hr">
+      <Crumbs name="Hire me" path="/hire" />
       {/* ---------- header ---------- */}
       <section
         className="wrap page-head pb-9 grid-bg glow"

@@ -112,6 +112,8 @@ uid=1000(node) gid=1000(node) groups=1000(node),1000(node)
 
 And with `USER node` it doesn't run as root.
 
+If the small image now stops with `executable file not found`, the last stage is missing something. [Here's how to check](/writing/docker-exit-code-127).
+
 ## Where the 244 MB actually is
 
 ```

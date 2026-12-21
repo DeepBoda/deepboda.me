@@ -1,3 +1,4 @@
+import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/content";
@@ -109,6 +110,7 @@ const FAQ: [string, string][] = [
 export default function ReleaseCheck() {
   return (
     <main id="top">
+      <Crumbs name="Release check" path="/release-check" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SERVICE) }} />
 
       <section className="wrap page-head pb-8 grid-bg glow" style={{ ["--tint" as string]: "var(--l4)" }}>

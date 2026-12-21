@@ -1,3 +1,5 @@
+import Crumbs from "@/app/crumbs";
+import ErrorFinder from "@/app/error-finder";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { srcSet } from "@/lib/srcset";
@@ -55,6 +57,7 @@ export default function WritingIndex() {
 
   return (
     <main id="top">
+      <Crumbs name="Writing" path="/writing" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ---------- header ---------- */}
       <section
@@ -70,6 +73,10 @@ export default function WritingIndex() {
           purpose and copy what the terminal actually printed.
         </p>
       </section>
+
+      <div className="wrap pb-12 md:pb-16">
+        <ErrorFinder />
+      </div>
 
       {/* ---------- lead post ---------- */}
       <section className="wrap">

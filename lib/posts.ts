@@ -20,6 +20,132 @@ export type Post = {
  */
 export const POSTS: Post[] = [
   {
+    slug: "nginx-timeout-shorter-than-configured",
+    title: "I raised the nginx timeout. It still gave up early.",
+    seo: "nginx 504 after raising proxy_read_timeout: 4 reasons",
+    summary:
+      "You raised proxy_read_timeout and still get a 504 too soon. The time it took and one line in error.log tell you which of four things is really cutting it.",
+    date: "2026-12-21",
+    read: "5 min",
+    tags: ["Nginx", "Debugging", "Docker"],
+    related: ["nginx-502-five-kinds", "nginx-413-still-after-client-max-body-size", "where-it-breaks"],
+    image: "/writing/cards/nginx-timeout-shorter-than-configured.webp",
+    imageAlt:
+      "A phone screen calling 172.21.0.2 for one minute with nobody picking up, next to a yellow note that says read timeout 300 s, how long you wait once they talk.",
+  },
+  {
+    slug: "nginx-413-still-after-client-max-body-size",
+    title: "I raised the upload limit. nginx still said 413.",
+    seo: "nginx 413 with client_max_body_size already set: the fix",
+    summary:
+      "One line in error.log says if nginx refused your upload or something else did. Then where the limit has to go, and the other limits people forget.",
+    date: "2026-12-21",
+    read: "4 min",
+    tags: ["Nginx", "Debugging"],
+    related: ["nginx-timeout-shorter-than-configured", "nginx-502-five-kinds", "where-it-breaks"],
+    image: "/writing/cards/nginx-413-still-after-client-max-body-size.webp",
+    imageAlt:
+      "A 5 MB suitcase at three airport scales. The first allows 20 MB and has a green tick, the second allows 1 MB and stops it, the third is the app with 100 KB.",
+  },
+  {
+    slug: "hpa-not-scaling-missing-cpu-request",
+    title: "The HPA showed <unknown> and never added a pod.",
+    seo: "HPA not scaling, TARGETS unknown: missing request for cpu",
+    summary:
+      "kubectl get hpa says <unknown> and the pods never grow. Three different messages from my lab cluster, the fix for each, and how long scaling really takes.",
+    date: "2026-12-21",
+    read: "4 min",
+    tags: ["Kubernetes", "Debugging", "SRE"],
+    related: ["pod-pending-nodes-are-available", "crashloop-says-running", "node-oomkilled-heap"],
+    image: "/writing/cards/hpa-not-scaling-missing-cpu-request.webp",
+    imageAlt:
+      "A sweating pod under an air conditioner labelled HPA whose display shows no number, next to four dashed boxes for the pods that never came.",
+  },
+  {
+    slug: "docker-port-published-not-answering",
+    title: "The container is Up. The port is mapped. Nobody answers.",
+    seo: "Docker port published but not answering: 4 causes",
+    summary:
+      "curl says connection reset or failed to connect, and the two mean different things. Four causes from my lab, each with the one command that proves it.",
+    date: "2026-12-21",
+    read: "4 min",
+    tags: ["Docker", "Debugging", "Node.js"],
+    related: ["docker-exit-code-127", "nginx-502-five-kinds", "docker-image-1-88-gb"],
+    image: "/writing/cards/docker-port-published-not-answering.webp",
+    imageAlt:
+      "A front door with a doorbell labelled 8081 whose wire is cut before a room labelled 127.0.0.1:3000, where the app sits with headphones on.",
+  },
+  {
+    slug: "no-space-left-on-device-free-inodes",
+    title: "The disk was 1% full. It said no space left.",
+    seo: "No space left on device but df shows free space: the fix",
+    summary:
+      "df -h says there is room and touch still fails. The disk ran out of files, not space. How to find the folder that did it and clean it safely.",
+    date: "2026-12-21",
+    read: "4 min",
+    tags: ["Linux", "Debugging", "SRE"],
+    related: ["boring-reliability", "docker-image-1-88-gb", "where-it-breaks"],
+    image: "/writing/cards/no-space-left-on-device-free-inodes.webp",
+    imageAlt:
+      "A wall of 64 mailboxes, each holding one tiny letter, and a new envelope named f54 that cannot get in. df -h says 1%, df -i says 100%.",
+  },
+  {
+    slug: "docker-exit-code-127",
+    title: "Same typo in two containers. One said 127, the other said 1.",
+    seo: "Docker exit code 127: command not found, and why",
+    summary:
+      "127 means the command isn't in the image, so your code never ran. I made one typo on two images and got two different codes. What to check, in order.",
+    date: "2026-12-21",
+    read: "4 min",
+    tags: ["Docker", "Debugging", "Node.js"],
+    related: ["docker-port-published-not-answering", "crashloop-says-running", "docker-image-1-88-gb"],
+    image: "/writing/cards/docker-exit-code-127.webp",
+    imageAlt:
+      "Two restaurant menus, alpine and node image, each with an order slip that says nodee. One is stamped exit 127, the other exit 1.",
+  },
+  {
+    slug: "pod-pending-nodes-are-available",
+    title: "My pod was Pending. Each node had its own reason.",
+    seo: "Pod Pending, 0/2 nodes are available: how to read it",
+    summary:
+      "0/2 nodes are available: 1 Insufficient cpu, 1 untolerated taint. That line is a tally, one reason per node. How to read it and which one to fix.",
+    date: "2026-12-21",
+    read: "4 min",
+    tags: ["Kubernetes", "Debugging", "SRE"],
+    related: ["imagepullbackoff-pull-access-denied", "hpa-not-scaling-missing-cpu-request", "crashloop-says-running"],
+    image: "/writing/cards/pod-pending-nodes-are-available.webp",
+    imageAlt:
+      "A sad pod waiting on a bench outside two halls. The worker hall says FULL, the control plane hall says STAFF ONLY.",
+  },
+  {
+    slug: "react-404-on-refresh-docker-nginx",
+    title: "React worked until I pressed refresh.",
+    seo: "React 404 on refresh with Docker and nginx: the config",
+    summary:
+      "Clicking works, refresh gives 404. The one-line fix everybody copies hides a white screen after your next deploy. The nginx config that handles both.",
+    date: "2026-12-21",
+    read: "5 min",
+    tags: ["Nginx", "React", "Docker"],
+    related: ["nginx-502-five-kinds", "docker-image-1-88-gb", "nginx-413-still-after-client-max-body-size"],
+    image: "/writing/cards/react-404-on-refresh-docker-nginx.webp",
+    imageAlt:
+      "A house with one real green door labelled index.html and a second door labelled /settings that is only painted on the wall with 404 across it.",
+  },
+  {
+    slug: "imagepullbackoff-pull-access-denied",
+    title: "ImagePullBackOff prints a paragraph. The answer is at the end.",
+    seo: "ImagePullBackOff: not found, 403 or no such host, fixed",
+    summary:
+      "Every image pull error starts with the same words. I broke three pods to compare them, and the last few words tell you which fix you need.",
+    date: "2026-12-21",
+    read: "4 min",
+    tags: ["Kubernetes", "Docker", "Debugging"],
+    related: ["pod-pending-nodes-are-available", "crashloop-says-running", "docker-exit-code-127"],
+    image: "/writing/cards/imagepullbackoff-pull-access-denied.webp",
+    imageAlt:
+      "Three long receipts with the same grey lines at the top. The last lines are highlighted: not found, 403 Forbidden, no such host.",
+  },
+  {
     slug: "fix-16kb-flutter",
     title: "My Flutter app had ten old libraries. Changing the NDK fixed one.",
     seo: "Flutter 16 KB page size: find the old plugin and fix it",
@@ -82,9 +208,10 @@ export const POSTS: Post[] = [
     summary:
       "I broke five Deployments on purpose. PHASE said Running for every one. The reason is in Last State, and the exit code tells you where to look next.",
     date: "2026-12-05",
+    updated: "2026-12-21",
     read: "4 min",
     tags: ["Kubernetes", "Debugging", "SRE"],
-    related: ["node-oomkilled-heap", "kubernetes-ladder", "nginx-502-five-kinds"],
+    related: ["imagepullbackoff-pull-access-denied", "node-oomkilled-heap", "kubernetes-ladder"],
     image: "/writing/crashloop-says-running.webp",
     imageAlt:
       "A clipboard with five pod names, each stamped RUNNING in green, and a handwritten red note that says restarts 5, above a terminal listing the real last state of each pod: OOMKilled 137, Completed 0, Error 1, StartError 128.",
@@ -96,6 +223,7 @@ export const POSTS: Post[] = [
     summary:
       "flutter build appbundle --release, green tick, 38.7 MB. keytool said CN=Android Debug. How it happens on CI, and four lines of Gradle that stop it.",
     date: "2026-12-05",
+    updated: "2026-12-21",
     read: "4 min",
     tags: ["Flutter", "Android", "CI/CD", "Play Store"],
     related: ["zipalign-16kb-said-ok", "fix-16kb-flutter", "developer-id-1-feb-2027"],
@@ -110,9 +238,10 @@ export const POSTS: Post[] = [
     summary:
       "I broke nginx five ways until I had five different 502s. Each leaves its own line in error.log. The stale IP one looked like a refused port while the app was fine.",
     date: "2026-12-05",
+    updated: "2026-12-21",
     read: "5 min",
     tags: ["Nginx", "Docker", "Debugging"],
-    related: ["crashloop-says-running", "where-it-breaks", "docker-image-1-88-gb"],
+    related: ["nginx-timeout-shorter-than-configured", "crashloop-says-running", "where-it-breaks"],
     image: "/writing/nginx-502-five-kinds.webp",
     imageAlt:
       "Five sticky notes labelled A to E, each with one nginx error.log line: connection refused, upstream prematurely closed, too big header, host not found, and a refused connection to a stale IP.",
@@ -124,9 +253,10 @@ export const POSTS: Post[] = [
     summary:
       "One small app built 7 ways. The base image, a missing .dockerignore and dev tools in production, each measured. 158 MB of the final image is Node itself.",
     date: "2026-12-05",
+    updated: "2026-12-21",
     read: "4 min",
     tags: ["Docker", "Node.js", "CI/CD"],
-    related: ["node-oomkilled-heap", "nginx-502-five-kinds", "boring-reliability"],
+    related: ["docker-exit-code-127", "node-oomkilled-heap", "nginx-502-five-kinds"],
     image: "/writing/docker-image-1-88-gb.webp",
     imageAlt:
       "7 horizontal bars drawn to scale, from node:22 without a .dockerignore at 1.88 GB down to alpine multi-stage at 244 MB, with a handwritten note that the app itself is 16.4 kB.",
@@ -181,6 +311,7 @@ export const POSTS: Post[] = [
     summary:
       "One request, browser to disk. Eight layers, and the specific thing that bites at each one. The expensive bugs live in the seams between them.",
     date: "2026-08-13",
+    updated: "2026-12-21",
     read: "6 min",
     tags: ["DevOps", "Platform", "Debugging"],
     related: ["three-lakh-api-calls", "nginx-502-five-kinds", "one-service-took-everything"],
@@ -257,7 +388,7 @@ export const POSTS: Post[] = [
     updated: "2026-12-21",
     read: "4 min",
     tags: ["Reliability", "SRE", "DevOps"],
-    related: ["alert-fatigue", "restore-time", "terraform-drift"],
+    related: ["no-space-left-on-device-free-inodes", "alert-fatigue", "restore-time"],
     image: "/writing/boring-reliability.webp",
     imageAlt:
       "A printed procedures card in monospace with 7 ticked reliability items and three struck out, stamped BORING in red.",

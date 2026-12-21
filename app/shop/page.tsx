@@ -1,3 +1,4 @@
+import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/content";
 import Link from "next/link";
@@ -33,6 +34,7 @@ const jsonLd = {
 export default function Shop() {
   return (
     <main id="top">
+      <Crumbs name="Shop" path="/shop" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -58,11 +60,11 @@ export default function Shop() {
 
       <div className="wrap pb-16">
         <ul className="shop-grid">
-          {SHOP.map((p) => (
+          {SHOP.map((p, i) => (
             <li key={p.id} className={p.best ? "shop-best" : undefined}>
               <Link
                 href={`/shop/${DETAILS[p.id].slug}`}
-                className="shop-card tile reveal"
+                className={i === 0 ? "shop-card tile" : "shop-card tile reveal"}
                 style={{ ["--tint" as string]: p.tint }}
               >
                 <img
@@ -72,7 +74,8 @@ export default function Shop() {
                   alt={`Cover of ${p.name}`}
                   width={960}
                   height={540}
-                  loading="lazy"
+                  loading={i === 0 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : undefined}
                   decoding="async"
                   className="shop-img"
                 />
@@ -103,6 +106,11 @@ export default function Shop() {
         </ul>
 
         <p className="mt-10 text-[var(--mid)] max-w-[62ch]">
+          Got one error and no time for a whole guide?{" "}
+          <Link className="link-u text-[var(--ink)]" href="/writing#errors">Paste it here</Link>, the
+          fix is free.
+        </p>
+        <p className="mt-4 text-[var(--mid)] max-w-[62ch]">
           Something wrong in a guide, or a tool changed and a page is out of
           date? Reply to your receipt email or write to{" "}
           <a className="link-u text-[var(--ink)]" href={`mailto:${SITE.email}`}>{SITE.email}</a>.

@@ -1,0 +1,106 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("no-space-left-on-device-free-inodes"),
+  description: postBySlug("no-space-left-on-device-free-inodes").summary,
+  alternates: { canonical: "https://deepboda.in/writing/no-space-left-on-device-free-inodes" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/no-space-left-on-device-free-inodes",
+    title: postBySlug("no-space-left-on-device-free-inodes").title,
+    description: postBySlug("no-space-left-on-device-free-inodes").summary,
+    images: ["/og/no-space-left-on-device-free-inodes.png"],
+  },
+};
+
+<ArticleHeader slug="no-space-left-on-device-free-inodes" />
+
+```
+$ touch f54
+touch: cannot touch 'f54': No space left on device
+
+$ df -h /mnt/small
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0       16M   24K   15M   1% /mnt/small
+```
+
+One percent used. No space left. Both are true.
+
+Ask the same question with one letter changed:
+
+```
+$ df -i /mnt/small
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+/dev/loop0         64    64     0  100% /mnt/small
+```
+
+There it is, 100%. The disk has plenty of room for data. It ran out of room for **files**.
+
+## What an inode is, quickly
+
+Think of a wall of mailboxes. Every file needs its own box, even if it only holds one tiny letter. The building can be nearly empty, but when the last box is taken, no new letter gets in.
+
+Those boxes are inodes. On ext4 their number is fixed when the disk is formatted. I made a disk with only 64 to see it happen quickly. Yours has millions, but a few million tiny files get you there the same way.
+
+## Find the folder that ate them
+
+`du -sh` won't help, because the files are tiny. Count files, not size:
+
+```
+sudo du --inodes -x -d 3 / 2>/dev/null | sort -n | tail -n 15
+```
+
+The biggest numbers are at the bottom. Take the deepest folder that's still huge and run it again on that one. The usual suspects:
+
+- PHP session files that nobody cleans
+- A mail queue, where cron sent an email on every run
+- Cache folders with one small file per page
+- `node_modules`, many times over, on a build server
+- Old images and build cache in `/var/lib/docker`
+
+## Clean it without making it worse
+
+This part I didn't run in the lab, so go slow. Look before you delete. Count what matches first:
+
+```
+sudo find /var/lib/php/sessions -type f -mtime +7 | wc -l
+```
+
+The path is the Debian and Ubuntu one. Check `session.save_path` in your `php.ini`, and use more days if your logins last longer than a week. If the number makes sense, delete the same set:
+
+```
+sudo find /var/lib/php/sessions -type f -mtime +7 -delete
+```
+
+`rm *` often fails here with `Argument list too long`, because the shell tries to put a million names in one command. `find -delete` doesn't care.
+
+For Docker, `docker system df` shows how much space images, containers and cache take, and `docker system prune` removes stopped containers, unused networks, dangling images and build cache. Read the list it prints before you say yes.
+
+Then fix whatever makes the files, or you'll be back next month.
+
+## When df -i looks fine too
+
+There's a second trick a disk can play. I deleted a 12 MB log file and the space didn't come back:
+
+```
+$ rm /mnt/small/big.log
+$ df -h /mnt/small
+/dev/loop0       16M   13M  2.6M  83% /mnt/small
+
+$ lsof +L1 /mnt/small
+COMMAND PID USER   SIZE/OFF NLINK NAME
+sleep   767 root   12582912     0 /mnt/small/big.log (deleted)
+```
+
+The name is gone, but a program still has the file open, so the disk keeps it. When I stopped that program, the disk went back to 1%.
+
+On a real server that's usually a service still writing to a log you removed. Restart that service. Next time, empty the log instead of deleting it: `sudo truncate -s 0 app.log`.
+
+## Three commands, in this order
+
+1. `df -h` for size
+2. `df -i` for file count
+3. `sudo lsof +L1` for deleted files that are still open
+
+One of these three usually finds it. If it's plain size, check container logs first. Docker keeps them forever by default, and [a few lines of config stop it](/writing/boring-reliability).

@@ -1,0 +1,124 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("nginx-timeout-shorter-than-configured"),
+  description: postBySlug("nginx-timeout-shorter-than-configured").summary,
+  alternates: { canonical: "https://deepboda.in/writing/nginx-timeout-shorter-than-configured" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/nginx-timeout-shorter-than-configured",
+    title: postBySlug("nginx-timeout-shorter-than-configured").title,
+    description: postBySlug("nginx-timeout-shorter-than-configured").summary,
+    images: ["/og/nginx-timeout-shorter-than-configured.png"],
+  },
+};
+
+<ArticleHeader slug="nginx-timeout-shorter-than-configured" />
+
+You raised `proxy_read_timeout`. You reloaded. It still dies with a 504, and way before the number you set.
+
+I made nginx do this in a lab until I had three versions of it, and I read about a fourth. The fix is different for each, but one command tells them apart. Time the request:
+
+```
+curl -o /dev/null -s -w '%{http_code} in %{time_total}s\n' https://your-site.com/slow-page
+```
+
+Then read the last error line:
+
+```
+sudo tail -n 5 /var/log/nginx/error.log
+```
+
+| What you see | What's going on |
+| --- | --- |
+| 60 s, `while connecting to upstream` | [Wrong timeout. The app never picked up](#it-says-while-connecting) |
+| Your old number, `while reading response header` | [You raised it for another path](#you-raised-it-in-the-wrong-place) |
+| Double or triple your number | [nginx tried more than one server](#it-takes-double-your-number) |
+| Nothing in nginx's log | [Something in front of nginx gave up](#nginx-has-no-error-at-all) |
+
+## It says while connecting
+
+I stopped the backend container and asked for a page. After a full minute:
+
+```
+504 in 60.073118s
+
+upstream timed out (110: Operation timed out) while connecting to upstream,
+upstream: "http://172.21.0.2:3000/"
+```
+
+Think of a phone call. `proxy_read_timeout` is how long you wait for the other person to say something. This call was never picked up. That's a different timer, `proxy_connect_timeout`, and it's also 60 seconds by default. You can set the read timeout to an hour and this won't move.
+
+It's also not a slow app. Nothing answered at that IP at all. Mine was a stopped container. It can also be an old IP, or a firewall dropping the packets.
+
+So don't raise anything. Check the IP in the log line is alive, and make this one fail fast:
+
+```nginx
+proxy_connect_timeout 5s;
+```
+
+## You raised it in the wrong place
+
+This config has two locations and two different timeouts:
+
+```nginx
+location / {
+    proxy_pass http://api;
+    proxy_read_timeout 3s;
+    proxy_next_upstream error;
+}
+location /slow {
+    proxy_pass http://api;
+    proxy_read_timeout 30s;
+}
+```
+
+Both pages need 5 seconds. Only one gets them (the `proxy_next_upstream` line is explained [further down](#it-takes-double-your-number)):
+
+```
+GET /slow?s=5     200 in 5.020264s
+GET /report?s=5   504 in 3.007965s
+```
+
+`/report` doesn't match `/slow`, so it falls into `/` and gets 3 seconds. If you raised the number in one block and your page is served by another, nothing changes for you.
+
+See every timeout nginx has really loaded, with the file it came from:
+
+```
+sudo nginx -T | grep -nE 'configuration file|location|_timeout'
+```
+
+Two more ways to hit the same wall. If the app is PHP-FPM behind `fastcgi_pass`, nginx reads `fastcgi_read_timeout` and ignores the proxy one. And if you edited the file but didn't run `sudo nginx -t && sudo nginx -s reload`, the old number is still running.
+
+## It takes double your number
+
+The timeout was 3 seconds. The user waited 6:
+
+```
+GET /slow?s=5 504 total=6.020 upstream=[172.21.0.2:3000, 172.21.0.3:3000] times=[3.013, 3.007] codes=[504, 504]
+```
+
+There were two servers in the `upstream` block. The first one timed out, so nginx quietly asked the second one the same thing and waited again. With four servers it could be four waits.
+
+So the slow request ran twice. nginx didn't repeat the POST, it stopped at 3.01 seconds. Good, because a repeated POST can place an order twice.
+
+To stop the second try when the first is just slow:
+
+```nginx
+proxy_next_upstream error;
+```
+
+The price: if one server hangs and the other is fine, the user gets the 504 and not a second chance. Use it for the slow pages, not everywhere.
+
+You won't see any of this in the normal access log. Add these to your log format and you will: `$upstream_addr`, `$upstream_response_time`, `$upstream_status`.
+
+## nginx has no error at all
+
+If the user gets a 504 and nginx's error log is empty at that second, nginx isn't the one who gave up. I didn't run this one in the lab, but the usual suspect is a load balancer in front. An AWS ALB drops a quiet connection after 60 seconds by default, whatever nginx says. Raise its idle timeout too. The smallest number on the way wins.
+
+## Before you set it to 600
+
+A page that needs more than a minute will annoy people even when it works. If it's a report or an export, start the job, answer right away, and let the page check back. Raise the timeout for that one path only, never for the whole site.
+
+If you got a 502 and not a 504, that's [a different list, with its own five log lines](/writing/nginx-502-five-kinds).

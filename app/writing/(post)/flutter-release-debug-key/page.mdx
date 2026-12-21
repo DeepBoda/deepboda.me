@@ -35,7 +35,11 @@ The first is the untouched Flutter template. Out of the box, the release build t
 
 The second is the one real apps ship with. A lot of guides show a `build.gradle.kts` that loads `key.properties` if it exists, and quietly uses the debug key if it doesn't. On your laptop the file is there and everything is fine. On a fresh clone, or a CI runner where nobody wrote the file, the build still passes. Just with the wrong key.
 
-Play does check the upload key on every bundle, so this gets refused at upload. But by then you've already shipped it through your whole pipeline with a green tick on it.
+Play does check the upload key on every bundle, so this gets refused at upload. The words you'll see there:
+
+> You uploaded an APK or Android App Bundle that was signed in debug mode. You need to sign your APK or Android App Bundle in release mode.
+
+But by then you've already shipped it through your whole pipeline with a green tick on it.
 
 ## No key, no release
 
