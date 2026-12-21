@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { sortedPosts } from "@/lib/posts";
+import { relatedPosts, sortedPosts } from "@/lib/posts";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { ALL_LESSONS, TRACKS } from "@/lib/learn";
@@ -39,68 +39,36 @@ export function ReadingProgress() {
   );
 }
 
-/** Previous and next post, so an article is never a dead end. */
-export function PostNav() {
-  const path = usePathname();
-  const posts = sortedPosts();
-  /* some hosts serve /writing/x/ with a trailing slash; without this the
-     lookup missed, the nav rendered empty, and hydration failed */
-  const here = path.replace(/\/+$/, "");
-  const i = posts.findIndex((p) => `/writing/${p.slug}` === here);
-  if (i === -1) return null;
-
-  const newer = i > 0 ? posts[i - 1] : null;
-  const older = i < posts.length - 1 ? posts[i + 1] : null;
-  if (!newer && !older) return null;
-  /* a lone card fills the row instead of floating against an empty column */
-  const both = Boolean(newer && older);
+/** Three posts on the same problem, so an article is never a dead end. */
+export function ReadNext() {
+  /* some hosts serve /writing/x/ with a trailing slash; strip it before the
+     lookup or the list renders empty and hydration fails */
+  const slug = usePathname().replace(/\/+$/, "").split("/").pop() ?? "";
+  const posts = relatedPosts(slug);
+  if (!posts.length) return null;
 
   return (
-    <nav
-      aria-label="More writing"
-      className={`mt-14 grid gap-4 max-w-[68ch] ${
-        both ? "sm:grid-cols-2" : "grid-cols-1"
-      }`}
-    >
-      {newer ? (
-        <Link
-          href={`/writing/${newer.slug}`}
-          className="layer-card group pad"
-          style={{ ["--tint" as string]: "var(--l2)" }}
-        >
-          <span className="eyebrow flex items-center gap-2">
-            <span aria-hidden="true">←</span> Newer
-          </span>
-          <span className="mt-3 block font-semibold tracking-[-0.028em] leading-snug group-hover:text-[var(--accent)] transition-colors">
-            {newer.title}
-          </span>
-          <span className="mono mt-3 block t-xs text-[var(--faint)]">
-            {newer.read}
-          </span>
-        </Link>
-      ) : null}
-
-      {older && (
-        <Link
-          href={`/writing/${older.slug}`}
-          className={`layer-card group pad ${both ? "sm:text-right" : ""}`}
-          style={{ ["--tint" as string]: "var(--l5)" }}
-        >
-          <span
-            className={`eyebrow flex items-center gap-2 ${
-              both ? "sm:justify-end" : ""
-            }`}
-          >
-            Older <span aria-hidden="true">→</span>
-          </span>
-          <span className="mt-3 block font-semibold tracking-[-0.028em] leading-snug group-hover:text-[var(--accent)] transition-colors">
-            {older.title}
-          </span>
-          <span className="mono mt-3 block t-xs text-[var(--faint)]">
-            {older.read}
-          </span>
-        </Link>
-      )}
+    <nav aria-labelledby="read-next" className="mt-14 max-w-[68ch]">
+      <h2 id="read-next" className="eyebrow">Read next</h2>
+      <ul className="mt-4 grid gap-3">
+        {posts.map((p, i) => (
+          <li key={p.slug}>
+            <Link
+              href={`/writing/${p.slug}`}
+              className="layer-card group pad block"
+              style={{ ["--tint" as string]: `var(${["--l2", "--l5", "--l4"][i % 3]})` }}
+            >
+              <span className="block font-semibold tracking-[-0.028em] leading-snug group-hover:text-[var(--accent)] transition-colors">
+                {p.title}
+              </span>
+              <span className="mt-2 block t-sm text-[var(--mid)] leading-relaxed line-clamp-2">
+                {p.summary}
+              </span>
+              <span className="mono mt-3 block t-xs text-[var(--faint)]">{p.read}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

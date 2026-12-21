@@ -1,9 +1,9 @@
 import ArticleHeader from "@/app/writing/article-header";
 import IncidentReplay from "@/app/writing/incident-replay";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("one-service-took-everything").title,
+  title: postTitle("one-service-took-everything"),
   description: postBySlug("one-service-took-everything").summary,
   alternates: { canonical: "https://deepboda.in/writing/one-service-took-everything" },
   openGraph: {
@@ -73,11 +73,40 @@ The trigger was traffic. The cause was topology.
 - Exponential backoff with jitter on the client, so a recovery cannot immediately cause the next outage.
 - A restart runbook, written that same week while it still hurt.
 
+## Copy the shape
+
+If you have to write one tomorrow, start from this:
+
+```markdown
+## Summary
+What broke, for how long, in three lines.
+
+## Impact
+What users could not do.
+
+## Timeline
+T+0  first failed request
+T+?  who noticed, and how
+T+?  what you tried
+T+?  fixed
+
+## Root cause
+One sentence. A system, never a person.
+
+## Contributing factors
+What made it worse, or slower to find.
+
+## What changed
+Only things that are done, or have a name and a date.
+```
+
+Write the timeline first, while you still remember it. The rest comes out of the gaps between the rows.
+
 ## What I would tell you
 
 The instinct after an outage like this is to reach for the biggest tool available. That night, someone said Kubernetes.
 
-We did not need Kubernetes. We needed one rung up, and we needed it four months earlier.
+We did not need Kubernetes. We needed [one rung up](/writing/kubernetes-ladder), and we needed it four months earlier.
 
 > Climbing too early costs money. Climbing too late costs you a night.
 

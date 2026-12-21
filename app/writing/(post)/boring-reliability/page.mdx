@@ -1,8 +1,8 @@
 import ArticleHeader from "@/app/writing/article-header";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("boring-reliability").title,
+  title: postTitle("boring-reliability"),
   description: postBySlug("boring-reliability").summary,
   alternates: { canonical: "https://deepboda.in/writing/boring-reliability" },
   openGraph: {
@@ -20,17 +20,34 @@ export const metadata = {
 
 Four years of infrastructure work, and the things that actually moved reliability were embarrassingly boring.
 
+## What boring reliability means
+
+Boring reliability is the plain work that keeps a system up: health checks, limits, rollbacks, log rotation. Nobody shows it in a demo. You only notice it on the night one piece is missing.
+
 ## The list that worked
 
 - Health checks that do not touch the database
 - A rollback that takes one command instead of a meeting
 - Autoscaling set from real peak traffic rather than a guess
-- Alerts that fire only when a human actually has to act
-- A staging environment that actually matches production
-- Terraform for everything, including the things we swore we would only ever do once
+- [Alerts that fire only when a human actually has to act](/writing/alert-fatigue)
+- A staging environment that actually matches production, and is [not secretly production](/writing/staging-was-prod)
+- Terraform for everything, including the things we swore we would only ever do once, and [a plan every week to catch drift](/writing/terraform-drift)
 - Log rotation
 
 That last one has saved more nights than any tool I have adopted. An application that dies because a disk filled with its own logs is not an application problem, and you will spend the first thirty minutes looking in entirely the wrong place.
+
+## Do the log one today
+
+Docker keeps container logs forever by default. This stops it. Put it in `/etc/docker/daemon.json` and restart Docker:
+
+```json
+{
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "10m", "max-file": "3" }
+}
+```
+
+It only works for containers you create after that, so recreate the old ones too. Each one then keeps 30 MB of logs at most.
 
 ## The list I was wrong about
 

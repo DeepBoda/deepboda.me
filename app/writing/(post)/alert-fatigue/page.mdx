@@ -1,8 +1,8 @@
 import ArticleHeader from "@/app/writing/article-header";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("alert-fatigue").title,
+  title: postTitle("alert-fatigue"),
   description: postBySlug("alert-fatigue").summary,
   alternates: { canonical: "https://deepboda.in/writing/alert-fatigue" },
   openGraph: {
@@ -32,7 +32,7 @@ The other forty-five were CPU thresholds on a batch job that is supposed to use 
 
 ## The damage is not the noise
 
-It is what the noise teaches.
+It is what the noise teaches. People call it alert fatigue.
 
 After a few weeks of alerts that never mean anything, your brain stops reading them. So when target group 2-of-6 lands at 02:31, it arrives on a person who has been trained not to look.
 
@@ -41,6 +41,18 @@ Every alert you keep that does not require action makes the next real one harder
 ## The rule I use now
 
 If an alert fires and the runbook is "look at it and go back to sleep", it is not an alert. It is a dashboard. Move it there.
+
+## Three questions for every alert
+
+Open your alert list and ask these about each one.
+
+1. The last five times it fired, did anyone do anything?
+2. Does it say what to do first?
+3. If you saw it at 9 AM instead of 2 AM, would anything be worse?
+
+If the first answer is no, delete it. If the third is no, send it to a chat channel and let people sleep. If only the second is no, keep it and write the first step into the alert itself.
+
+And check the other side too. In [my worst outage](/writing/one-service-took-everything) a user told me before any alert did, because the one that mattered did not exist.
 
 So the question is not what else you should alert on.
 

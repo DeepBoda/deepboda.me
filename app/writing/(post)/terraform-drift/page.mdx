@@ -1,8 +1,8 @@
 import ArticleHeader from "@/app/writing/article-header";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("terraform-drift").title,
+  title: postTitle("terraform-drift"),
   description: postBySlug("terraform-drift").summary,
   alternates: { canonical: "https://deepboda.in/writing/terraform-drift" },
   openGraph: {
@@ -32,7 +32,7 @@ That last one I remember, because it was me. Something was failing on permission
 
 ## None of this is in git
 
-No PR, no commit, nothing anyone reviewed. Prod just quietly became something different from what we wrote down.
+No PR, no commit, nothing anyone reviewed. Prod just quietly became something different from what we wrote down. That gap has a name: Terraform drift.
 
 The annoying part is what happens the next time someone runs apply. It either puts everything back, **including the resize that was actually keeping things up**, or it errors out and blocks a deploy that had nothing to do with any of this.
 
@@ -45,5 +45,28 @@ People are going to touch the console, and sometimes they should. You are not wr
 What I do now is run plan against prod on a schedule. Once a week. Nothing is deploying, nothing is wrong, it only tells me what stopped matching.
 
 Takes a minute. It has caught things I would otherwise have found much later, in a much worse way.
+
+## How to check yours
+
+Two lines, from the folder you normally deploy from:
+
+```bash
+terraform plan -detailed-exitcode
+echo $?
+```
+
+| Exit code | What it means |
+| --- | --- |
+| `0` | Nothing changed. Prod matches the code. |
+| `2` | There is a difference. If all your code is already applied, that is drift. |
+| `1` | The plan itself failed. |
+
+So a weekly job can run this and message you only when it gets a `2`. A plan does not change anything in prod.
+
+If you only want to see what changed outside Terraform, use `terraform plan -refresh-only`.
+
+Then pick one for each change. If the change was right, like that resize, put it in the code. If it was not, like my admin policy, apply and take it back. Leaving it is the only wrong answer.
+
+This matters even more now that people hand Terraform and kubectl to AI agents. I tested that too: [two agents were told to reset staging, and it was production](/writing/staging-was-prod).
 
 > Run plan when nothing is wrong. That is when it tells you something.

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SITE } from "@/lib/content";
 import Follow from "../../follow";
-import { ReadingProgress, PostNav, ShopNudge, LearnNudge } from "../post-chrome";
+import { ReadingProgress, ReadNext, ShopNudge, LearnNudge } from "../post-chrome";
 import { PostShare } from "../../share";
 
 export default function PostLayout({
@@ -39,7 +39,7 @@ export default function PostLayout({
 
       <Follow className="mt-8 max-w-[68ch]" where="post" />
 
-      <PostNav />
+      <ReadNext />
 
       <aside className="mt-14 pt-10 border-t border-[var(--hair)] max-w-[68ch]">
         <p className="eyebrow">Who wrote this</p>

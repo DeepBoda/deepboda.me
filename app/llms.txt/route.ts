@@ -1,4 +1,11 @@
-# Deep Boda
+import { SITE } from "@/lib/content";
+import { sortedPosts } from "@/lib/posts";
+import { SHOP } from "@/lib/shop";
+import { DETAILS } from "@/lib/shop-details";
+
+export const dynamic = "force-static";
+
+const HEAD = `# Deep Boda
 
 > Senior DevOps and full-stack engineer in Gujarat, India. Four and a half years running production on AWS: Kubernetes on EKS, ECS microservices, Terraform, CI/CD on Jenkins, GitHub Actions and ArgoCD, Prometheus and Grafana, plus the Node.js, Next.js and React on top. Available immediately, remote or on site anywhere in India.
 
@@ -17,6 +24,19 @@ Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
 - [Release check](https://deepboda.in/release-check): a $49 check of one Android or Mac build against the Google Play 16 KB rule and the Apple Developer ID change, both on 1 Feb 2027, with a plain report and one free recheck
 - [App checkup](https://deepboda.in/checkup): 10 plain-language yes or no questions for business owners about backups, alerts, account ownership, secrets and the cloud bill, with a score and an ordered fix list
 - [On call](https://deepboda.in/play): a game of 12 real production failures with the fixes
-- [Writing](https://deepboda.in/writing): articles on incidents, Terraform drift, restore time, Kubernetes
-- [Shop](https://deepboda.in/shop): Kubernetes, Docker and Nginx break-fix field guides, an Ingress NGINX to Gateway API runbook, an Apple release guide (iOS upload, Xcode Cloud for Flutter, macOS notarization, certificates) a free Play Store release guide for Flutter and a free Linux A to Z server guide, every output from a real lab
-- [Site log](https://deepboda.in/log): every commit to this site, fixes marked
+- [Writing](https://deepboda.in/writing): all the articles, listed below
+- [Shop](https://deepboda.in/shop): all the guides, listed below
+- [Site log](https://deepboda.in/log): every commit to this site, fixes marked`;
+
+/* Articles and guides come from the same lists the site uses, so this file
+   cannot fall behind when something new goes up. */
+export async function GET() {
+  const posts = sortedPosts().map(
+    (p) => `- [${p.seo ?? p.title}](${SITE.url}/writing/${p.slug}): ${p.summary}`
+  );
+  const guides = SHOP.map(
+    (p) => `- [${p.name}](${SITE.url}/shop/${DETAILS[p.id].slug}), ${p.price}: ${p.what}`
+  );
+  const body = [HEAD, "", "## Guides", "", ...guides, "", "## Articles", "", ...posts, ""].join("\n");
+  return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
+}

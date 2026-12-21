@@ -1,8 +1,8 @@
 import ArticleHeader from "@/app/writing/article-header";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("where-it-breaks").title,
+  title: postTitle("where-it-breaks"),
   description: postBySlug("where-it-breaks").summary,
   alternates: { canonical: "https://deepboda.in/writing/where-it-breaks" },
   openGraph: {
@@ -38,7 +38,7 @@ Each instance fails its check independently, all of them at the same time, for a
 
 ## The container
 
-A memory limit with no restart policy is not protection. It is a slower outage.
+A memory limit with no restart policy is not protection. It is a slower outage. And a limit your app does not know about is worse: [Node said the heap was fine and Kubernetes killed it anyway](/writing/node-oomkilled-heap).
 
 ## The app
 
@@ -54,7 +54,7 @@ No timeout set means their outage is now your outage, and your graphs will blame
 
 ## The machine
 
-Logs fill the disk and the app dies of something that has nothing to do with the app.
+Logs fill the disk and the app dies of something that has nothing to do with the app. The fix is [a few boring lines](/writing/boring-reliability).
 
 ---
 
@@ -65,3 +65,5 @@ That connection-pool bug is not in the app, and it is not in the database. It li
 At a product company each of these layers is a different team. For four years, all of them were me. That is not a flex, it is what a services company quietly does to you. But it is also why I catch the bugs that live between layers.
 
 The expensive ones always do.
+
+Want to practise finding the layer? I made [a small on call game](/play) out of failures like these.

@@ -4,7 +4,7 @@ import { SITE } from "@/lib/content";
 import { RECEIPTS } from "@/lib/receipts";
 
 export const metadata: Metadata = {
-  title: "Receipts: the actual diffs",
+  title: "Kubernetes YAML fixes: real before and after",
   description:
     "Real lines from production Kubernetes files: memory limits, a dead annotation, the ALB move for HTTP/2 and an IRSA trust policy. Client names cut, nothing made up.",
   alternates: { canonical: `${SITE.url}/receipts` },

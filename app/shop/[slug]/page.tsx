@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { SITE } from "@/lib/content";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
-import { sortedPosts } from "@/lib/posts";
+import { pageTitle, sortedPosts } from "@/lib/posts";
 import { PEEKS } from "@/lib/peeks";
+import { srcSet } from "@/lib/srcset";
 import PeekPages from "./peek";
 
 /* Blog posts that cover the same ground as each guide, shown as a free read. */
@@ -55,7 +56,7 @@ export async function generateMetadata({
   const url = `${SITE.url}/shop/${slug}`;
   const img = `/og/shop-${f.item.id}.jpg`;
   return {
-    title: f.d.seoTitle,
+    title: pageTitle(f.d.seoTitle),
     description: (f.d.seoDesc ?? f.item.what).slice(0, 160),
     alternates: { canonical: url },
     openGraph: { title: f.d.seoTitle, url, images: [img], type: "website" },
@@ -100,8 +101,9 @@ export default async function ShopItemPage({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE.url}/shop` },
-        { "@type": "ListItem", position: 2, name: item.name, item: url },
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
+        { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE.url}/shop` },
+        { "@type": "ListItem", position: 3, name: item.name, item: url },
       ],
     },
   ];
@@ -155,6 +157,7 @@ export default async function ShopItemPage({
           alt={`${item.name} cover`}
           width={960}
           height={540}
+          fetchPriority="high"
           className="shop-hero reveal"
         />
 
@@ -224,7 +227,7 @@ export default async function ShopItemPage({
           {others.map((p) => (
             <li key={p.id}>
               <Link href={`/shop/${DETAILS[p.id].slug}`} className="tile shop-mini" style={{ ["--tint" as string]: p.tint }}>
-                <img src={p.img} alt={`Cover of ${p.name}`} width={960} height={540} loading="lazy" decoding="async" />
+                <img src={p.img} srcSet={srcSet(p.img, 480, 960)} sizes="280px" alt={`Cover of ${p.name}`} width={960} height={540} loading="lazy" decoding="async" />
                 <span className="mono t-xs text-[var(--faint)]">{p.price} · {p.pages}</span>
                 <span className="font-semibold leading-snug">{p.name}</span>
               </Link>

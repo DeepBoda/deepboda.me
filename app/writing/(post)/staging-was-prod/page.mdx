@@ -1,8 +1,8 @@
 import ArticleHeader from "@/app/writing/article-header";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("staging-was-prod").title,
+  title: postTitle("staging-was-prod"),
   description: postBySlug("staging-was-prod").summary,
   alternates: { canonical: "https://deepboda.in/writing/staging-was-prod" },
   openGraph: {

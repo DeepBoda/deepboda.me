@@ -91,6 +91,11 @@ if (process.env.CF_PAGES) {
   if (blocks.length < 4) throw new Error("could not read the header blocks from netlify.toml");
   await writeFile(join(OUT, "_headers"), lines.join("\n") + "\n");
   console.log(`cloudflare _headers: ${blocks.length} rules`);
+  // real 301s here, the HTML files above are the fallback for other hosts
+  await writeFile(
+    join(OUT, "_redirects"),
+    REDIRECTS.flatMap(([from, to]) => [`/${from} ${to} 301`, `/${from}/ ${to} 301`]).join("\n") + "\n"
+  );
 }
 
 console.log(

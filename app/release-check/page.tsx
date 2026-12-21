@@ -24,7 +24,7 @@ const SERVICE = {
   serviceType: "Mobile and Mac app release review",
   description: DESC,
   url: `${SITE.url}/release-check`,
-  provider: { "@type": "Person", name: SITE.name, url: SITE.url },
+  provider: { "@id": `${SITE.url}/#person` },
   areaServed: "Worldwide",
   offers: { "@type": "Offer", price: "49", priceCurrency: "USD", url: `${SITE.url}/release-check` },
 };

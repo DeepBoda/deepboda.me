@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { srcSet } from "@/lib/srcset";
 import { sortedPosts } from "@/lib/posts";
 import { SITE } from "@/lib/content";
 import TopicFilter from "./topic-filter";
 import Follow from "../follow";
 
 export const metadata: Metadata = {
-  title: "Writing on DevOps, Kubernetes and AWS",
+  title: "DevOps blog: Kubernetes, Docker, AWS",
   description:
-    "Notes on running production: Kubernetes, AWS, Terraform, CI/CD, on-call, and the parts of the job nobody writes a job description for.",
+    "Real errors from my lab and from production: CrashLoopBackOff, nginx 502, huge Docker images, Terraform drift, app signing. What broke, the output, the fix.",
   alternates: { canonical: `${SITE.url}/writing` },
   openGraph: {
     title: "Writing on DevOps, Kubernetes and AWS",
@@ -19,6 +19,25 @@ export const metadata: Metadata = {
     ],
   },
 };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  url: `${SITE.url}/writing`,
+  name: "Writing by Deep Boda",
+  author: { "@id": `${SITE.url}/#person` },
+  blogPost: sortedPosts().map((p) => ({
+    "@type": "BlogPosting",
+    headline: p.title,
+    url: `${SITE.url}/writing/${p.slug}`,
+    datePublished: p.date,
+    dateModified: p.updated ?? p.date,
+    image: `${SITE.url}${p.image}`,
+    author: { "@id": `${SITE.url}/#person` },
+  })),
+};
+
+const card = (slug: string) => `/writing/cards/${slug}.webp`;
 
 const TINTS = ["--l4", "--l2", "--l3", "--l1", "--l5", "--l6", "--l2"];
 
@@ -36,6 +55,7 @@ export default function WritingIndex() {
 
   return (
     <main id="top">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ---------- header ---------- */}
       <section
         className="wrap page-head pb-9 grid-bg glow"
@@ -60,14 +80,15 @@ export default function WritingIndex() {
         >
           <div className="grid md:grid-cols-2">
             <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] border-b md:border-b-0 md:border-r border-[var(--hair)] overflow-hidden">
-              <Image
-                src={`/writing/cards/${lead.slug}.webp`}
+              <img
+                src={card(lead.slug)}
+                srcSet={srcSet(card(lead.slug), 800, 1600)}
                 alt=""
-                fill
-                preload
+                width={1600}
+                height={996}
                 fetchPriority="high"
                 sizes="(max-width: 768px) 100vw, 560px"
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
               />
             </div>
 
@@ -105,7 +126,11 @@ export default function WritingIndex() {
 
       {/* ---------- everything, filterable ---------- */}
       <section className="wrap pb-4 page-end">
-        <TopicFilter posts={posts} leadSlug={lead.slug} />
+        <TopicFilter
+          posts={posts}
+          leadSlug={lead.slug}
+          small={Object.fromEntries(posts.map((p) => [p.slug, srcSet(card(p.slug), 800, 1600)]))}
+        />
         <Follow className="mt-14" where="writing" />
       </section>
     </main>

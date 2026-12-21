@@ -8,7 +8,7 @@ import { QuestHero } from "../scene-art";
 import Follow from "../follow";
 
 export const metadata: Metadata = {
-  title: "Free DevOps courses, broken on purpose",
+  title: "Free DevOps courses with quizzes, no signup",
   description: `${TRACKS.length} free DevOps courses from real labs and incidents: Kubernetes, Docker, Nginx, app stores, on call, cloud cost. ${QUESTION_COUNT} quiz questions, XP, badges. No signup.`,
   alternates: { canonical: `${SITE.url}/learn` },
   openGraph: {

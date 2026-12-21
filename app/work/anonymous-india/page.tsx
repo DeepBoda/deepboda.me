@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Anonymous India, a case study",
+  title: "Flutter and NestJS app case study: Anonymous India",
   description:
     "A social app I own end to end: Flutter, NestJS on Fastify, PostgreSQL, Redis, Docker and Nginx. The decisions, the tradeoffs, and what I would change.",
   alternates: { canonical: `${SITE.url}/work/anonymous-india` },

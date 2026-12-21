@@ -1,8 +1,8 @@
 import ArticleHeader from "@/app/writing/article-header";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("kubernetes-ladder").title,
+  title: postTitle("kubernetes-ladder"),
   description: postBySlug("kubernetes-ladder").summary,
   alternates: { canonical: "https://deepboda.in/writing/kubernetes-ladder" },
   openGraph: {
@@ -24,6 +24,16 @@ I say that while running EKS in production. And ECS. And a plain EC2 with system
 
 Here is the ladder I actually think in. Five rungs, and the only rule is: climb when the rung below starts hurting, not before.
 
+## The short answer
+
+| What hurts right now | What to use |
+| --- | --- |
+| Nothing yet, you are just starting | One server |
+| One server cannot take the peak | Load balancer and autoscaling |
+| Every server is set up a bit differently | Docker |
+| One part needs to grow without the rest | ECS or Fargate |
+| Teams keep blocking each other on deploys | Kubernetes |
+
 ## Rung 1. One EC2, one process, systemd
 
 An MVP, a landing page and an API, and you are the whole team. Start here. Really. It is not embarrassing.
@@ -44,7 +54,7 @@ Climb when one part needs to scale without dragging the rest. Think of the shape
 
 Climb when teams are blocking each other on deploys and you need a platform rather than a server.
 
-And know that someone owns that cluster at 2 AM. That someone is a full-time job.
+And know that someone owns that cluster at 2 AM. That someone is a full-time job. The first night usually looks like [five pods that say Running while all of them are broken](/writing/crashloop-says-running).
 
 ---
 
@@ -52,7 +62,7 @@ And know that someone owns that cluster at 2 AM. That someone is a full-time job
 
 Now the part people get backwards.
 
-My worst outage was not caused by over-engineering. It was the opposite. We sat on rung 1 long after the product had grown to need rung 4. A traffic spike killed the real-time service and it took the whole API down with it.
+[My worst outage](/writing/one-service-took-everything) was not caused by over-engineering. It was the opposite. We sat on rung 1 long after the product had grown to need rung 4. A traffic spike killed the real-time service and it took the whole API down with it.
 
 We did not need Kubernetes that night. We needed one rung up.
 

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { srcSet } from "@/lib/srcset";
 import { postBySlug } from "@/lib/posts";
 import { SITE } from "@/lib/content";
 
@@ -12,11 +12,12 @@ export default function ArticleHeader({ slug }: { slug: string }) {
     headline: p.title,
     description: p.summary,
     datePublished: p.date,
-    dateModified: p.date,
+    dateModified: p.updated ?? p.date,
     image: `${SITE.url}${p.image}`,
     keywords: p.tags.join(", "),
-    author: { "@type": "Person", name: SITE.name, url: SITE.url },
-    publisher: { "@type": "Person", name: SITE.name, url: SITE.url },
+    author: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url },
+    publisher: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.name, url: SITE.url },
+    isPartOf: { "@id": `${SITE.url}/#website` },
     mainEntityOfPage: `${SITE.url}/writing/${p.slug}`,
   };
 
@@ -50,7 +51,7 @@ export default function ArticleHeader({ slug }: { slug: string }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }}
       />
-      <div className="flex items-center gap-3 mono text-[var(--faint)]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mono text-[var(--faint)]">
         <time dateTime={p.date}>
           {new Date(p.date).toLocaleDateString("en-GB", {
             day: "numeric",
@@ -60,6 +61,21 @@ export default function ArticleHeader({ slug }: { slug: string }) {
         </time>
         <span aria-hidden="true">·</span>
         <span>{p.read}</span>
+        {p.updated && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              Updated{" "}
+              <time dateTime={p.updated}>
+                {new Date(p.updated).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </time>
+            </span>
+          </>
+        )}
       </div>
 
       <h1 className="h2 mt-4 max-w-[22ch]">{p.title}</h1>
@@ -74,12 +90,12 @@ export default function ArticleHeader({ slug }: { slug: string }) {
       </ul>
 
       <div className="mt-10 overflow-hidden rounded-xl border border-[var(--line)]">
-        <Image
+        <img
           src={p.image}
+          srcSet={srcSet(p.image, 720, 1080)}
           alt={p.imageAlt}
           width={1080}
           height={1350}
-          preload
           fetchPriority="high"
           sizes="(max-width: 768px) 100vw, 720px"
           className="w-full h-auto"

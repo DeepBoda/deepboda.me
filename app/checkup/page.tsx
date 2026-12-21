@@ -9,7 +9,7 @@ const TITLE = "Is your app one bad day away from a bad week?";
 const DESC = `${CHECKS.length} plain yes or no questions for owners who do not code: backups, alerts, who owns the accounts, the cloud bill. Get a score and a fix list. No signup.`;
 
 export const metadata: Metadata = {
-  title: "The 2 minute app checkup",
+  title: "App health check: 10 questions, 2 minutes",
   description: DESC,
   alternates: { canonical: `${SITE.url}/checkup` },
   openGraph: { title: TITLE, description: DESC, url: `${SITE.url}/checkup`, images: ["/og/checkup.png"] },

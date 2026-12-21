@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
+import { srcSet } from "@/lib/srcset";
 import { DoodleNote } from "./doodles";
 
 /* The guides on the home page: the bundle, the Apple one, and both free ones
@@ -48,6 +49,8 @@ export default function GuidesStrip() {
                       <span className="guide-sheet s1" />
                       <img
                         src={s.img}
+                        srcSet={srcSet(s.img, 480, 960)}
+                        sizes="(max-width: 700px) 100vw, 420px"
                         alt={`Cover of ${s.name}`}
                         width={1280}
                         height={720}

@@ -4,7 +4,7 @@ import { SITE } from "@/lib/content";
 import Brief from "./brief";
 
 export const metadata: Metadata = {
-  title: "DevOps, cloud, app, web and SaaS development services",
+  title: "DevOps, AWS, Flutter and Next.js services",
   description:
     "One person from an empty repo to both app stores, and keeps it running. AWS and Kubernetes, Flutter apps, Next.js web and SaaS, Node APIs, AI features, audits.",
   alternates: { canonical: `${SITE.url}/services` },
@@ -71,6 +71,24 @@ const CAPABILITIES = [
     tags: ["Product", "Architecture", "Delivery", "Release", "Operations"],
   },
 ];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Services by Deep Boda",
+  itemListElement: CAPABILITIES.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Service",
+      name: c.t,
+      description: `${c.lead} ${c.body}`,
+      provider: { "@id": `${SITE.url}/#person` },
+      areaServed: "Worldwide",
+      url: `${SITE.url}/services`,
+    },
+  })),
+};
 
 const AUDIENCE = [
   {
@@ -174,6 +192,7 @@ const PROCESS = [
 export default function Services() {
   return (
     <main id="top" className="svc-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ---------- header ---------- */}
       <section
         className="wrap page-head pb-9 grid-bg glow"

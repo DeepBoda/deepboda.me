@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Experience: DevOps to the whole stack",
+  title: "Senior DevOps engineer: 4.5 years, year by year",
   description:
     "Four and a half years at one company. Started in DevOps, built the backends, then owned releases and the platform as a senior. What I owned each year.",
   alternates: { canonical: `${SITE.url}/experience` },
@@ -130,9 +130,17 @@ const SKILLS: [string, string[]][] = [
   ["Release", ["App Store Connect", "Google Play Console", "TestFlight", "notarytool", "Code signing"]],
 ];
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: `${SITE.url}/experience`,
+  mainEntity: { "@id": `${SITE.url}/#person` },
+};
+
 export default function Experience() {
   return (
     <main id="top">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ---------- header ---------- */}
       <section
         className="wrap page-head pb-9 grid-bg glow"

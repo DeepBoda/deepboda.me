@@ -1,8 +1,8 @@
 import ArticleHeader from "@/app/writing/article-header";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("jd-vs-job").title,
+  title: postTitle("jd-vs-job"),
   description: postBySlug("jd-vs-job").summary,
   alternates: { canonical: "https://deepboda.in/writing/jd-vs-job" },
   openGraph: {
@@ -41,3 +41,5 @@ Nobody writes a job description for the right circle. But at a services company,
 If you are hiring DevOps: try writing the right circle down instead. What actually happened in the last three months? Who got called, and for what? Which problem cost you the most and who solved it?
 
 You will get very different, and much better, candidates.
+
+I wrote mine that way: [what I owned, year by year](/experience).

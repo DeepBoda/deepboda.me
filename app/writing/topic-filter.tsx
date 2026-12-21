@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import type { Post } from "@/lib/posts";
 
@@ -23,9 +22,11 @@ function fmt(d: string) {
 export default function TopicFilter({
   posts,
   leadSlug,
+  small = {},
 }: {
   posts: Post[];
   leadSlug?: string;
+  small?: Record<string, string | undefined>;
 }) {
   const [active, setActive] = useState<string | null>(null);
 
@@ -105,12 +106,16 @@ export default function TopicFilter({
               className="layer-card group flex flex-col h-full p-0 overflow-hidden"
             >
               <div className="relative aspect-[16/10] border-b border-[var(--hair)] overflow-hidden">
-                <Image
+                <img
                   src={`/writing/cards/${p.slug}.webp`}
+                  srcSet={small[p.slug]}
                   alt=""
-                  fill
+                  width={1600}
+                  height={996}
+                  loading="lazy"
+                  decoding="async"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 350px"
-                  className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                 />
               </div>
 

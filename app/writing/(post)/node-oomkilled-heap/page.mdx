@@ -1,8 +1,8 @@
 import ArticleHeader from "@/app/writing/article-header";
-import { postBySlug } from "@/lib/posts";
+import { postBySlug, postTitle } from "@/lib/posts";
 
 export const metadata = {
-  title: postBySlug("node-oomkilled-heap").title,
+  title: postTitle("node-oomkilled-heap"),
   description: postBySlug("node-oomkilled-heap").summary,
   alternates: { canonical: "https://deepboda.in/writing/node-oomkilled-heap" },
   openGraph: {
@@ -129,6 +129,6 @@ And none of this fixes a leak. It turns a silent restart into a loud one, which 
    This starts a second Node, so it only sees a flag set through `NODE_OPTIONS`. With the flag in the start command instead, mine answered 259 while the app was really on 163.
 
 3. Graph the container's memory, not heapUsed. On Prometheus that is `container_memory_working_set_bytes`.
-4. Restarts going up and no error in the logs? Treat it as memory until you prove it isn't.
+4. Restarts going up and no error in the logs? Treat it as memory until you prove it isn't. The other ways a pod dies while it says Running are in [five broken pods](/writing/crashloop-says-running).
 
 The app is 30 lines of Node. It keeps arrays of small objects (or Buffers) on a timer and prints `process.memoryUsage()` every second. If you want to see your own pod do this, that's all it takes.

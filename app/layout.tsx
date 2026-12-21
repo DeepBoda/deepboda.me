@@ -128,9 +128,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
+const person = {
   "@type": "Person",
+  "@id": `${SITE.url}/#person`,
   name: SITE.name,
   url: SITE.url,
   email: `mailto:${SITE.email}`,
@@ -182,9 +182,26 @@ const jsonLd = {
     "Cloud and infrastructure audit",
   ].map((name) => ({
     "@type": "Offer",
-    itemOffered: { "@type": "Service", name, provider: { "@type": "Person", name: SITE.name } },
+    itemOffered: { "@type": "Service", name, provider: { "@id": `${SITE.url}/#person` } },
     areaServed: "Worldwide",
   })),
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE.url}/#website`,
+      url: SITE.url,
+      name: SITE.name,
+      alternateName: "deepboda.in",
+      description: SITE.description,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE.url}/#person` },
+    },
+    person,
+  ],
 };
 
 export default function RootLayout({

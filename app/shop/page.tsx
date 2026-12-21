@@ -3,9 +3,10 @@ import { SITE } from "@/lib/content";
 import Link from "next/link";
 import { SHOP, STORE } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
+import { srcSet } from "@/lib/srcset";
 
 export const metadata: Metadata = {
-  title: "Shop: field guides from things I broke on purpose",
+  title: "Docker, Nginx and Kubernetes fix guides",
   description:
     "Kubernetes, Docker and Nginx fix guides, a Gateway API runbook, Apple signing and notarization, a free Play Store guide. Real lab errors, lab included.",
   alternates: { canonical: `${SITE.url}/shop` },
@@ -78,6 +79,8 @@ export default function Shop() {
               >
                 <img
                   src={p.img}
+                  srcSet={srcSet(p.img, 480, 960)}
+                  sizes={p.best ? "(max-width: 700px) 100vw, 960px" : "(max-width: 700px) 100vw, 400px"}
                   alt={`Cover of ${p.name}`}
                   width={960}
                   height={540}
