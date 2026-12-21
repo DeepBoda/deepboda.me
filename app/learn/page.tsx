@@ -150,7 +150,7 @@ export default function Learn() {
               <a href={p.go} className="lr-mode">
                 <span className="lr-mode-top">
                   <span className="lr-mode-name mono">{p.mode}</span>
-                  <span className="lr-mode-pips" aria-label={`${p.pips} of 3`}>
+                  <span className="lr-mode-pips" role="img" aria-label={`${p.pips} of 3`}>
                     {[1, 2, 3].map((k) => <i key={k} data-on={k <= p.pips ? "1" : "0"} />)}
                   </span>
                 </span>

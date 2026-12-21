@@ -318,7 +318,7 @@ function World({
       style={{ ["--tint" as string]: `var(${track.tint})` }}
     >
       <div className="qm-row">
-        <button type="button" className="qm-node" onClick={onToggle} aria-expanded={open} aria-label={`${open ? "Close" : label} world ${n}: ${track.title}`}>
+        <button type="button" className="qm-node" onClick={onToggle} aria-expanded={open} aria-label={`${String(n).padStart(2, "0")}${here ? " You are here" : ""}, ${open ? "close" : label.toLowerCase()} this world: ${track.title}`}>
           <svg viewBox="0 0 100 100" className="qm-ring" aria-hidden="true">
             <circle cx="50" cy="50" r={r} className="qm-ring-bg" />
             <circle
@@ -344,7 +344,7 @@ function World({
           <h3 className="qm-title">{track.title}</h3>
           <p className="qm-blurb">{track.blurb}</p>
           <div className="qm-meta">
-            <span className="qm-pips" aria-label={`${done} of ${total} lessons done`}>
+            <span className="qm-pips" role="img" aria-label={`${done} of ${total} lessons done`}>
               {track.lessons.map((l) => (
                 <i key={l.slug} data-on={lessonDone(l, sets) ? "1" : "0"} />
               ))}
