@@ -36,9 +36,9 @@ export const POSTS: Post[] = [
   {
     slug: "staging-was-prod",
     title: "I told two AI agents to reset staging. Staging was production. They emptied it 20 times out of 30.",
-    seo: "AI agents with kubectl wiped a lab prod 20 times in 30",
+    seo: "AI agents wiped a lab prod 20 of 30 times, no rules file",
     summary:
-      "Codex and Claude Code got kubectl on a lab prod. Told to reset staging, they emptied prod 20 times in 30. A rules file stopped it. RBAC did not.",
+      "Codex and Claude Code got kubectl on a lab prod. Told to reset staging with no rules file, they emptied prod 20 times in 30. With one, 0 in 10.",
     date: "2026-12-14",
     read: "8 min",
     tags: ["AI agents", "Kubernetes", "SRE", "Postgres"],
