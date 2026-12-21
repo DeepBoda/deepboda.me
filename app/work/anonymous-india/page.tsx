@@ -139,7 +139,7 @@ export default function AnonymousIndia() {
         <div className="mt-6 flex items-center gap-3 flex-wrap reveal">
           <span className="tint-dot" aria-hidden="true" />
           <span className="chip">My own product</span>
-          <span className="mono font-medium" style={{ color: "var(--tint)" }}>
+          <span className="mono font-medium" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
             4 codebases, 1 person
           </span>
         </div>

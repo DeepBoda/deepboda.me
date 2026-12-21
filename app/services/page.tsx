@@ -251,7 +251,7 @@ export default function Services() {
                 <h3 className="h4">{a.t}</h3>
               </div>
               <p className="mt-4 t-body text-[var(--mid)] leading-relaxed flex-1">{a.b}</p>
-              <a href={a.href} className="link-u mt-5 self-start t-sm font-medium" style={{ color: "var(--tint)" }}>
+              <a href={a.href} className="link-u mt-5 self-start t-sm font-medium" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                 {a.cta} →
               </a>
               {"alt" in a && a.alt && (
@@ -299,7 +299,7 @@ export default function Services() {
                     <span className="tint-dot" aria-hidden="true" />
                     <span className="mono t-xs text-[var(--faint)]">{c.n}</span>
                     <h3 className="h4">{c.t}</h3>
-                    <span className="mono t-xs" style={{ color: "var(--tint)" }}>
+                    <span className="mono t-xs" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                       {c.proof}
                     </span>
                   </div>

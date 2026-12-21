@@ -103,7 +103,7 @@ export default function WorkPage() {
                     {w.scale && (
                       <span
                         className="mono font-medium"
-                        style={{ color: "var(--tint)" }}
+                        style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}
                       >
                         {w.scale}
                       </span>
@@ -133,7 +133,7 @@ export default function WorkPage() {
                       <Link
                         href={w.caseStudy}
                         className="hit mono t-xs link-u"
-                        style={{ color: "var(--tint)" }}
+                        style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}
                       >
                         Read the full case study
                       </Link>

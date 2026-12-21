@@ -212,7 +212,7 @@ export default function Experience() {
                 <div>
                   <p
                     className="mono t-md font-medium"
-                    style={{ color: "var(--tint)" }}
+                    style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}
                   >
                     {p.year}
                   </p>

@@ -95,7 +95,7 @@ export default function WritingIndex() {
             <div className="pad-lg flex flex-col justify-center">
               <div className="flex items-center gap-3">
                 <span className="tint-dot" aria-hidden="true" />
-                <span className="eyebrow" style={{ color: "var(--tint)" }}>
+                <span className="eyebrow" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                   Latest
                 </span>
               </div>

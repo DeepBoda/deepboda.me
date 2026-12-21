@@ -28,7 +28,7 @@ export default function NextUp() {
           >
             <div className="flex items-center gap-3">
               <span className="tint-dot" aria-hidden="true" />
-              <span className="eyebrow" style={{ color: "var(--tint)" }}>
+              <span className="eyebrow" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                 Work
               </span>
               <Arrow />
@@ -60,7 +60,7 @@ export default function NextUp() {
           >
             <div className="flex items-center gap-3">
               <span className="tint-dot" aria-hidden="true" />
-              <span className="eyebrow" style={{ color: "var(--tint)" }}>
+              <span className="eyebrow" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                 Writing
               </span>
               <Arrow />
@@ -82,7 +82,7 @@ export default function NextUp() {
           >
             <div className="flex items-center gap-3">
               <span className="tint-dot" aria-hidden="true" />
-              <span className="eyebrow" style={{ color: "var(--tint)" }}>
+              <span className="eyebrow" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                 Services
               </span>
               <Arrow />
@@ -103,7 +103,7 @@ export default function NextUp() {
           >
             <div className="flex items-center gap-3">
               <span className="tint-dot" aria-hidden="true" />
-              <span className="eyebrow" style={{ color: "var(--tint)" }}>
+              <span className="eyebrow" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                 Tools I use
               </span>
               <Arrow />
@@ -124,7 +124,7 @@ export default function NextUp() {
           >
             <div className="flex items-center gap-3">
               <span className="tint-dot" aria-hidden="true" />
-              <span className="eyebrow" style={{ color: "var(--tint)" }}>
+              <span className="eyebrow" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                 How it&apos;s built
               </span>
               <Arrow />
@@ -145,7 +145,7 @@ export default function NextUp() {
           >
             <div className="flex items-center gap-3">
               <span className="tint-dot" aria-hidden="true" />
-              <span className="eyebrow" style={{ color: "var(--tint)" }}>
+              <span className="eyebrow" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                 Shop
               </span>
               <Arrow />
@@ -165,7 +165,7 @@ export default function NextUp() {
           >
             <div className="flex items-center gap-3">
               <span className="tint-dot" aria-hidden="true" />
-              <span className="eyebrow" style={{ color: "var(--tint)" }}>
+              <span className="eyebrow" style={{ color: "color-mix(in oklab, var(--tint) 70%, var(--ink))" }}>
                 Reach me
               </span>
             </div>
