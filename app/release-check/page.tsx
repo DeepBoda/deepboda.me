@@ -265,6 +265,7 @@ export default function ReleaseCheck() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/writing/fix-16kb-flutter" className="btn">Check and fix an Android app</Link>
             <Link href="/writing/developer-id-1-feb-2027" className="btn">Check a Mac app</Link>
+            <Link href="/shop/flutter-16kb-fix" className="btn">Scripts for the Android fix, $12</Link>
             <a href="#check" className="btn-primary">Ask me to do it</a>
           </div>
         </div>

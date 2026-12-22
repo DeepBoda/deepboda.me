@@ -75,6 +75,21 @@ export const SHOP: ShopItem[] = [
     tint: "var(--l3)",
   },
   {
+    id: "kb16",
+    name: "Flutter 16 KB Fix Kit",
+    what: "From 1 Feb 2027 Play blocks updates without 16 KB support. Four scripts that find the old libraries and the plugin behind each, the fixes that worked, and a CI step so they don't come back.",
+    found: [
+      "The build passed and the app opened. 10 of 12 arm64 libraries were 4 KB",
+      "\"Just set NDK 28\" fixed 2 of the 10",
+      "7 of the 10 old libraries also failed Google's RELRO check",
+    ],
+    price: "$12",
+    pages: "10 pages + 4 scripts",
+    buy: `${STORE}/l/flutter-16kb-fix`,
+    img: "/shop/kb16.webp",
+    tint: "var(--l6)",
+  },
+  {
     id: "apple",
     name: "Apple Release: Signed, Notarized, Shipped",
     what: "iOS release, macOS notarization, and the certificates behind both. Apple's original Developer ID certificate authority expires on 1 Feb 2027.",

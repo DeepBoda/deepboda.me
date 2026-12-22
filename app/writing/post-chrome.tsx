@@ -115,6 +115,13 @@ const PAGE: Record<string, { file: string; title: string }> = {
   nginx: { file: "nginx-4", title: "the 502 page" },
   play: { file: "play-5", title: "the four checks before you upload" },
   apple: { file: "apple-2", title: "which certificate you need" },
+  kb16: { file: "kb16-6", title: "what each fix really fixed" },
+};
+
+/* posts that have their own kit, before the tag rule */
+const BY_SLUG: Record<string, string> = {
+  "fix-16kb-flutter": "kb16",
+  "zipalign-16kb-said-ok": "kb16",
 };
 
 export function ShopNudge() {
@@ -122,7 +129,7 @@ export function ShopNudge() {
   const post = sortedPosts().find((p) => `/writing/${p.slug}` === path);
   if (!post) return null;
   /* the post's first tag that has a guide wins, so an Nginx post tagged Docker gets Nginx */
-  const match = post.tags.map((t) => NUDGE[t]).find(Boolean);
+  const match = BY_SLUG[post.slug] ?? post.tags.map((t) => NUDGE[t]).find(Boolean);
   const id = match ?? "linux";
   const item = SHOP.find((s) => s.id === id);
   if (!item) return null;

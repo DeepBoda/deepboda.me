@@ -32,6 +32,12 @@ export const PEEKS: Record<string, Peek[]> = {
     { file: "gateway-4", title: "The scoreboard, 16 checks", note: "what broke" },
     { file: "gateway-6", title: "A 3 second timeout became 50", note: "one finding" },
   ],
+  kb16: [
+    { file: "kb16-3", title: "Run the check. What did it say?", note: "start here" },
+    { file: "kb16-5", title: "Ten names, three plugins", note: "who brought it" },
+    { file: "kb16-6", title: "What each fix really fixed", note: "real output" },
+    { file: "kb16-7", title: "RELRO, the check most posts skip", note: "another check" },
+  ],
   apple: [
     { file: "apple-2", title: "Where is your app going? That picks the certificate.", note: "start here" },
     { file: "apple-5", title: "iOS: archive, export, upload. What it said", note: "a chart" },
