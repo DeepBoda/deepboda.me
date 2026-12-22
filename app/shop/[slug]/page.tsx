@@ -160,7 +160,7 @@ export default async function ShopItemPage({
         </div>
         {free ? null : (
           <p className="mt-4 t-sm text-[var(--mid)] reveal">
-            You get the PDF and the lab files. Download right after you pay. Updates are free.
+            You get the PDF and the lab files. Download right after you pay. Updates are free. It's a download you keep, so there are no refunds. Read the real pages below first.
           </p>
         )}
         {d.next ? (
