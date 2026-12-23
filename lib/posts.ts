@@ -249,9 +249,9 @@ export const POSTS: Post[] = [
   {
     slug: "docker-image-1-88-gb",
     title: "Same Express app. 1.88 GB, then 244 MB.",
-    seo: "Docker image too big? One Node app, 1.88 GB to 244 MB",
+    seo: "Docker image 1.88 GB? I cut the same Node app to 244 MB",
     summary:
-      "One small app built 7 ways. The base image, a missing .dockerignore and dev tools in production, each measured. 158 MB of the final image is Node itself.",
+      "Same Node app, 7 builds: 1.88 GB on node:22 with no .dockerignore, 1.70 GB with one, 315 MB on alpine, 244 MB multi-stage. What each change saved.",
     date: "2026-12-05",
     updated: "2026-12-21",
     read: "4 min",
@@ -264,9 +264,9 @@ export const POSTS: Post[] = [
   {
     slug: "developer-id-1-feb-2027",
     title: "Old Developer ID certificates die on 1 Feb 2027. Here's how to check yours.",
-    seo: "Developer ID certificate expiring 1 Feb 2027: check yours",
+    seo: "Developer ID cert expires 1 Feb 2027: is your Mac app OK?",
     summary:
-      "Apple's old Developer ID authority expires 1 Feb 2027, and codesign shows the same name for old and G2. Two checks: apps you shipped, and your CI cert.",
+      "Apple's old Developer ID authority expires 1 Feb 2027, and codesign shows the same name for old and G2. 2 commands: apps you shipped, and your signing cert.",
     date: "2026-12-05",
     read: "5 min",
     tags: ["macOS", "Code signing", "CI/CD", "Apple"],
@@ -381,9 +381,9 @@ export const POSTS: Post[] = [
   {
     slug: "boring-reliability",
     title: "None of it was exciting",
-    seo: "Boring reliability: the dull fixes that really worked",
+    seo: "What is boring reliability? The dull fixes that kept us up",
     summary:
-      "Four and a half years of infrastructure work. The things that really kept systems up were boring, and the exciting ones did nothing.",
+      "Boring reliability is the plain work that keeps a system up: health checks, rollbacks, real alerts, log rotation. My list from 4.5 years, and the one to do today.",
     date: "2026-08-17",
     updated: "2026-12-21",
     read: "4 min",

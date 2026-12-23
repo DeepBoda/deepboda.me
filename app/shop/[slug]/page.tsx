@@ -110,6 +110,11 @@ export default async function ShopItemPage({
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
             seller: { "@id": `${SITE.url}/#person` },
+            hasMerchantReturnPolicy: {
+              "@type": "MerchantReturnPolicy",
+              applicableCountry: ["IN", "US", "GB", "CA", "AU", "DE"],
+              returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+            },
           },
         },
     {

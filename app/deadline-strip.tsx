@@ -23,6 +23,7 @@ export default function DeadlineStrip() {
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link href="/release-check" className="btn-primary" data-ev="release_check_home">See if you need it</Link>
             <Link href="/writing/fix-16kb-flutter" className="btn">Fix it yourself, free</Link>
+            <Link href="/shop/flutter-16kb-fix" className="hit link-u t-sm text-[var(--mid)]" data-ev="kit16_home">Or get my scripts, $12</Link>
           </div>
         </div>
       </div>
