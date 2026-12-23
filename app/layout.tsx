@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif, Caveat } from "next/font/google";
+import localFont from "next/font/local";
 import TrackClicks from "./track-clicks";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { SITE } from "@/lib/content";
@@ -13,16 +13,17 @@ import RouteProgress from "./route-progress";
 import { DoodleDefs } from "./doodles";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
+/* Fonts live in app/fonts so the build never has to download them. */
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
   display: "swap",
   variable: "--font-inter",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
 });
 
 /* One serif italic, used only for accent words in the hero. */
-const serif = Instrument_Serif({
-  subsets: ["latin"],
+const serif = localFont({
+  src: "./fonts/instrument-serif-italic-latin.woff2",
   display: "swap",
   variable: "--font-serif",
   weight: "400",
@@ -30,11 +31,11 @@ const serif = Instrument_Serif({
 });
 
 /* Handwriting for the doodle notes only. Not preloaded: it is never above the fold. */
-const hand = Caveat({
-  subsets: ["latin"],
+const hand = localFont({
+  src: "./fonts/caveat-latin.woff2",
   display: "swap",
   variable: "--font-hand",
-  weight: ["500", "700"],
+  weight: "500 700",
   preload: false,
 });
 
