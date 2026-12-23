@@ -1,0 +1,112 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("docker-stop-npm-start-sigterm"),
+  description: postBySlug("docker-stop-npm-start-sigterm").summary,
+  alternates: { canonical: "https://deepboda.in/writing/docker-stop-npm-start-sigterm" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/docker-stop-npm-start-sigterm",
+    title: postBySlug("docker-stop-npm-start-sigterm").title,
+    description: postBySlug("docker-stop-npm-start-sigterm").summary,
+    images: ["/og/docker-stop-npm-start-sigterm.png"],
+  },
+};
+
+<ArticleHeader slug="docker-stop-npm-start-sigterm" />
+
+Short answer: on `node:24-slim`, `CMD ["npm", "start"]` never got the stop signal to my app. `docker stop` still looked fine. It was done in 0.7 seconds. But my shutdown code never ran, and the container exited with 1. On `node:24-alpine` the exact same setup worked. The fix that worked on both: start node yourself, `CMD ["node", "server.js"]`.
+
+I ran every case 3 times on 21 Dec, and 3 more times today. Same exit codes both days.
+
+## The setup
+
+A tiny Node server that prints a line when it gets SIGTERM, then closes:
+
+```js
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received');
+  s.close(() => process.exit(0));
+});
+```
+
+`package.json` has `"start": "node handler.js"`. Node 24.24.0, npm 11.21.3, Docker 29.9.2. Then `docker stop`, and I looked at three things: how long it took, the exit code, and whether the app printed `SIGTERM received`.
+
+## What I got
+
+| Start | Image | Stop took | Exit | App got it |
+| --- | --- | --- | --- | --- |
+| `npm start` | alpine | 0.13 to 0.15 s | 0 | yes |
+| `npm start` | slim | 0.67 to 0.72 s | 1 | **no** |
+| `node` | both | 0.10 to 0.15 s | 0 | yes |
+| `node`, no handler | both | 10.2 to 10.4 s | 137 | no |
+| `npm start` + `exec` | slim | 0.14 to 0.16 s | 0 | yes |
+
+Times are from today's run. 21 Dec gave the same exit codes and similar times.
+
+The slim row is the bad one, and it's easy to miss. Nothing hangs. There's no 10 second wait. It just looks like a quick stop.
+
+## Why does it say npm error signal SIGTERM?
+
+On slim:
+
+```
+listening
+npm error path /app
+npm error command failed
+npm error signal SIGTERM
+npm error command sh -c node handler.js
+```
+
+No `SIGTERM received`. My close code, the part that's meant to finish open requests, never ran.
+
+On alpine:
+
+```
+listening
+SIGTERM received
+```
+
+## Why: one extra sh
+
+npm runs your script through `sh -c`. Here's what was running inside each container:
+
+```
+alpine: 1: npm start | 19: node handler.js
+slim:   1: npm start | 19: sh -c node handler.js | 20: node handler.js
+```
+
+On alpine, `/bin/sh` is BusyBox. It hands its spot over to node, so no shell is left in the middle. On slim, `/bin/sh` is dash, and it stays in the middle.
+
+So on slim, npm did pass the signal on, to its child. That child was `sh`. The shell died from it (that's the `npm error signal SIGTERM` line) and node never heard a thing.
+
+A lot of posts say "npm doesn't forward signals". In my runs npm forwarded it every time. The shell in between is where it got lost.
+
+A script like `"echo starting && node handler.js"` acted the same way: fine on alpine, lost on slim.
+
+## How to fix graceful shutdown with npm start
+
+`handler.js` was my lab file. `server.js` below stands for yours.
+
+1. **Start node yourself.** `CMD ["node", "server.js"]`. 0.10 to 0.15 s and exit 0 in every run, on both images.
+2. **If you want to keep npm, add `exec`.** `"start": "exec node server.js"`. On slim that took it from exit 1 to exit 0, and the app got the signal. It works after `&&` too: `"echo starting && exec node server.js"`.
+3. **Handle SIGTERM in your app.** With no handler, node running as process 1 just ignored it. Docker waited the full 10 seconds and killed it, exit 137, in all 6 runs today.
+
+## Check your own container
+
+The slim image has no `ps`, so read `/proc` instead:
+
+```
+docker exec <container> sh -c 'for p in /proc/[0-9]*; do echo "${p#/proc/}: $(tr "\0" " " < $p/cmdline)"; done'
+```
+
+If you see `sh -c` between npm and node, that's where your signal gets lost. Then stop it and look:
+
+```
+time docker stop <container>
+docker logs <container> | tail -5
+docker inspect -f '{{.State.ExitCode}}' <container>
+```
+
+Quick stop, exit 1, and no shutdown line in the logs is the slim case above. Kubernetes sends the same SIGTERM when it deletes a pod or replaces it in a rollout, so the same fix applies there. If you get some other exit code, [here's what the common ones mean](/writing/docker-exit-code-127).

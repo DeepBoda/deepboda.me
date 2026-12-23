@@ -20,6 +20,20 @@ export type Post = {
  */
 export const POSTS: Post[] = [
   {
+    slug: "docker-stop-npm-start-sigterm",
+    title: "docker stop took 0.7 seconds. My app never got the signal.",
+    seo: "npm start in Docker: SIGTERM never reached my Node app",
+    summary:
+      "On node:24-slim, npm start lost SIGTERM: a quick docker stop, exit 1, and my shutdown code never ran. Alpine was fine. Why, 3 runs each, and the fix.",
+    date: "2026-12-23",
+    read: "4 min",
+    tags: ["Docker", "Node.js", "Debugging"],
+    related: ["docker-exit-code-127", "crashloop-says-running", "docker-image-1-88-gb"],
+    image: "/writing/cards/docker-stop-npm-start-sigterm.webp",
+    imageAlt:
+      "A relay race in two lanes. On alpine, npm hands the SIGTERM baton straight to node and it is stamped exit 0. On slim, an extra runner called sh drops the baton, node never gets it, and it is stamped exit 1.",
+  },
+  {
     slug: "nginx-timeout-shorter-than-configured",
     title: "I raised the nginx timeout. It still gave up early.",
     seo: "nginx 504 after raising proxy_read_timeout: 4 reasons",
