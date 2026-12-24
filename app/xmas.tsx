@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { SALE, salePrice } from "@/lib/sale";
 import { Countdown, CopyCode, Garland } from "./xmas-live";
+import { CarolsButton } from "./xmas-music";
 
 /* small deterministic random, so server and browser draw the same snow */
 function rng(seed: number) {
@@ -174,6 +175,7 @@ export function ShopSale() {
             <a href="#guides" className="xm-go">
               Pick a guide<span aria-hidden="true"> ↓</span>
             </a>
+            <CarolsButton />
           </div>
           <p className="xm-fine">
             Pay by card, PayPal or UPI. Checkout shows the price in your own currency. Ends {SALE.endText}.

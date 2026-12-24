@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { SALE } from "@/lib/sale";
+import { playChime } from "./xmas-music";
 
 const COLORS = ["#ff4757", "#ffc53d", "#2ee08a", "#5ab0ff"];
 const N = 16;
@@ -21,7 +22,11 @@ const WIRE = Array.from({ length: 8 }, (_, k) => `M${125 * k} 10 Q${125 * k + 62
 
 export function Garland() {
   const [fixed, setFixed] = useState(false);
-  const fix = () => setFixed(true);
+  const fix = () => {
+    if (fixed) return;
+    setFixed(true);
+    playChime();
+  };
   return (
     <div className={`xm-garland${fixed ? " is-fixed" : ""}`}>
       <svg viewBox="0 0 1000 78" preserveAspectRatio="xMidYMin slice" aria-hidden={fixed ? "true" : undefined}>
