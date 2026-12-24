@@ -13,6 +13,8 @@ export type ShopItem = {
   img: string;
   tint: string;
   best?: boolean;
+  /* a second Gumroad option on the same product, e.g. a team license */
+  team?: { label: string; price: string; buy: string };
   /* Free guides are downloaded straight from this site, no email asked.
      buy is "" when a free guide has no Gumroad listing. */
   files?: { label: string; href: string; size: string }[];
@@ -21,6 +23,26 @@ export type ShopItem = {
 export const STORE = "https://deepboda.gumroad.com";
 
 export const SHOP: ShopItem[] = [
+  {
+    id: "everything",
+    name: "DevOps A to Z: the Everything Pack",
+    what: "All 9 guides, every lab and 5 one-page cheat sheets in one download. Kubernetes, Docker, Nginx, Gateway API, Linux, Apple, Play and the Flutter 16 KB kit. $87 if you buy the paid ones one by one.",
+    found: [
+      "9 PDFs, every lab folder, 5 cheat sheets, one START-HERE file",
+      "Team option: everyone at one company, up to 10 people",
+    ],
+    price: "$49",
+    pages: "9 guides + labs",
+    buy: `${STORE}/l/devops-a-to-z?option=0rS_Z238ICwN3uDRhb9ZIQ%3D%3D`,
+    team: {
+      label: "Team license, up to 10 people",
+      price: "$149",
+      buy: `${STORE}/l/devops-a-to-z?option=cT7pS0tJzIyLJYHaaWszlw%3D%3D`,
+    },
+    img: "/shop/everything.webp",
+    tint: "var(--l4)",
+    best: true,
+  },
   {
     id: "bundle",
     name: "DevOps Fix Bundle: all four, one download",
@@ -34,7 +56,6 @@ export const SHOP: ShopItem[] = [
     buy: `${STORE}/l/devops-break-fix-bundle`,
     img: "/shop/bundle.webp",
     tint: "var(--l1)",
-    best: true,
   },
   {
     id: "play",

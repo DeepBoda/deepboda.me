@@ -158,6 +158,11 @@ export function ShopSale() {
             already on at checkout. The free guides stay free.
           </p>
           <Countdown />
+          <Link href="/shop/devops-a-to-z" className="xm-deal" data-ev="sale_everything">
+            <span className="xm-deal-k">New · Everything Pack</span>
+            <span className="xm-deal-h">All 9 guides, every lab, 5 cheat sheets</span>
+            <span className="xm-deal-p"><s>$49</s> <b>$19.60</b> <small>Team of 10: <s>$149</s> $59.60</small></span>
+          </Link>
           <div className="xm-row">
             <CopyCode />
             <a href="#guides" className="xm-go">
@@ -165,8 +170,7 @@ export function ShopSale() {
             </a>
           </div>
           <p className="xm-fine">
-            The DevOps bundle is $15.60 now, all four guides and labs. In India Gumroad
-            shows rupees: ₹1,116 becomes ₹446. Ends {SALE.endText}.
+            In India Gumroad shows rupees: ₹1,116 becomes ₹446. Ends {SALE.endText}.
           </p>
         </div>
         <Tree />
@@ -176,8 +180,9 @@ export function ShopSale() {
 }
 
 /* the smaller box on each paid guide page */
-export function GuideSale({ price }: { price: string }) {
+export function GuideSale({ price, team }: { price: string; team?: string }) {
   const sp = salePrice(price);
+  const tp = team ? salePrice(team) : null;
   if (!sp) return null;
   return (
     <div className="xm-box sale-on">
@@ -188,6 +193,11 @@ export function GuideSale({ price }: { price: string }) {
         <p className="xm-box-h">
           <s>{price}</s> <b>{sp}</b> <span>{SALE.off}% off, already applied on Gumroad</span>
         </p>
+        {tp ? (
+          <p className="xm-box-t">
+            Team, up to 10 people: <s>{team}</s> <b>{tp}</b>
+          </p>
+        ) : null}
         <Countdown />
       </div>
     </div>

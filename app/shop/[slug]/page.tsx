@@ -20,6 +20,8 @@ const READ_TAGS: Record<string, string[]> = {
   play: ["Flutter", "Android"],
   apple: ["Apple"],
   bundle: ["Kubernetes", "Docker", "Nginx"],
+  everything: ["Kubernetes", "Docker", "Nginx", "Linux", "Flutter"],
+  kb16: ["Flutter", "Android"],
 };
 
 function Downloads({ files }: { files: { label: string; href: string; size: string }[] }) {
@@ -104,7 +106,7 @@ export default async function ShopItemPage({
           "@type": "Product",
           sku: slug,
           brand: { "@type": "Brand", name: SITE.name },
-          offers: {
+          offers: [{
             "@type": "Offer",
             url,
             price: item.price.replace("$", ""),
@@ -117,6 +119,17 @@ export default async function ShopItemPage({
               returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
             },
           },
+          ...(item.team
+            ? [{
+                "@type": "Offer",
+                name: item.team.label,
+                url,
+                price: item.team.price.replace("$", ""),
+                priceCurrency: "USD",
+                availability: "https://schema.org/InStock",
+                seller: { "@id": `${SITE.url}/#person` },
+              }]
+            : [])],
         },
     {
       "@context": "https://schema.org",
@@ -156,16 +169,21 @@ export default async function ShopItemPage({
           {files ? (
             <Downloads files={files} />
           ) : (
-            <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
-              Buy on Gumroad
+            <a href={item.buy} className="btn-primary" target="_blank" rel="noopener" data-ev="buy_click" data-ev-guide={item.id}>
+              {item.team ? "Buy Personal" : "Buy on Gumroad"}
               <span aria-hidden="true">→</span>
             </a>
           )}
+          {item.team ? (
+            <a href={item.team.buy} className="btn" target="_blank" rel="noopener" data-ev="buy_click" data-ev-guide={`${item.id}_team`}>
+              Team of 10, <Price price={item.team.price} className="" />
+            </a>
+          ) : null}
           <span className="mono t-xs text-[var(--soft)]">
             {free ? d.note : "Cards, PayPal and UPI · lower price in India"}
           </span>
         </div>
-        {free ? null : <GuideSale price={item.price} />}
+        {free ? null : <GuideSale price={item.price} team={item.team?.price} />}
         {free ? null : (
           <p className="mt-4 t-sm text-[var(--mid)] reveal">
             You get the PDF and the lab files. Download right after you pay. Updates are free. It's a download you keep, so there are no refunds. Read the real pages below first.
@@ -249,6 +267,11 @@ export default async function ShopItemPage({
               <span aria-hidden="true">→</span>
             </a>
           )}
+          {item.team ? (
+            <a href={item.team.buy} className="btn" target="_blank" rel="noopener">
+              Team, up to 10 people: <Price price={item.team.price} className="" />
+            </a>
+          ) : null}
           <Link href="/shop" className="btn">All guides</Link>
         </div>
 

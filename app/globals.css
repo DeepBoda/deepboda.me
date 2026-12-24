@@ -3813,3 +3813,21 @@ html[data-sale="on"] .shop-card { position: relative; }
 .btn-primary .xm-price s, .btn .xm-price s { color: inherit; opacity: .6; font-size: .9em; }
 .btn-primary .xm-price b, .btn .xm-price b { color: inherit; }
 .xm-box .xm-eyebrow { padding-right: 64px; }
+/* the Everything Pack card inside the /shop sale panel */
+.xm-deal {
+  display: grid; gap: 4px; margin-top: 20px; max-width: 460px; padding: 14px 18px; border-radius: 16px;
+  background: rgba(255, 197, 61, .1); border: 1.5px solid rgba(255, 197, 61, .55); color: #fff;
+  transition: transform .2s, background .2s;
+}
+.xm-deal:hover { background: rgba(255, 197, 61, .18); transform: translateY(-2px); }
+.xm-deal-k { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: #ffc53d; }
+.xm-deal-h { font-weight: 700; font-size: 1.0625rem; }
+.xm-deal-p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.xm-deal-p s { color: #bfb4a6; }
+.xm-deal-p b { font-size: 1.5rem; color: #fff; letter-spacing: -.02em; }
+.xm-deal-p small { font-size: .8125rem; color: #e6ddd0; }
+.xm-box-t { margin-top: 6px; font-size: .9375rem; color: #e6ddd0; }
+.xm-box-t s { color: #bfb4a6; }
+.xm-box-t b { color: #fff; }
+.xm-nudge { color: var(--mid); }
+.xm-nudge b { color: #d6283a; }

@@ -3,11 +3,12 @@ import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
 import { DoodleNote } from "./doodles";
+import { Price } from "./xmas";
 
-/* The guides on the home page: the bundle, the Apple one, and both free ones
+/* The guides on the home page: the Everything Pack, the Apple one, and both free ones
    last, so the "no email" note on desktop points at a free one.
    Covers and prices come straight from lib/shop.ts so they never drift. */
-const PICK = ["bundle", "apple", "sampler", "play"];
+const PICK = ["everything", "apple", "sampler", "play"];
 
 export default function GuidesStrip() {
   const items = PICK.map((id) => SHOP.find((s) => s.id === id)).filter(
@@ -42,9 +43,9 @@ export default function GuidesStrip() {
                 <Link href={slug ? `/shop/${slug}` : "/shop"} className="guide-card tile">
                   {/* the cover as a printed guide on a desk: two sheets under
                       it, tilted in 3D, it straightens up when you hover */}
-                  <span className={s.id === "bundle" ? "guide-stage is-bundle" : "guide-stage"}>
+                  <span className={s.id === "everything" ? "guide-stage is-bundle" : "guide-stage"}>
                     <span className="guide-stack">
-                      {s.id === "bundle" && <span className="guide-sheet s3" />}
+                      {s.id === "everything" && <span className="guide-sheet s3" />}
                       <span className="guide-sheet s2" />
                       <span className="guide-sheet s1" />
                       <img
@@ -62,9 +63,7 @@ export default function GuidesStrip() {
                   </span>
                   <span className="guide-meta">
                     <span className="guide-name">{s.name}</span>
-                    <span className={s.price === "Free" ? "guide-price is-free" : "guide-price"}>
-                      {s.price}
-                    </span>
+                    <Price price={s.price} className={s.price === "Free" ? "guide-price is-free" : "guide-price"} />
                   </span>
                   <span className="mono t-xs text-[var(--faint)]">{s.pages}</span>
                 </Link>
@@ -75,7 +74,7 @@ export default function GuidesStrip() {
 
         <p className="mt-7 reveal">
           <Link href="/shop" className="btn">
-            All {SHOP.length} guides
+            All {SHOP.filter((g) => g.id !== "everything" && g.id !== "bundle").length} guides
             <span aria-hidden="true">&rarr;</span>
           </Link>
         </p>

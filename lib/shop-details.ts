@@ -21,6 +21,49 @@ export type ShopDetail = {
 };
 
 export const DETAILS: Record<string, ShopDetail> = {
+  everything: {
+    slug: "devops-a-to-z",
+    title: "DevOps A to Z: the Everything Pack, all 9 guides and every lab",
+    seoTitle: "DevOps A to Z: every guide and lab, one download",
+    seoDesc: "Kubernetes, Docker, Nginx, Gateway API, Linux, Apple, Play and Flutter 16 KB: 9 guides, every lab, 5 cheat sheets. Personal or a team license for up to 10 people.",
+    intro: [
+      "Every guide and every lab I've made, in one download. Bought one by one, the paid guides in here cost $87.",
+      "Each one comes from me breaking the thing on purpose and copying what the screen said. Take the Personal one for yourself, or the Team one so everyone at your company can use it.",
+    ],
+    inside: [
+      "Kubernetes Fix Guide: 25 pages, 10 charts, the kind lab",
+      "Docker Fix Guide: 25 pages, 9 charts, copy-paste Dockerfile and compose.yml",
+      "Nginx Fix Guide: 25 pages, 9 charts, an error.log decoder",
+      "Ingress NGINX to Gateway API runbook: 14 pages, 16 before and after checks",
+      "Apple Release: certificates, iOS release, macOS signing and notarization",
+      "Flutter 16 KB Fix Kit: 10 pages, 4 scripts, the lab app, a CI step",
+      "Linux A to Z, Play Store Release: Signed Right, and the Kubernetes sampler",
+      "5 one-page cheat sheets: Docker commands, 14 kubectl commands, the nginx error log, which page for which error, CrashLoopBackOff",
+    ],
+    measured: [
+      "OOM kills never showed up in Events",
+      "docker stop waited 3.2 s, not the 10 s every blog says",
+      "ingress2gateway dropped basic auth and still exited 0",
+      "\"Just set NDK 28\" fixed 2 of the 10 old 16 KB libraries",
+      "macOS refused the .p12 that OpenSSL 3 exports by default",
+      "\"No space left\" on a disk that was 1% full",
+    ],
+    tested: "Kubernetes v1.37.0, Docker Engine 29.9.2, nginx 1.27.5, Envoy Gateway v1.9.2, Ubuntu 24.04, Flutter 3.41.2, Xcode 27.2",
+    forWho: "Anyone learning DevOps or getting ready for interviews, the one person who gets paged at a small company, and teams that want one shared set of fix guides.",
+    demo: {
+      title: "START-HERE.txt, from the zip",
+      code: `Where to start
+
+  New to servers?          05-linux-a-to-z, then 02-docker
+  Something is down now?   00-one-page-cheat-sheets, find your error
+  Running Kubernetes?      01-kubernetes, then 04-gateway-api-runbook
+  Site gives 502 or 504?   03-nginx
+  Shipping a mobile app?   07-play-store-release, 08-flutter-16kb-fix-kit,
+                           06-apple-release`,
+      after: "Ten folders, one per guide plus the cheat sheets. Each folder has its own README with what you need to run the lab.",
+    },
+    note: "Team means everyone at one company, up to 10 people, on one receipt.",
+  },
   bundle: {
     slug: "devops-break-fix-bundle",
     title: "DevOps Fix Bundle: Docker, Nginx and Kubernetes errors, plus Ingress NGINX to Gateway API",
