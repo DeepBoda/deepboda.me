@@ -8,7 +8,7 @@ import { pageTitle, sortedPosts } from "@/lib/posts";
 import { PEEKS } from "@/lib/peeks";
 import { srcSet } from "@/lib/srcset";
 import PeekPages from "./peek";
-import { GuideSale, Price, Snow } from "@/app/xmas";
+import { Flight, GiftHero, GuideSale, Price, Snow } from "@/app/xmas";
 
 /* Blog posts that cover the same ground as each guide, shown as a free read. */
 const READ_TAGS: Record<string, string[]> = {
@@ -150,9 +150,11 @@ export default async function ShopItemPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <section
-        className="wrap page-head pb-8 grid-bg glow"
+        className={free ? "wrap page-head pb-8 grid-bg glow" : "wrap page-head pb-8 grid-bg glow sp-gift"}
         style={{ ["--tint" as string]: item.tint }}
       >
+        {free ? null : <Flight kind="head" />}
+        <div className="sp-copy">
         <p className="eyebrow reveal">
           <Link href="/shop" className="hit link-u">Shop</Link>
           <span aria-hidden="true"> / </span>
@@ -180,7 +182,7 @@ export default async function ShopItemPage({
             </a>
           ) : null}
           <span className="mono t-xs text-[var(--soft)]">
-            {free ? d.note : "Cards, PayPal and UPI · lower price in India"}
+            {free ? d.note : "Cards, PayPal and UPI · price shown in your currency"}
           </span>
         </div>
         {free ? null : <GuideSale price={item.price} team={item.team?.price} />}
@@ -203,9 +205,11 @@ export default async function ShopItemPage({
             <a href={item.buy} className="link-u" target="_blank" rel="noopener">It is free there too</a>.
           </p>
         ) : null}
+        </div>
+        {free ? null : <GiftHero img={item.img} name={item.name} />}
       </section>
 
-      <div className="wrap pb-16" style={{ ["--tint" as string]: item.tint }}>
+      <div className={free ? "wrap pb-16" : "wrap pb-16 has-gift"} style={{ ["--tint" as string]: item.tint }}>
         <img
           src={item.img}
           alt={`${item.name} cover`}

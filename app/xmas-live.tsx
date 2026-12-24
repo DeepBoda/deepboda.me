@@ -95,7 +95,7 @@ export function Countdown() {
 }
 
 export function CopyCode() {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(0);
   return (
     <button
       type="button"
@@ -103,13 +103,21 @@ export function CopyCode() {
       data-ev="sale_copy"
       onClick={() => {
         navigator.clipboard?.writeText(SALE.code).then(() => {
-          setDone(true);
-          setTimeout(() => setDone(false), 1800);
+          const id = Date.now();
+          setDone(id);
+          setTimeout(() => setDone((d) => (d === id ? 0 : d)), 1800);
         });
       }}
     >
       <span className="mono">{SALE.code}</span>
       <span className="xm-code-act">{done ? "Copied" : "Copy"}</span>
+      {done ? (
+        <span key={done} className="xm-burst" aria-hidden="true">
+          {Array.from({ length: 10 }, (_, i) => (
+            <i key={i} style={{ ["--a" as string]: `${i * 36}deg`, ["--c" as string]: COLORS[i % 4] }} />
+          ))}
+        </span>
+      ) : null}
     </button>
   );
 }

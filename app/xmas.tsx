@@ -43,6 +43,7 @@ export function Snow({ n = 36, seed = 7, className = "" }: { n?: number; seed?: 
 export function SaleStrip() {
   return (
     <div className="xm-strip sale-on">
+      <Flight kind="strip" />
       <div className="wrap xm-strip-in">
         <span className="xm-dots" aria-hidden="true">
           {COLORS.map((c, i) => (
@@ -50,7 +51,7 @@ export function SaleStrip() {
           ))}
         </span>
         <p>
-          <b>{SALE.name}:</b> every guide is {SALE.off}% off till 26 Dec.{" "}
+          <b>{SALE.name}:</b> {SALE.off}% off every guide, or all 9 for $19.60.{" "}
           <Link href="/shop" className="xm-strip-link" data-ev="sale_strip">
             See the guides<span aria-hidden="true"> →</span>
           </Link>
@@ -147,6 +148,8 @@ export function ShopSale() {
   return (
     <section className="xm-panel sale-on" aria-labelledby="xm-h">
       <Snow n={44} seed={3} className="xm-snow-in" />
+      <Moon />
+      <Flight kind="panel" />
       <Garland />
       <div className="xm-panel-in">
         <div className="xm-copy">
@@ -155,12 +158,13 @@ export function ShopSale() {
             Every guide, <span>{SALE.off}% off.</span>
           </h2>
           <p className="xm-lede">
-            Christmas lands on a Friday this year, so I&apos;m calling it Red Friday.
-            Three days only. Every paid guide is {SALE.off}% off and the code is
-            already on at checkout. The free guides stay free.
+            Christmas is on a Friday this year, so this week is Red Friday.
+            Three days, every paid guide {SALE.off}% off. The code is already on
+            at checkout, nothing to type. Free guides stay free.
           </p>
           <Countdown />
           <Link href="/shop/devops-a-to-z" className="xm-deal" data-ev="sale_everything">
+            <Bow className="xm-deal-bow" />
             <span className="xm-deal-k">New · Everything Pack</span>
             <span className="xm-deal-h">All 9 guides, every lab, 5 cheat sheets</span>
             <span className="xm-deal-p"><s>$49</s> <b>$19.60</b> <small>Team of 10: <s>$149</s> $59.60</small></span>
@@ -172,7 +176,7 @@ export function ShopSale() {
             </a>
           </div>
           <p className="xm-fine">
-            In India Gumroad shows rupees: ₹1,116 becomes ₹446. Ends {SALE.endText}.
+            Pay by card, PayPal or UPI. Checkout shows the price in your own currency. Ends {SALE.endText}.
           </p>
         </div>
         <Tree />
@@ -193,7 +197,7 @@ export function GuideSale({ price, team }: { price: string; team?: string }) {
       <div className="xm-box-in">
         <p className="xm-eyebrow">{SALE.name} · ends {SALE.endText}</p>
         <p className="xm-box-h">
-          <s>{price}</s> <b>{sp}</b> <span>{SALE.off}% off, already applied on Gumroad</span>
+          <s>{price}</s> <b>{sp}</b> <span>{SALE.off}% off, already on at checkout</span>
         </p>
         {tp ? (
           <p className="xm-box-t">
@@ -204,4 +208,138 @@ export function GuideSale({ price, team }: { price: string; team?: string }) {
       </div>
     </div>
   );
+}
+
+/* Santa, his sleigh and three reindeer, flying right. Hand drawn in the
+   same ink as the tree. */
+export function Sleigh() {
+  return (
+    <svg viewBox="0 0 300 96" className="xm-sleigh-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="xm-trail" x1="0" x2="1">
+          <stop offset="0" stopColor="#ffd36a" stopOpacity="0" />
+          <stop offset="1" stopColor="#ffd36a" stopOpacity="0.9" />
+        </linearGradient>
+      </defs>
+      <path d="M-170 80 C-110 72 -50 88 12 78" className="xm-trail" />
+      {[-40, -82, -126].map((x, i) => (
+        <circle key={x} cx={x} cy={i % 2 ? 76 : 82} r={i === 0 ? 2.4 : 1.8} className="xm-spark" style={{ ["--i" as string]: i }} />
+      ))}
+      <g filter="url(#dd-rough)">
+        <path d="M138 46 L176 52 L220 45 L262 37" className="xm-rein" />
+        <path d="M104 40 Q150 54 178 50 M104 40 Q170 42 222 43 M104 40 Q210 34 264 35" className="xm-rein xm-rein-thin" />
+        {[
+          [180, 56, 1],
+          [224, 48, 0.97],
+          [268, 40, 0.94],
+        ].map(([x, y, s], i) => (
+          <g key={i} transform={`translate(${x} ${y}) scale(${s})`} className="xm-deer" style={{ ["--i" as string]: i }}>
+            <g className="xm-legs">
+              <path d="M-11 3 L-22 9 M-8 4 L-19 12 M10 3 L21 6 M8 4 L18 11" />
+            </g>
+            <ellipse rx="15" ry="7" className="xm-deer-b" />
+            <circle cx="-15" cy="-3" r="2.6" fill="#fff" />
+            <path d="M9 -3 Q15 -9 18 -15" className="xm-neck" />
+            <ellipse cx="22" cy="-16" rx="6.5" ry="4.2" transform="rotate(18 22 -16)" className="xm-deer-b" />
+            <circle cx="28" cy="-13.5" r="1.8" fill="#2a1a10" />
+            <path d="M19 -19 L16 -29 M17 -25 L12 -27 M21 -19 L23 -30 M22 -26 L27 -28" className="xm-antler" />
+            <path d="M-2 -6 L-2 7" stroke="#d6283a" strokeWidth="2" />
+            <circle cx="-2" cy="8.5" r="1.9" fill="#ffc53d" />
+          </g>
+        ))}
+        <path d="M22 30 C16 12 30 4 40 8 C50 4 56 16 50 30 Z" fill="#1f6b45" stroke="#0e3a24" strokeWidth="1.4" />
+        <rect x="26" y="5" width="10" height="9" rx="1" fill="#ffc53d" />
+        <path d="M31 5 V14" stroke="#d6283a" strokeWidth="1.6" />
+        <rect x="38" y="1" width="9" height="10" rx="1" fill="#5ab0ff" />
+        <path d="M38 6 H47" stroke="#fff" strokeWidth="1.6" />
+        <path d="M64 52 C62 34 70 26 82 26 C94 26 100 36 100 52 Z" fill="#d6283a" stroke="#7a0f1b" strokeWidth="1.4" />
+        <rect x="64" y="42" width="36" height="5" fill="#1d1d1d" />
+        <rect x="79" y="41" width="6" height="7" rx="1" fill="#ffc53d" />
+        <circle cx="84" cy="20" r="7" fill="#f4c9a8" />
+        <path d="M76 20 C76 33 92 33 92 20 C88 24 80 24 76 20 Z" fill="#fff" stroke="#d9d9d9" strokeWidth="0.8" />
+        <path d="M76 16 C78 4 92 2 100 10 C94 10 92 14 92 16 Z" fill="#d6283a" stroke="#7a0f1b" strokeWidth="1.2" />
+        <rect x="75" y="13" width="18" height="5" rx="2.5" fill="#fff" />
+        <circle cx="101" cy="11" r="3.2" fill="#fff" />
+        <g className="xm-wave">
+          <path d="M94 32 L106 20" stroke="#d6283a" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="107" cy="19" r="3.4" fill="#fff" />
+        </g>
+        <path d="M18 28 C10 44 16 66 42 66 L112 66 C126 66 134 56 138 44 C132 46 126 50 120 52 L58 52 C44 52 36 40 34 28 Z" fill="#c81e33" stroke="#6e0d18" strokeWidth="1.6" />
+        <path d="M44 60 L112 60" stroke="#ffc53d" strokeWidth="1.6" strokeDasharray="5 4" />
+        <path d="M34 66 L30 78 M98 66 L102 78" stroke="#ffc53d" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M6 78 H118 Q138 78 140 62 Q142 54 133 55" fill="none" stroke="#ffc53d" strokeWidth="3.5" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/* the sleigh crossing a box, dropping gifts on the way */
+export function Flight({ kind }: { kind: "panel" | "head" | "strip" }) {
+  return (
+    <div className={`xm-flight xm-flight-${kind} sale-on`} aria-hidden="true">
+      <div className="xm-path">
+        <div className="xm-sleigh">
+          <Sleigh />
+          {kind === "strip"
+            ? null
+            : ["#ff4757", "#5ab0ff", "#2ee08a"].map((c, i) => (
+                <i key={c} className="xm-drop" style={{ ["--c" as string]: c, ["--k" as string]: i }} />
+              ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Bow({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 100 64" className={`xm-bow ${className}`} aria-hidden="true">
+      <path d="M50 30 C34 6 8 6 10 22 C12 36 34 36 50 30 Z" className="xm-bow-l" />
+      <path d="M50 30 C66 6 92 6 90 22 C88 36 66 36 50 30 Z" className="xm-bow-l" />
+      <path d="M46 32 L32 60 L40 56 L44 62 L50 34 Z" className="xm-bow-t" />
+      <path d="M54 32 L68 60 L60 56 L56 62 L50 34 Z" className="xm-bow-t" />
+      <path d="M47 28 C38 16 22 14 19 21 M53 28 C62 16 78 14 81 21" fill="none" stroke="rgba(0,0,0,.18)" strokeWidth="2" />
+      <ellipse cx="50" cy="30" rx="7.5" ry="6.5" className="xm-bow-k" />
+    </svg>
+  );
+}
+
+/* ribbon over a shop card cover, it slides off on hover */
+export function CardRibbon() {
+  return (
+    <span className="xm-cwrap sale-on" aria-hidden="true">
+      <i className="xm-cr-v" />
+      <i className="xm-cr-h" />
+      <Bow className="xm-cr-bow" />
+    </span>
+  );
+}
+
+/* the guide cover as a wrapped present, it unwraps itself once */
+export function GiftHero({ img, name }: { img: string; name: string }) {
+  return (
+    <div className="xm-gh sale-on">
+      <div className="xm-gh-glow" aria-hidden="true" />
+      <div className="xm-gh-3d">
+        <div className="xm-gh-box">
+          <img src={img} alt={`${name} cover`} width={960} height={540} fetchPriority="high" />
+          <i className="xm-rib xm-rib-v" aria-hidden="true" />
+          <i className="xm-rib xm-rib-h" aria-hidden="true" />
+        </div>
+        <Bow className="xm-gh-bow" />
+        <p className="xm-gh-tag" aria-hidden="true">
+          <span>To: you</span>
+          <span>From: Deep</span>
+          <b>{SALE.off}% off inside</b>
+        </p>
+      </div>
+      {["#ff4757", "#2ee08a", "#5ab0ff"].map((c, i) => (
+        <i key={c} className={`xm-float xm-float-${i}`} style={{ ["--c" as string]: c }} aria-hidden="true" />
+      ))}
+    </div>
+  );
+}
+
+export function Moon() {
+  return <i className="xm-moon sale-on" aria-hidden="true" />;
 }

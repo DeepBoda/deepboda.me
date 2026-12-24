@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SHOP, STORE } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
-import { Price, SaleTag, SantaCap, ShopSale, Snow } from "@/app/xmas";
+import { CardRibbon, Price, SaleTag, SantaCap, ShopSale, Snow } from "@/app/xmas";
 
 export const metadata: Metadata = {
   title: "Docker, Nginx and Kubernetes fix guides",
@@ -56,7 +56,7 @@ export default function Shop() {
           the lab comes with it so you can break it yourself.
         </p>
         <p className="mt-6 mono text-[var(--soft)] reveal">
-          Checkout on Gumroad · cards, PayPal and UPI · lower price in India
+          Checkout on Gumroad · cards, PayPal and UPI · price shown in your currency
         </p>
       </section>
 
@@ -72,6 +72,8 @@ export default function Shop() {
               >
                 {p.price !== "Free" ? <SaleTag /> : null}
                 {p.best ? <SantaCap className="sale-on" /> : null}
+                <span className="shop-cover">
+                {p.price !== "Free" ? <CardRibbon /> : null}
                 <img
                   src={p.img}
                   srcSet={srcSet(p.img, 480, 960)}
@@ -84,6 +86,7 @@ export default function Shop() {
                   decoding="async"
                   className="shop-img"
                 />
+                </span>
                 <div className="shop-body">
                   <p className="mono t-xs text-[var(--faint)]">
                     {p.best ? "Best value · " : ""}
