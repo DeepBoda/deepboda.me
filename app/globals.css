@@ -4162,4 +4162,4 @@ html[data-sale="on"] .sp-gift { position: relative; overflow-x: clip; }
   .dl-stamp, .ct-stamp, .ct-postmark { transform: none; }
 }
 /* one signup per page: the footer box steps aside when the page already has one */
-body:has(.post-signup, .ct-signup, .dl-end .su) .ft-signup { display: none; }
+body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { display: none; }

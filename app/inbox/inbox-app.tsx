@@ -68,6 +68,21 @@ export default function InboxApp() {
     );
   }
 
+  const drop = async (id: string, label: string) => {
+    if (!window.confirm(`Remove ${label}? This can't be undone.`)) return;
+    const r = await fetch("/api/inbox", {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    if (r.ok) {
+      setData((d) => d && {
+        messages: d.messages.filter((m) => m.id !== id),
+        subs: d.subs.filter((s) => `sub:${s.email}` !== id),
+      });
+    } else setErr(`Could not remove (${r.status}).`);
+  };
+
   const copyAll = async () => {
     await navigator.clipboard.writeText(data.subs.map((s) => s.email).join(", "));
     setCopied(true);
@@ -77,7 +92,7 @@ export default function InboxApp() {
   return (
     <div className="ib">
       <div className="ib-bar">
-        <span className="mono t-sm">{data.messages.length} messages · {data.subs.length} signups</span>
+        <span className="mono t-sm">{data.messages.length} messages · {data.subs.length} signups{err ? ` · ${err}` : ""}</span>
         <span className="flex gap-2">
           <button className="btn" onClick={() => load(key)} disabled={busy}>{busy ? "Loading" : "Refresh"}</button>
           <button className="btn" onClick={() => { localStorage.removeItem("db-inbox-key"); setData(null); setKey(""); }}>Lock</button>
@@ -101,6 +116,7 @@ export default function InboxApp() {
             >
               Reply to {m.email}
             </a>
+            <button className="btn mt-4 ml-2" onClick={() => drop(m.id, "this message")}>Done, remove</button>
           </li>
         ))}
       </ul>
@@ -114,6 +130,7 @@ export default function InboxApp() {
           <li key={s.email} className="ib-sub">
             <span className="break-all">{s.email}</span>
             <span className="t-xs text-[var(--faint)] mono">{s.source} · {when(s.at)}</span>
+            <button className="link-u t-xs" onClick={() => drop(`sub:${s.email}`, s.email)}>Remove</button>
           </li>
         ))}
       </ul>

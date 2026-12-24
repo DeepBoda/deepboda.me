@@ -1,4 +1,4 @@
-/* GET /api/inbox: Deep's own view of messages and signups. Needs the INBOX_KEY secret. */
+/* /api/inbox: Deep's own view of messages and signups. GET lists, DELETE clears one. Needs the INBOX_KEY secret. */
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -24,10 +24,16 @@ async function all(env, prefix) {
   return keys;
 }
 
-export async function onRequestGet({ request, env }) {
+function locked(request, env) {
   const got = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!env.INBOX_KEY || !same(got, env.INBOX_KEY)) return json({ ok: false, error: "key" }, 401);
   if (!env.INBOX) return json({ ok: false, error: "store" }, 503);
+  return null;
+}
+
+export async function onRequestGet({ request, env }) {
+  const no = locked(request, env);
+  if (no) return no;
 
   const msgKeys = (await all(env, "msg:")).sort((a, b) => (a.name < b.name ? 1 : -1)).slice(0, 200);
   const messages = (
@@ -42,6 +48,20 @@ export async function onRequestGet({ request, env }) {
     .sort((a, b) => (a.at < b.at ? 1 : -1));
 
   return json({ ok: true, messages, subs });
+}
+
+export async function onRequestDelete({ request, env }) {
+  const no = locked(request, env);
+  if (no) return no;
+  let id = "";
+  try {
+    id = String((await request.json()).id || "");
+  } catch {
+    return json({ ok: false, error: "bad" }, 400);
+  }
+  if (!/^(msg|sub):/.test(id) || id.length > 300) return json({ ok: false, error: "bad" }, 400);
+  await env.INBOX.delete(id);
+  return json({ ok: true });
 }
 
 export const onRequest = () => json({ ok: false, error: "method" }, 405);
