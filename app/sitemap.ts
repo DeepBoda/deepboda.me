@@ -27,6 +27,8 @@ function changed(...files: string[]): Date {
 const PAGES: [string, string[]][] = [
   ["", ["app/page.tsx", "lib/content.ts"]],
   ["/hire", ["app/hire"]],
+  ["/contact", ["app/contact", "app/forms.tsx"]],
+  ["/deadlines-2027", ["app/deadlines-2027", "lib/deadlines-2027.ts"]],
   ["/services", ["app/services"]],
   ["/work", ["app/work/page.tsx"]],
   ["/work/anonymous-india", ["app/work/anonymous-india"]],

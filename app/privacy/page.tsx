@@ -5,7 +5,7 @@ import { SITE } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Privacy: what this site knows about you",
   description:
-    "Google Analytics counts visits. Forms open your own email or WhatsApp. Games save on your device. What Gumroad sees when you buy, and how to turn counting off.",
+    "Google Analytics counts visits. Forms store what you send so I can reply. Games save on your device. What Gumroad sees when you buy, and how to turn counting off.",
   alternates: { canonical: `${SITE.url}/privacy` },
 };
 
@@ -23,7 +23,11 @@ const PARTS: { t: string; b: React.ReactNode }[] = [
   },
   {
     t: "The forms on this site",
-    b: "The project form, the checkup and the release check do not send me anything on their own. They write a message and open it in your email or WhatsApp. I only get it if you press send there.",
+    b: "When you press Send on a form here (contact, hire, project brief, release check), what you typed, your email, the page and your country are stored in my Cloudflare account so I can read and answer it. Your IP address is not kept with it: a scrambled copy is used for one hour to stop spam, then deleted. The email and WhatsApp buttons still open your own app instead, and the checkup sends nothing.",
+  },
+  {
+    t: "The email list",
+    b: "If you sign up for new labs, I keep your email and where you signed up. I use it only to send you new labs, guides and deadline changes, a few times a year. Ask and I delete it.",
   },
   {
     t: "Games, lessons and dark mode",
@@ -31,7 +35,7 @@ const PARTS: { t: string; b: React.ReactNode }[] = [
   },
   {
     t: "Free guides",
-    b: "They download straight from this site. No email, no signup.",
+    b: "They download straight from this site. No email, no signup needed.",
   },
   {
     t: "Buying a guide",

@@ -3,6 +3,7 @@ import { SITE } from "@/lib/content";
 import Follow from "../../follow";
 import { ReadingProgress, ReadNext, ShopNudge, LearnNudge } from "../post-chrome";
 import { PostShare } from "../../share";
+import { SignupForm } from "../../forms";
 
 export default function PostLayout({
   children,
@@ -35,6 +36,14 @@ export default function PostLayout({
 
       <PostShare />
 
+      <div className="post-signup mt-8 max-w-[68ch]">
+        <SignupForm
+          source="post-end"
+          title="Get the next lab by email."
+          note="I break things on purpose and write down what the screen said. You get the good ones, a few times a year. Leave any time."
+        />
+      </div>
+
       <LearnNudge />
 
       <Follow className="mt-8 max-w-[68ch]" where="post" />
@@ -50,12 +59,12 @@ export default function PostLayout({
           <span className="text-[var(--ink)] font-medium">{SITE.available}.</span>
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <a
-            href={`mailto:${SITE.email}`}
+          <Link
+            href="/contact"
             className="inline-flex items-center h-10 px-5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium t-sm hover:opacity-90 transition-opacity"
           >
             Get in touch
-          </a>
+          </Link>
           <a
             href={SITE.linkedin}
             target="_blank"

@@ -12,6 +12,7 @@ import CommandPalette from "./command-palette";
 import RouteProgress from "./route-progress";
 import { DoodleDefs } from "./doodles";
 import { SaleStrip } from "./xmas";
+import OfferCard from "./offer-card";
 import { SALE } from "@/lib/sale";
 import "./globals.css";
 
@@ -225,6 +226,7 @@ export default function RootLayout({
         <CommandPalette />
         {children}
         <Footer />
+        <OfferCard />
         <TrackClicks />
       </body>
       {/* GA4. Loads after hydration, so it never delays the first paint.

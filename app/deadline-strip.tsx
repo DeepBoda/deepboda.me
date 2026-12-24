@@ -25,6 +25,10 @@ export default function DeadlineStrip() {
             <Link href="/writing/fix-16kb-flutter" className="btn">Fix it yourself, free</Link>
             <Link href="/shop/flutter-16kb-fix" className="hit link-u t-sm text-[var(--mid)]" data-ev="kit16_home">Or get my scripts, $12</Link>
           </div>
+          <p className="mt-5 t-sm text-[var(--soft)]">
+            Node 22, Ubuntu 22.04, Lambda runtimes, EKS versions and more:{" "}
+            <Link href="/deadlines-2027" className="link-u text-[var(--ink)]" data-ev="deadlines_home">every 2027 deadline on one page</Link>.
+          </p>
         </div>
       </div>
     </section>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/lib/content";
+import { ContactForm } from "@/app/forms";
 
 type Verdict = "check" | "maybe" | "skip";
 
@@ -139,9 +140,23 @@ export default function Quick() {
             )}
             {k.v !== "skip" && (
               <p className="mt-4 t-xs text-[var(--soft)] leading-relaxed max-w-[64ch]">
-                The button opens your own email or WhatsApp with the message
-                written. You press send. No file and no money until I reply.
+                Those open your own email or WhatsApp with the message written.
+                Or ask right here. No file and no money until I reply.
               </p>
+            )}
+            {k.v !== "skip" && (
+              <details className="fm-details mt-5" data-ev="release_check_form_open">
+                <summary>Ask right here instead</summary>
+                <div className="mt-4">
+                  <ContactForm
+                    key={k.id}
+                    topics={[`Release check: ${k.t}`]}
+                    source="release-check"
+                    cta="Ask for the check"
+                    defaultMessage={"Store or download link: \nMy next update is due: "}
+                  />
+                </div>
+              </details>
             )}
           </div>
         ) : (

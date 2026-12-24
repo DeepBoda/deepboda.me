@@ -3,9 +3,11 @@ import { SITE } from "@/lib/content";
 import { BUILD } from "@/lib/build-info";
 import { sortedPosts } from "@/lib/posts";
 import { X_URL } from "./follow";
+import { SignupForm } from "./forms";
 
 const PAGES = [
   { href: "/hire", label: "Hire me" },
+  { href: "/contact", label: "Contact" },
   { href: "/services", label: "Services" },
   { href: "/work", label: "Work" },
   { href: "/experience", label: "Experience" },
@@ -16,6 +18,7 @@ const PAGES = [
   { href: "/checkup", label: "App checkup" },
   { href: "/play", label: "On call game" },
   { href: "/shop", label: "Shop" },
+  { href: "/deadlines-2027", label: "2027 deadlines" },
   { href: X_URL, label: "New labs on X" },
   { href: "/log", label: "Site log" },
   { href: "/tools", label: "Tools I use" },
@@ -65,6 +68,12 @@ export default function Footer() {
               >
                 Download CV
               </a>
+              <Link href="/contact" className="btn">
+                Write from the site
+              </Link>
+            </div>
+            <div className="ft-signup">
+              <SignupForm source="footer" compact title="New labs, by email." note="A few times a year, when I break something new. Leave any time." />
             </div>
           </div>
 

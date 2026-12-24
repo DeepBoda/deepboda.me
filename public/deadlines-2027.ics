@@ -1,0 +1,481 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//deepboda.in//2027 DevOps deadlines//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:2027 DevOps deadlines (deepboda.in)
+X-WR-TIMEZONE:UTC
+BEGIN:VEVENT
+UID:elasticache-redis6-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:AWS ElastiCache: Redis OSS 6 on ElastiCache leaves standard support
+DESCRIPTION:From 1 Feb 2027 you pay extra for extended support if the clust
+ er is still on version 6.\n\nWhat to do: Plan the move to a newer engine v
+ ersion before the bill changes.\n\nSource: https://docs.aws.amazon.com/Ama
+ zonElastiCache/latest/dg/engine-versions.html\nChecked 24 Dec 2026. Full l
+ ist: https://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#elasticache-redis6
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: AWS ElastiCache: Redis OSS 6 on ElastiCache leaves 
+ standard support
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: AWS ElastiCache: Redis OSS 6 on ElastiCache leaves s
+ tandard support
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:apple-developer-id-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Apple: The original Developer ID Certification Authority expires
+DESCRIPTION:codesign shows the same name for the old authority and the new 
+ G2 one\, so you can't tell by looking.\n\nWhat to do: Check the apps you s
+ hipped and your signing certificate. Two commands\, in my post.\n\nSource:
+  https://developer.apple.com/help/account/certificates/replace-developer-i
+ d-certificates\nChecked 24 Dec 2026. Full list: https://deepboda.in/deadli
+ nes-2027
+URL:https://deepboda.in/deadlines-2027#apple-developer-id
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Apple: The original Developer ID Certification Auth
+ ority expires
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Apple: The original Developer ID Certification Autho
+ rity expires
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:k8s-135-eol-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Kubernetes: Kubernetes 1.35 reaches end of life
+DESCRIPTION:No more patches from the Kubernetes project for 1.35\, security
+  fixes included.\n\nWhat to do: Self-managed clusters on 1.35 should be on
+  a newer minor version by now.\n\nSource: https://kubernetes.io/releases/\
+ nChecked 24 Dec 2026. Full list: https://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#k8s-135-eol
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Kubernetes: Kubernetes 1.35 reaches end of life
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Kubernetes: Kubernetes 1.35 reaches end of life
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eks-132-ext-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:Amazon EKS: EKS 1.32 extended support ends
+DESCRIPTION:This is the last day AWS supports 1.32 at all. Clusters still o
+ n it get upgraded by AWS\, on AWS's schedule.\n\nWhat to do: Upgrade yours
+ elf first\, so the upgrade happens when you're watching.\n\nSource: https:
+ //docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html\nCheck
+ ed 24 Dec 2026. Full list: https://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#eks-132-ext
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Amazon EKS: EKS 1.32 extended support ends
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Amazon EKS: EKS 1.32 extended support ends
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eks-135-std-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+SUMMARY:Amazon EKS: EKS 1.35 standard support ends
+DESCRIPTION:The cluster moves to extended support\, and the hourly cluster 
+ fee goes up.\n\nWhat to do: Upgrade before this date if you don't want the
+  higher fee.\n\nSource: https://docs.aws.amazon.com/eks/latest/userguide/k
+ ubernetes-versions.html\nChecked 24 Dec 2026. Full list: https://deepboda.
+ in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#eks-135-std
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Amazon EKS: EKS 1.35 standard support ends
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Amazon EKS: EKS 1.35 standard support ends
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:node22-eol-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Node.js: Node.js 22 reaches end of life
+DESCRIPTION:No more security fixes for Node 22. Docker images\, CI runners 
+ and servers on it keep running\, unpatched.\n\nWhat to do: Move to Node 24
+  and run your tests on it before the date\, not after.\n\nSource: https://
+ github.com/nodejs/release\nChecked 24 Dec 2026. Full list: https://deepbod
+ a.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#node22-eol
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Node.js: Node.js 22 reaches end of life
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Node.js: Node.js 22 reaches end of life
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ubuntu-2204-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:Ubuntu: Ubuntu 22.04 LTS standard security maintenance ends (May 20
+ 27)
+DESCRIPTION:Free security updates stop. After May 2027\, fixes for 22.04 co
+ me only through Ubuntu Pro\, up to May 2032.\n\nWhat to do: Move servers a
+ nd images to 24.04\, or turn on Ubuntu Pro for the ones you can't move yet
+ .\n\nSource: https://ubuntu.com/about/release-cycle\nChecked 24 Dec 2026. 
+ Full list: https://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#ubuntu-2204
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Ubuntu: Ubuntu 22.04 LTS standard security maintena
+ nce ends (May 2027)
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Ubuntu: Ubuntu 22.04 LTS standard security maintenan
+ ce ends (May 2027)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lambda-node22-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:AWS Lambda: Lambda runtime nodejs22.x is deprecated
+DESCRIPTION:No more patches for functions on nodejs22.x. Creating them is b
+ locked from 29 Jul 2027\, updating them from 31 Aug 2027.\n\nWhat to do: S
+ witch the runtime to nodejs24.x and run your tests before July.\n\nSource:
+  https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html\nChecke
+ d 24 Dec 2026. Full list: https://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#lambda-node22
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: AWS Lambda: Lambda runtime nodejs22.x is deprecated
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: AWS Lambda: Lambda runtime nodejs22.x is deprecated
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:k8s-136-eol-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270628
+DTEND;VALUE=DATE:20270629
+SUMMARY:Kubernetes: Kubernetes 1.36 reaches end of life
+DESCRIPTION:No more patches from the Kubernetes project for 1.36.\n\nWhat t
+ o do: Self-managed clusters on 1.36 should move up a minor version.\n\nSou
+ rce: https://kubernetes.io/releases/\nChecked 24 Dec 2026. Full list: http
+ s://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#k8s-136-eol
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Kubernetes: Kubernetes 1.36 reaches end of life
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Kubernetes: Kubernetes 1.36 reaches end of life
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lambda-py311-java-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:AWS Lambda: Lambda python3.11\, java11 and java17 (Amazon Linux 2) 
+ are deprecated
+DESCRIPTION:No more patches for these runtimes. Creating functions is block
+ ed from 29 Jul 2027\, updating them from 31 Aug 2027.\n\nWhat to do: Pytho
+ n: move to a newer python3.x. Java: the Amazon Linux 2023 versions of java
+ 11 and java17 have dates in 2029.\n\nSource: https://docs.aws.amazon.com/l
+ ambda/latest/dg/lambda-runtimes.html\nChecked 24 Dec 2026. Full list: http
+ s://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#lambda-py311-java
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: AWS Lambda: Lambda python3.11\, java11 and java17 (
+ Amazon Linux 2) are deprecated
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: AWS Lambda: Lambda python3.11\, java11 and java17 (A
+ mazon Linux 2) are deprecated
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eks-133-ext-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270729
+DTEND;VALUE=DATE:20270730
+SUMMARY:Amazon EKS: EKS 1.33 extended support ends
+DESCRIPTION:Last day of any support for 1.33. AWS upgrades what's left.\n\n
+ What to do: Upgrade on your own schedule before AWS does it on theirs.\n\n
+ Source: https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versio
+ ns.html\nChecked 24 Dec 2026. Full list: https://deepboda.in/deadlines-202
+ 7
+URL:https://deepboda.in/deadlines-2027#eks-133-ext
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Amazon EKS: EKS 1.33 extended support ends
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Amazon EKS: EKS 1.33 extended support ends
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lambda-block-create-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270729
+DTEND;VALUE=DATE:20270730
+SUMMARY:AWS Lambda: Lambda blocks new functions on nodejs22.x\, python3.11\
+ , java11 and java17 (AL2)
+DESCRIPTION:You can't create a new function on these runtimes from this day
+ . Existing ones still run.\n\nWhat to do: Any template or IaC that creates
+  functions on these runtimes will start failing. Update them first.\n\nSou
+ rce: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html\nCh
+ ecked 24 Dec 2026. Full list: https://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#lambda-block-create
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: AWS Lambda: Lambda blocks new functions on nodejs22
+ .x\, python3.11\, java11 and java17 (AL2)
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: AWS Lambda: Lambda blocks new functions on nodejs22.
+ x\, python3.11\, java11 and java17 (AL2)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eks-136-std-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270802
+DTEND;VALUE=DATE:20270803
+SUMMARY:Amazon EKS: EKS 1.36 standard support ends
+DESCRIPTION:The cluster moves to extended support\, and the hourly cluster 
+ fee goes up.\n\nWhat to do: Upgrade before this date if you don't want the
+  higher fee.\n\nSource: https://docs.aws.amazon.com/eks/latest/userguide/k
+ ubernetes-versions.html\nChecked 24 Dec 2026. Full list: https://deepboda.
+ in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#eks-136-std
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Amazon EKS: EKS 1.36 standard support ends
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Amazon EKS: EKS 1.36 standard support ends
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lambda-block-update-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:AWS Lambda: Lambda blocks updates to functions on those old runtime
+ s
+DESCRIPTION:You can't deploy new code to functions still on nodejs22.x\, py
+ thon3.11\, java11 or java17 (AL2).\n\nWhat to do: This is the one that hur
+ ts during an incident. Be off them before this date.\n\nSource: https://do
+ cs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html\nChecked 24 Dec 20
+ 26. Full list: https://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#lambda-block-update
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: AWS Lambda: Lambda blocks updates to functions on t
+ hose old runtimes
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: AWS Lambda: Lambda blocks updates to functions on th
+ ose old runtimes
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:python311-eol-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+SUMMARY:Python: Python 3.11 reaches end of life (scheduled for October 2027
+ )
+DESCRIPTION:No more security releases for 3.11. The exact day can still mov
+ e.\n\nWhat to do: Containers on python:3.11 images should move to a newer 
+ 3.x.\n\nSource: https://devguide.python.org/versions/\nChecked 24 Dec 2026
+ . Full list: https://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#python311-eol
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Python: Python 3.11 reaches end of life (scheduled 
+ for October 2027)
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Python: Python 3.11 reaches end of life (scheduled f
+ or October 2027)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:k8s-137-eol-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20271028
+DTEND;VALUE=DATE:20271029
+SUMMARY:Kubernetes: Kubernetes 1.37 reaches end of life
+DESCRIPTION:No more patches from the Kubernetes project for 1.37.\n\nWhat t
+ o do: Self-managed clusters on 1.37 should move up a minor version.\n\nSou
+ rce: https://kubernetes.io/releases/\nChecked 24 Dec 2026. Full list: http
+ s://deepboda.in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#k8s-137-eol
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Kubernetes: Kubernetes 1.37 reaches end of life
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Kubernetes: Kubernetes 1.37 reaches end of life
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pg15-final-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20271111
+DTEND;VALUE=DATE:20271112
+SUMMARY:PostgreSQL: PostgreSQL 15 gets its final release
+DESCRIPTION:After this\, no more fixes for 15 from the PostgreSQL project.\
+ n\nWhat to do: Test a dump and restore on a newer major version. Time the 
+ restore\, that's your real downtime.\n\nSource: https://www.postgresql.org
+ /support/versioning/\nChecked 24 Dec 2026. Full list: https://deepboda.in/
+ deadlines-2027
+URL:https://deepboda.in/deadlines-2027#pg15-final
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: PostgreSQL: PostgreSQL 15 gets its final release
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: PostgreSQL: PostgreSQL 15 gets its final release
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eks-137-std-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20271201
+DTEND;VALUE=DATE:20271202
+SUMMARY:Amazon EKS: EKS 1.37 standard support ends
+DESCRIPTION:The cluster moves to extended support\, and the hourly cluster 
+ fee goes up.\n\nWhat to do: Upgrade before this date if you don't want the
+  higher fee.\n\nSource: https://docs.aws.amazon.com/eks/latest/userguide/k
+ ubernetes-versions.html\nChecked 24 Dec 2026. Full list: https://deepboda.
+ in/deadlines-2027
+URL:https://deepboda.in/deadlines-2027#eks-137-std
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Amazon EKS: EKS 1.37 standard support ends
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Amazon EKS: EKS 1.37 standard support ends
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eks-134-ext-2027@deepboda.in
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20271202
+DTEND;VALUE=DATE:20271203
+SUMMARY:Amazon EKS: EKS 1.34 extended support ends
+DESCRIPTION:Last day of any support for 1.34. AWS upgrades what's left.\n\n
+ What to do: Upgrade on your own schedule before AWS does it on theirs.\n\n
+ Source: https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versio
+ ns.html\nChecked 24 Dec 2026. Full list: https://deepboda.in/deadlines-202
+ 7
+URL:https://deepboda.in/deadlines-2027#eks-134-ext
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 30 days: Amazon EKS: EKS 1.34 extended support ends
+TRIGGER:-P30D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:In 7 days: Amazon EKS: EKS 1.34 extended support ends
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

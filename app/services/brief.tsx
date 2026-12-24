@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { SITE } from "@/lib/content";
+import { post } from "@/app/forms";
 
 const WHO = [
   { id: "business", t: "A founder or a business", s: "You need something built, launched or kept running" },
@@ -44,7 +45,10 @@ export default function Brief() {
   const [budget, setBudget] = useState(BUDGET[0]);
   const [about, setAbout] = useState("");
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [copied, setCopied] = useState(false);
+  const [sent, setSent] = useState<"idle" | "sending" | "sent" | "error" | "needmail">("idle");
+  const [started] = useState(() => Date.now());
 
   // /services?for=agency#brief preselects the audience
   useEffect(() => {
@@ -80,6 +84,25 @@ export default function Brief() {
 
   const mail = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const wa = `https://wa.me/${SITE.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`${subject}\n\n${body}`)}`;
+
+  const send = async () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setSent("needmail");
+      document.getElementById("br-email")?.focus();
+      return;
+    }
+    setSent("sending");
+    const r = await post("/api/contact", {
+      kind: "brief",
+      topic: who,
+      subject,
+      name,
+      email: email.trim(),
+      message: body,
+      t: started,
+    });
+    setSent(r.ok ? "sent" : "error");
+  };
 
   const copy = async () => {
     try {
@@ -171,6 +194,22 @@ export default function Brief() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name (company optional)"
               />
+              <label htmlFor="br-email" className="sr-only">
+                Your email
+              </label>
+              <input
+                id="br-email"
+                type="email"
+                autoComplete="email"
+                className="br-input mt-3"
+                value={email}
+                maxLength={200}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (sent === "needmail") setSent("idle");
+                }}
+                placeholder="Your email, so I can reply"
+              />
             </div>
           </div>
 
@@ -180,8 +219,26 @@ export default function Brief() {
               <p className="font-semibold">{subject}</p>
               <p className="mt-3 whitespace-pre-wrap">{body}</p>
             </div>
+            {sent === "sent" ? (
+              <div className="fm-done mt-4" role="status">
+                <span className="fm-tick" aria-hidden="true">✓</span>
+                <p className="h4">Sent. It's in my inbox.</p>
+                <p className="mt-2 text-[var(--mid)] leading-relaxed">I'll reply to {email.trim()} myself.</p>
+              </div>
+            ) : null}
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href={mail} className="btn-primary" data-ev="brief_send" data-ev-method="email" data-ev-who={who || "none"}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={send}
+                disabled={sent === "sending" || sent === "sent"}
+                data-ev="brief_send"
+                data-ev-method="form"
+                data-ev-who={who || "none"}
+              >
+                {sent === "sending" ? "Sending" : sent === "sent" ? "Sent" : "Send from here"}
+              </button>
+              <a href={mail} className="btn" data-ev="brief_send" data-ev-method="email" data-ev-who={who || "none"}>
                 Send by email
               </a>
               <a href={wa} className="btn" target="_blank" rel="noopener" data-ev="brief_send" data-ev-method="whatsapp" data-ev-who={who || "none"}>
@@ -192,9 +249,14 @@ export default function Brief() {
               </button>
             </div>
             <p className="mt-4 t-xs text-[var(--faint)] leading-relaxed">
-              Nothing is sent from this page. The button opens your own email or
-              WhatsApp with this text in it, and you press send. You get an
-              honest answer from me, including when the answer is that you do
+              {sent === "needmail" ? (
+                <span className="text-[var(--ink)]">Add your email above so I can reply. </span>
+              ) : sent === "error" ? (
+                <span className="text-[var(--ink)]">That didn't go through on my side. Use email or WhatsApp, same text. </span>
+              ) : null}
+              Send from here puts it straight in my inbox. The other buttons open
+              your own email or WhatsApp with this text in it. Either way you get
+              an honest answer from me, including when the answer is that you do
               not need me.
             </p>
           </div>

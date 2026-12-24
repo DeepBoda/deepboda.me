@@ -1,6 +1,7 @@
 import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContactForm } from "@/app/forms";
 import { SITE, AVAILABLE_NOW } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -275,8 +276,9 @@ export default function Hire() {
       {/* ---------- close ---------- */}
       <section className="wrap pb-4 page-end">
         <div
-          className="band grid-bg rounded-2xl pad-lg reveal overflow-hidden"
+          className="band grid-bg rounded-2xl pad-lg reveal overflow-hidden hr-close"
         >
+          <div>
           <p className="eyebrow" style={{ color: "var(--accent)" }}>
             Next step
           </p>
@@ -314,6 +316,16 @@ export default function Hire() {
               Writing
             </Link>
           </p>
+          </div>
+          <div className="hr-close-form">
+            <p className="eyebrow mb-4">Or write it here</p>
+            <ContactForm
+              topics={["Hiring me full time"]}
+              source="hire"
+              cta="Send to Deep"
+              placeholder="We're hiring a DevOps engineer for our AWS and Kubernetes setup. Remote, team of 6."
+            />
+          </div>
         </div>
       </section>
     </main>
