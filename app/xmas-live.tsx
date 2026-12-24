@@ -57,7 +57,7 @@ export function Garland() {
         })}
       </svg>
       <p className="xm-note" aria-live="polite">
-        {fixed ? "Fixed. Exit 0. Merry Christmas." : "One bulb is dead. Tap it, you know the drill."}
+        {fixed ? "Fixed. All lights on. Merry Christmas." : "One bulb is out. Tap it to fix the lights."}
       </p>
     </div>
   );

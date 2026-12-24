@@ -5,7 +5,7 @@ import { SITE } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Privacy: what this site knows about you",
   description:
-    "Google Analytics counts visits. Forms open your own email or WhatsApp. Games save on your device. What Gumroad sees when you buy, and how to switch counting off.",
+    "Google Analytics counts visits. Forms open your own email or WhatsApp. Games save on your device. What Gumroad sees when you buy, and how to turn counting off.",
   alternates: { canonical: `${SITE.url}/privacy` },
 };
 

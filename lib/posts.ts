@@ -250,7 +250,7 @@ export const POSTS: Post[] = [
     title: "Five kinds of 502. The error log names each one.",
     seo: "nginx 502 Bad Gateway: 5 causes and the log line for each",
     summary:
-      "I broke nginx five ways until I had five different 502s. Each leaves its own line in error.log. The stale IP one looked like a refused port while the app was fine.",
+      "I broke nginx five ways until I had five different 502s. Each leaves its own line in error.log. The stale IP one looked like a refused port. The app was fine.",
     date: "2026-12-05",
     updated: "2026-12-21",
     read: "5 min",
@@ -308,7 +308,7 @@ export const POSTS: Post[] = [
     title: "The night one service took everything with it",
     seo: "Postmortem example: one service took down the whole server",
     summary:
-      "A real postmortem, written the way I write them internally. One host, no isolation, a spike at market open, and every other service on the box went down with it.",
+      "A real postmortem, written the way I write them at work. One host, no isolation, a spike at market open, and every other service on the box went down with it.",
     date: "2026-08-19",
     updated: "2026-12-21",
     read: "6 min",
@@ -397,7 +397,7 @@ export const POSTS: Post[] = [
     title: "None of it was exciting",
     seo: "What is boring reliability? The dull fixes that kept us up",
     summary:
-      "Boring reliability is the plain work that keeps a system up: health checks, rollbacks, real alerts, log rotation. My list from 4.5 years, and the one to do today.",
+      "Boring reliability is the plain work that keeps a system up: health checks, rollbacks, real alerts, log rotation. My list from 4.5 years, and one to do today.",
     date: "2026-08-17",
     updated: "2026-12-21",
     read: "4 min",

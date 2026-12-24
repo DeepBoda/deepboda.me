@@ -111,8 +111,10 @@ export function Tree() {
         <g key={t} className="xm-orn" style={{ ["--i" as string]: i, transformOrigin: `${x}px ${y - 10}px` }}>
           <line x1={x} y1={y - 10} x2={x} y2={y - 6} stroke="#f4efe6" strokeWidth="1.2" />
           <circle cx={x} cy={y} r="7" fill={c} stroke="#fff" strokeWidth="1" />
-          <text x={x + (x > 120 ? 10 : -10)} y={y + 4} textAnchor={x > 120 ? "start" : "end"} className="xm-orn-t">{t}</text>
         </g>
+      ))}
+      {ORN.map(([x, y, , t]) => (
+        <text key={t} x={x + (x > 120 ? 11 : -11)} y={y + 4} textAnchor={x > 120 ? "start" : "end"} className="xm-orn-t">{t}</text>
       ))}
     </svg>
   );
