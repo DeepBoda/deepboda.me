@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { SALE, salePrice } from "@/lib/sale";
-import { Countdown, CopyCode, Garland } from "./xmas-live";
+import { Countdown, CopyCode, Garland, SalePause } from "./xmas-live";
 import { CarolsButton } from "./xmas-music";
 
 /* small deterministic random, so server and browser draw the same snow */
@@ -44,6 +44,7 @@ export function Snow({ n = 36, seed = 7, className = "" }: { n?: number; seed?: 
 export function SaleStrip() {
   return (
     <div className="xm-strip sale-on">
+      <SalePause />
       <Flight kind="strip" />
       <div className="wrap xm-strip-in">
         <span className="xm-dots" aria-hidden="true">
@@ -227,7 +228,7 @@ export function Sleigh() {
       {[-40, -82, -126].map((x, i) => (
         <circle key={x} cx={x} cy={i % 2 ? 76 : 82} r={i === 0 ? 2.4 : 1.8} className="xm-spark" style={{ ["--i" as string]: i }} />
       ))}
-      <g filter="url(#dd-rough)">
+      <g>
         <path d="M138 46 L176 52 L220 45 L262 37" className="xm-rein" />
         <path d="M104 40 Q150 54 178 50 M104 40 Q170 42 222 43 M104 40 Q210 34 264 35" className="xm-rein xm-rein-thin" />
         {[
@@ -318,13 +319,13 @@ export function CardRibbon() {
 }
 
 /* the guide cover as a wrapped present, it unwraps itself once */
-export function GiftHero({ img, name }: { img: string; name: string }) {
+export function GiftHero({ img, name, lazy = false }: { img: string; name: string; lazy?: boolean }) {
   return (
     <div className="xm-gh sale-on">
       <div className="xm-gh-glow" aria-hidden="true" />
       <div className="xm-gh-3d">
         <div className="xm-gh-box">
-          <img src={img} alt={`${name} cover`} width={960} height={540} fetchPriority="high" />
+          <img src={img} alt={`${name} cover`} width={960} height={540} {...(lazy ? { loading: "lazy" as const, decoding: "async" as const } : { fetchPriority: "high" as const })} />
           <i className="xm-rib xm-rib-v" aria-hidden="true" />
           <i className="xm-rib xm-rib-h" aria-hidden="true" />
         </div>
@@ -344,4 +345,40 @@ export function GiftHero({ img, name }: { img: string; name: string }) {
 
 export function Moon() {
   return <i className="xm-moon sale-on" aria-hidden="true" />;
+}
+
+/* the sale on the home page, right under the hero */
+export function HomeSale() {
+  return (
+    <section className="wrap xm-home sale-on" aria-labelledby="xm-home-h">
+      <div className="xm-panel xm-panel-home">
+        <Snow n={34} seed={9} className="xm-snow-in" />
+        <Moon />
+        <Flight kind="panel" />
+        <Garland />
+        <div className="xm-home-in">
+          <div className="xm-copy">
+            <p className="xm-eyebrow">{SALE.name} · ends {SALE.endText}</p>
+            <h2 id="xm-home-h" className="xm-h">
+              Every guide, <span>{SALE.off}% off.</span>
+            </h2>
+            <p className="xm-lede">
+              All 9 guides and every lab in one pack, <s>$49</s> <b>$19.60</b>.
+              Single guides from $4.80. The code is already on at checkout.
+            </p>
+            <Countdown />
+            <div className="xm-row">
+              <Link href="/shop/devops-a-to-z" className="xm-go" data-ev="home_sale_pack">
+                Get the Everything Pack<span aria-hidden="true"> →</span>
+              </Link>
+              <Link href="/shop" className="xm-ghost" data-ev="home_sale_shop">
+                See every guide
+              </Link>
+            </div>
+          </div>
+          <GiftHero img="/shop/everything.webp" name="DevOps A to Z: the Everything Pack" lazy />
+        </div>
+      </div>
+    </section>
+  );
 }

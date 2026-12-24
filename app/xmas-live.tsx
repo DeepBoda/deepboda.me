@@ -4,6 +4,7 @@
    countdown to the real end time, and the copy button for the code. */
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { SALE } from "@/lib/sale";
 import { playChime } from "./xmas-music";
 
@@ -79,14 +80,16 @@ export function Countdown() {
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, []);
-  if (left === null) return <p className="xm-count">Ends {SALE.endText}</p>;
-  const s = Math.floor(left / 1000);
-  const parts: [string, string][] = [
-    [String(Math.floor(s / 86400)), "days"],
-    [pad(Math.floor((s % 86400) / 3600)), "hrs"],
-    [pad(Math.floor((s % 3600) / 60)), "min"],
-    [pad(s % 60), "sec"],
-  ];
+  /* same boxes before the clock starts, so nothing moves when it does */
+  const s = left === null ? -1 : Math.floor(left / 1000);
+  const parts: [string, string][] = s < 0
+    ? [["-", "days"], ["--", "hrs"], ["--", "min"], ["--", "sec"]]
+    : [
+        [String(Math.floor(s / 86400)), "days"],
+        [pad(Math.floor((s % 86400) / 3600)), "hrs"],
+        [pad(Math.floor((s % 3600) / 60)), "min"],
+        [pad(s % 60), "sec"],
+      ];
   return (
     <div className="xm-count" role="timer" aria-label={`Sale ends ${SALE.endText}`}>
       {parts.map(([v, l]) => (
@@ -125,4 +128,19 @@ export function CopyCode() {
       ) : null}
     </button>
   );
+}
+
+/* stop every sale animation that is off screen, so scrolling stays light */
+export function SalePause() {
+  const path = usePathname();
+  useEffect(() => {
+    const els = document.querySelectorAll(".xm-panel, .xm-box, .xm-gh, .xm-flight-head");
+    if (!("IntersectionObserver" in window) || !els.length) return;
+    const io = new IntersectionObserver((list) => {
+      for (const e of list) e.target.toggleAttribute("data-off", !e.isIntersecting);
+    });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [path]);
+  return null;
 }

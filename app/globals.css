@@ -3694,18 +3694,25 @@ html[data-sale="on"] .nav-name::before {
 
 /* snow */
 .xm-snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: -1; }
+/* each flake is a full-height column that slides down, so the move is a
+   transform only: no layout or paint while the page scrolls */
 .xm-snow i {
-  position: absolute; top: -12px; border-radius: 50%;
-  background: var(--snow, #b8c7dc);
-  animation-name: xm-fall, xm-sway; animation-timing-function: linear, ease-in-out;
-  animation-iteration-count: infinite; animation-direction: normal, alternate;
+  position: absolute; top: 0; height: 100% !important; border-radius: 0;
+  transform: translateY(-8%); will-change: transform;
+  animation-name: xm-fall; animation-timing-function: linear;
+  animation-iteration-count: infinite;
   animation-play-state: paused;
+}
+.xm-snow i::before {
+  content: ""; display: block; width: 100%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--snow, #b8c7dc);
+  animation: xm-sway 4s ease-in-out infinite alternate; animation-delay: inherit; animation-play-state: inherit;
 }
 :root[data-theme="dark"] .xm-snow { --snow: #e8eef8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .xm-snow { --snow: #e8eef8; } }
 .xm-snow-in { position: absolute; z-index: 0; --snow: #fff; }
-@keyframes xm-fall { to { top: 105%; } }
-@keyframes xm-sway { from { margin-left: -14px; } to { margin-left: 14px; } }
+@keyframes xm-fall { from { transform: translateY(-8%); } to { transform: translateY(102%); } }
+@keyframes xm-sway { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
 
 /* the night panel on /shop */
 .xm-panel {
@@ -3834,7 +3841,7 @@ html[data-sale="on"] .shop-card { position: relative; }
 
 /* 24 Dec: sleigh, moon, wrapped covers */
 .xm-flight { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.xm-path { position: absolute; left: 0; width: 100%; top: var(--fy, 50%); transform: translateX(-100%); }
+.xm-path { position: absolute; left: 0; width: 100%; top: var(--fy, 50%); transform: translateX(-100%); will-change: transform; }
 .xm-sleigh { position: absolute; right: 0; top: 0; width: var(--sw, 260px); }
 .xm-sleigh-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .xm-trail { fill: none; stroke: url(#xm-trail); stroke-width: 3; stroke-linecap: round; }
@@ -3889,8 +3896,8 @@ html[data-sale="on"] .shop-card { position: relative; }
 .xm-cwrap { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .xm-cr-v, .xm-cr-h { position: absolute; background: linear-gradient(90deg, #c9971c, #ffd36a 35%, #fff0b8 50%, #ffd36a 65%, #c9971c); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .xm-cr-v { top: 0; bottom: 0; right: 15%; width: 11px; }
-.xm-cr-h { left: 0; right: 0; top: 17%; height: 11px; background: linear-gradient(180deg, #c9971c, #ffd36a 35%, #fff0b8 50%, #ffd36a 65%, #c9971c); }
-.xm-cr-bow { position: absolute; right: calc(15% + 5.5px); top: calc(17% + 5.5px); width: 54px; transform: translate(50%, -50%) rotate(8deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.xm-cr-h { left: 0; right: 0; top: 80%; height: 11px; background: linear-gradient(180deg, #c9971c, #ffd36a 35%, #fff0b8 50%, #ffd36a 65%, #c9971c); }
+.xm-cr-bow { position: absolute; right: calc(15% + 5.5px); top: calc(80% + 5.5px); width: 54px; transform: translate(50%, -50%) rotate(8deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
 .shop-best .xm-cr-v { right: 9%; }
 .shop-best .xm-cr-bow { right: calc(9% + 5.5px); }
 
@@ -3949,7 +3956,6 @@ html[data-sale="on"] .sp-gift { position: relative; overflow-x: clip; }
   .xm-spark { animation: xm-twinkle .9s ease-in-out infinite; animation-delay: calc(var(--i) * -.3s); }
   .xm-drop { animation: xm-drop 18s linear infinite; animation-delay: calc(var(--fd, 1.2s) + 1.7s + var(--k) * 1.4s); }
   .xm-flight-head .xm-drop { animation-delay: calc(2.4s + 1.7s + var(--k) * 1.4s); }
-  .xm-moon { animation: xm-moon 6s ease-in-out infinite alternate; }
   .xm-rib-v { animation: xm-unwrap-v .7s cubic-bezier(.6, 0, .4, 1) 1.1s backwards; }
   .xm-rib-h { animation: xm-unwrap-h .7s cubic-bezier(.6, 0, .4, 1) 1.2s backwards; }
   .xm-gh-bow { animation: xm-bow-off 1.1s cubic-bezier(.3, 1.3, .5, 1) .9s backwards; }
@@ -4006,3 +4012,27 @@ html[data-sale="on"] .sp-gift { position: relative; overflow-x: clip; }
 }
 @keyframes xm-eq { from { height: 3px; } to { height: 14px; } }
 @media (max-width: 520px) { .xm-music small { display: none; } }
+
+/* home page sale panel */
+.xm-home { margin-top: 8px; }
+.xm-panel-home { margin-bottom: 0; }
+.xm-home-in { position: relative; z-index: 1; display: grid; gap: 40px; align-items: center; padding: 8px 28px 56px; }
+@media (min-width: 960px) { .xm-home-in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; padding: 4px 56px 56px; } }
+.xm-home .xm-gh { margin: 0 auto 24px; max-width: 420px; }
+.xm-home .xm-gh-tag { background: #fff6e6; }
+.xm-lede s { color: #bfb4a6; }
+.xm-lede b { color: #fff; font-size: 1.1em; }
+.xm-ghost {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.28); color: #fff; font-weight: 600; transition: background .2s;
+}
+.xm-ghost:hover { background: rgba(255,255,255,.1); }
+.guide-stack { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .guide-card:hover .xm-cr-v { transform: translateY(-104%); }
+  .guide-card:hover .xm-cr-h { transform: translateX(104%); }
+  .guide-card:hover .xm-cr-bow { transform: translate(50%, -160%) rotate(28deg); opacity: 0; }
+}
+.xm-h span { white-space: nowrap; }
+.xm-home .xm-h { font-size: clamp(2.1rem, 4.6vw, 3.6rem); }
+[data-off] *, [data-off] *::before { animation-play-state: paused !important; }
