@@ -8,6 +8,7 @@ import { pageTitle, sortedPosts } from "@/lib/posts";
 import { PEEKS } from "@/lib/peeks";
 import { srcSet } from "@/lib/srcset";
 import PeekPages from "./peek";
+import { GuideSale, Price, Snow } from "@/app/xmas";
 
 /* Blog posts that cover the same ground as each guide, shown as a free read. */
 const READ_TAGS: Record<string, string[]> = {
@@ -130,6 +131,7 @@ export default async function ShopItemPage({
 
   return (
     <main id="top">
+      {free ? null : <Snow n={22} seed={9} />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -150,7 +152,7 @@ export default async function ShopItemPage({
           ))}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4 reveal">
-          <span className="shop-price">{item.price}</span>
+          <Price price={item.price} />
           {files ? (
             <Downloads files={files} />
           ) : (
@@ -163,6 +165,7 @@ export default async function ShopItemPage({
             {free ? d.note : "Cards, PayPal and UPI · lower price in India"}
           </span>
         </div>
+        {free ? null : <GuideSale price={item.price} />}
         {free ? null : (
           <p className="mt-4 t-sm text-[var(--mid)] reveal">
             You get the PDF and the lab files. Download right after you pay. Updates are free. It's a download you keep, so there are no refunds. Read the real pages below first.
@@ -242,7 +245,7 @@ export default async function ShopItemPage({
             <Downloads files={files} />
           ) : (
             <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
-              {`Buy for ${item.price}`}
+              Buy for <Price price={item.price} className="" />
               <span aria-hidden="true">→</span>
             </a>
           )}

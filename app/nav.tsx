@@ -118,7 +118,7 @@ export default function Nav() {
         <div className="wrap flex items-center gap-3 h-16">
           <Link
             href="/"
-            className="shrink-0 font-semibold tracking-[-0.024em] t-md hover:text-[var(--accent)] transition-colors"
+            className="nav-name shrink-0 font-semibold tracking-[-0.024em] t-md hover:text-[var(--accent)] transition-colors"
           >
             {SITE.name}
           </Link>

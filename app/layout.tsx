@@ -11,6 +11,8 @@ import RevealFallback from "./reveal-fallback";
 import CommandPalette from "./command-palette";
 import RouteProgress from "./route-progress";
 import { DoodleDefs } from "./doodles";
+import { SaleStrip } from "./xmas";
+import { SALE } from "@/lib/sale";
 import "./globals.css";
 
 /* Fonts live in app/fonts so the build never has to download them. */
@@ -185,6 +187,13 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`,
           }}
         />
+        {/* Red Friday: switches the sale on until SALE.end, then the strip,
+            snow and sale prices all hide by themselves. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(Date.now()<Date.parse("${SALE.end}"))document.documentElement.setAttribute("data-sale","on")}catch(e){}})()`,
+          }}
+        />
         {/* Keeps my own visits and test browsers out of GA. Open any page with
             ?notrack=1 once per browser to opt it out, ?notrack=0 to undo. */}
         <script
@@ -211,6 +220,7 @@ export default function RootLayout({
         <SmoothScroll />
         <UiEffects />
         <RevealFallback />
+        <SaleStrip />
         <Nav />
         <CommandPalette />
         {children}

@@ -1,0 +1,115 @@
+"use client";
+
+/* The moving parts of the Red Friday sale: the garland you can fix, the
+   countdown to the real end time, and the copy button for the code. */
+
+import { useEffect, useState } from "react";
+import { SALE } from "@/lib/sale";
+
+const COLORS = ["#ff4757", "#ffc53d", "#2ee08a", "#5ab0ff"];
+const N = 16;
+const DEAD = 6;
+
+/* bulbs hang from a wire that sags between hooks every 125 units */
+const BULBS = Array.from({ length: N }, (_, i) => {
+  const x = 31.25 + i * 62.5;
+  const t = (x % 125) / 125;
+  return { x, y: 10 + 56 * t * (1 - t), c: COLORS[i % 4], r: (i % 2 ? 1 : -1) * (6 + ((i * 7) % 9)) };
+});
+
+const WIRE = Array.from({ length: 8 }, (_, k) => `M${125 * k} 10 Q${125 * k + 62.5} 38 ${125 * (k + 1)} 10`).join(" ");
+
+export function Garland() {
+  const [fixed, setFixed] = useState(false);
+  const fix = () => setFixed(true);
+  return (
+    <div className={`xm-garland${fixed ? " is-fixed" : ""}`}>
+      <svg viewBox="0 0 1000 78" preserveAspectRatio="xMidYMin slice" aria-hidden={fixed ? "true" : undefined}>
+        <path d={WIRE} className="xm-wire" />
+        {BULBS.map((b, i) => {
+          const dead = i === DEAD && !fixed;
+          return (
+            <g
+              key={i}
+              transform={`translate(${b.x} ${b.y}) rotate(${b.r})`}
+              className={dead ? "xm-bulb is-dead" : "xm-bulb"}
+              style={{ ["--c" as string]: b.c, ["--i" as string]: i }}
+              {...(dead
+                ? {
+                    role: "button",
+                    tabIndex: 0,
+                    "aria-label": "Fix the dead bulb",
+                    onClick: fix,
+                    onKeyDown: (e: React.KeyboardEvent) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        fix();
+                      }
+                    },
+                  }
+                : {})}
+            >
+              {dead ? <circle r="22" cy="16" className="xm-hit" /> : null}
+              <rect x="-4" y="0" width="8" height="7" rx="1.5" className="xm-cap" />
+              <ellipse cx="0" cy="17" rx="7" ry="11" className="xm-glass" />
+            </g>
+          );
+        })}
+      </svg>
+      <p className="xm-note" aria-live="polite">
+        {fixed ? "Fixed. Exit 0. Merry Christmas." : "One bulb is dead. Tap it, you know the drill."}
+      </p>
+    </div>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function Countdown() {
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    const end = Date.parse(SALE.end);
+    const tick = () => setLeft(Math.max(0, end - Date.now()));
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (left === null) return <p className="xm-count">Ends {SALE.endText}</p>;
+  const s = Math.floor(left / 1000);
+  const parts: [string, string][] = [
+    [String(Math.floor(s / 86400)), "days"],
+    [pad(Math.floor((s % 86400) / 3600)), "hrs"],
+    [pad(Math.floor((s % 3600) / 60)), "min"],
+    [pad(s % 60), "sec"],
+  ];
+  return (
+    <div className="xm-count" role="timer" aria-label={`Sale ends ${SALE.endText}`}>
+      {parts.map(([v, l]) => (
+        <span key={l} className="xm-cell">
+          <b>{v}</b>
+          <small>{l}</small>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function CopyCode() {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="xm-code"
+      data-ev="sale_copy"
+      onClick={() => {
+        navigator.clipboard?.writeText(SALE.code).then(() => {
+          setDone(true);
+          setTimeout(() => setDone(false), 1800);
+        });
+      }}
+    >
+      <span className="mono">{SALE.code}</span>
+      <span className="xm-code-act">{done ? "Copied" : "Copy"}</span>
+    </button>
+  );
+}

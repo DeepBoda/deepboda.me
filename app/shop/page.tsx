@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SHOP, STORE } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
+import { Price, SaleTag, SantaCap, ShopSale, Snow } from "@/app/xmas";
 
 export const metadata: Metadata = {
   title: "Docker, Nginx and Kubernetes fix guides",
@@ -43,6 +44,7 @@ export default function Shop() {
         className="wrap page-head pb-10 grid-bg glow"
         style={{ ["--tint" as string]: "var(--l3)" }}
       >
+        <ShopSale />
         <p className="eyebrow reveal">Shop</p>
         <h1 className="h2 mt-4 max-w-[18ch] reveal">
           Field guides from things I broke on purpose.
@@ -58,8 +60,9 @@ export default function Shop() {
         </p>
       </section>
 
+      <Snow n={26} seed={5} />
       <div className="wrap pb-16">
-        <ul className="shop-grid">
+        <ul className="shop-grid" id="guides">
           {SHOP.map((p, i) => (
             <li key={p.id} className={p.best ? "shop-best" : undefined}>
               <Link
@@ -67,6 +70,8 @@ export default function Shop() {
                 className={i === 0 ? "shop-card tile" : "shop-card tile reveal"}
                 style={{ ["--tint" as string]: p.tint }}
               >
+                {p.price !== "Free" ? <SaleTag /> : null}
+                {p.best ? <SantaCap className="sale-on" /> : null}
                 <img
                   src={p.img}
                   srcSet={srcSet(p.img, 480, 960)}
@@ -93,7 +98,7 @@ export default function Shop() {
                     ))}
                   </ul>
                   <div className="shop-buy mt-auto pt-6">
-                    <span className="shop-price">{p.price}</span>
+                    <Price price={p.price} />
                     <span className={p.best ? "btn-primary" : "btn"}>
                       {p.price === "Free" ? "Get it" : "Buy"}
                       <span aria-hidden="true">→</span>
