@@ -3993,25 +3993,28 @@ html[data-sale="on"] .sp-gift { position: relative; overflow-x: clip; }
 @keyframes xm-burst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(10px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(62px) rotate(180deg) scale(.6); } }
 
 /* carols button */
-.xm-music {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #f6f1e7; font-weight: 600; cursor: pointer;
-  transition: background .2s, border-color .2s;
+.xm-mute {
+  position: fixed; z-index: 36; left: 16px; bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(255,197,61,.55); background: #8f1022; color: #ffe08a; cursor: pointer;
+  box-shadow: 0 10px 26px -10px rgba(0,0,0,.55); transition: background .2s;
+  animation: ofr-in .35s cubic-bezier(.2,.8,.2,1) both;
 }
-.xm-music:hover { background: rgba(255,255,255,.12); }
-.xm-music.is-on { border-color: rgba(255,197,61,.7); background: rgba(255,197,61,.12); }
-.xm-music small { font-weight: 400; font-size: .75rem; color: #ffc53d; }
+.xm-mute:hover { background: #a8172d; }
+.xm-mute:focus-visible { outline: 2px solid #ffc53d; outline-offset: 3px; }
+.xm-mute[data-on="0"] { background: var(--bg-raised); color: var(--ink); border-color: var(--line); }
 .xm-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
-.xm-eq i { width: 3px; height: 5px; border-radius: 1px; background: #ffc53d; }
-.xm-music:not(.is-on) .xm-eq i:nth-child(2) { height: 9px; }
-.xm-music:not(.is-on) .xm-eq i:nth-child(3) { height: 7px; }
+.xm-eq i { width: 3px; height: 9px; border-radius: 1px; background: #ffc53d; }
+.xm-eq i:nth-child(2) { height: 13px; }
+.xm-eq i:nth-child(3) { height: 6px; }
 @media (prefers-reduced-motion: no-preference) {
-  .xm-music.is-on .xm-eq i { animation: xm-eq .5s ease-in-out infinite alternate; }
-  .xm-music.is-on .xm-eq i:nth-child(2) { animation-delay: -.2s; }
-  .xm-music.is-on .xm-eq i:nth-child(3) { animation-delay: -.35s; }
+  .xm-mute .xm-eq i { animation: xm-eq .5s ease-in-out infinite alternate; }
+  .xm-mute .xm-eq i:nth-child(2) { animation-delay: -.2s; }
+  .xm-mute .xm-eq i:nth-child(3) { animation-delay: -.35s; }
 }
 @keyframes xm-eq { from { height: 3px; } to { height: 14px; } }
-@media (max-width: 520px) { .xm-music small { display: none; } }
+/* the offer card covers the bottom on phones, so the speaker moves up */
+@media (max-width: 639px) { body:has(.ofr-card) .xm-mute { bottom: auto; top: calc(var(--nav-h) + 12px); } }
 
 /* home page sale panel */
 .xm-home { margin-top: 8px; }
