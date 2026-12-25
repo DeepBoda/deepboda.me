@@ -1,15 +1,18 @@
 "use client";
 
-/* Jingle Bells on the shop pages during the sale. Browsers keep sound off
-   until the visitor touches the page, so it starts on the first tap, click
-   or key, with no button to find. A small speaker in the corner turns it
-   off and the choice is remembered. Every note is made here, no files. */
+/* Jingle Bells on the shop pages during the sale: the US Air Force Band of
+   Mid-America recording (2020, public domain, a work of the US government).
+   Browsers keep sound off until the visitor touches the page, so it starts
+   on the first tap, click or key, with no button to find. A small speaker
+   in the corner turns it off and the choice is remembered. */
 
 import { useEffect, useState } from "react";
 import { SALE } from "@/lib/sale";
-import { BEAT, hz, makeNoise, makeRoom, song, voice, type Ev } from "./xmas-tune";
+import { BEAT, hz, makeNoise, makeRoom, voice, type Ev } from "./xmas-tune";
 
 const KEY = "xm-music";
+const TRACK = "/audio/jingle-bells.m4a";
+const LEVEL = 0.42;
 
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
@@ -46,65 +49,71 @@ export function playChime() {
   }
 }
 
-let bus: GainNode | null = null;
-let timer: ReturnType<typeof setInterval> | null = null;
-let tune: ReturnType<typeof song> | null = null;
+/* the recording plays through Web Audio so it can fade in and keep the
+   same volume everywhere (iPhones ignore the volume of a plain audio tag) */
+let el: HTMLAudioElement | null = null;
+let level: GainNode | null = null;
+let playing = false;
 
-function begin(c: AudioContext) {
-  const b = c.createGain();
-  b.gain.setValueAtTime(0, c.currentTime);
-  b.gain.linearRampToValueAtTime(0.9, c.currentTime + 1.5);
-  b.connect(out!);
-  bus = b;
-  const { evs, beats } = tune ?? (tune = song());
-  let start = c.currentTime + 0.12;
-  let i = 0;
-  /* look a little ahead and book the notes that fall inside it */
-  const tick = () => {
-    const ahead = c.currentTime + 0.35;
-    for (;;) {
-      const e = evs[i];
-      const when = start + e.t * BEAT;
-      if (when > ahead) break;
-      if (when > c.currentTime - 0.02) voice(c, b, e, when, noise);
-      if (++i >= evs.length) {
-        i = 0;
-        start += beats * BEAT;
-      }
-    }
-  };
-  tick();
-  timer = setInterval(tick, 90);
+function element() {
+  if (!el) {
+    el = new Audio(TRACK);
+    el.loop = true;
+    el.preload = "auto";
+  }
+  return el;
+}
+
+function wire(c: AudioContext) {
+  if (level) return level;
+  level = c.createGain();
+  level.gain.value = 0;
+  c.createMediaElementSource(element()).connect(level);
+  level.connect(c.destination);
+  return level;
 }
 
 function startMusic(): Promise<boolean> {
-  if (timer) return Promise.resolve(true);
+  if (playing) return Promise.resolve(true);
   let c: AudioContext;
+  let g: GainNode;
   try {
     c = audio();
+    g = wire(c);
   } catch {
     return Promise.resolve(false);
   }
-  return c
-    .resume()
+  /* both calls have to happen inside the tap, before anything waits */
+  const resumed = c.resume();
+  const started = element().play();
+  return Promise.all([resumed, started])
     .then(() => {
-      if (c.state !== "running") return false;
-      if (!timer) begin(c);
+      if (c.state !== "running") {
+        element().pause();
+        return false;
+      }
+      if (!playing) {
+        playing = true;
+        g.gain.cancelScheduledValues(c.currentTime);
+        g.gain.setValueAtTime(g.gain.value, c.currentTime);
+        g.gain.linearRampToValueAtTime(LEVEL, c.currentTime + 1.2);
+      }
       return true;
     })
     .catch(() => false);
 }
 
 function stopMusic() {
-  if (timer) clearInterval(timer);
-  timer = null;
-  if (bus && ctx) {
-    const b = bus;
-    b.gain.cancelScheduledValues(ctx.currentTime);
-    b.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
-    setTimeout(() => b.disconnect(), 500);
+  if (!playing) return;
+  playing = false;
+  const e = el;
+  if (level && ctx) {
+    level.gain.cancelScheduledValues(ctx.currentTime);
+    level.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
   }
-  bus = null;
+  setTimeout(() => {
+    if (!playing) e?.pause();
+  }, 450);
 }
 
 const saleOn = () => document.documentElement.dataset.sale === "on";
@@ -130,6 +139,10 @@ export function ShopMusic() {
       return () => clearTimeout(end);
     }
 
+    /* fetch the track a moment after the page settles, so the first tap
+       starts it straight away */
+    const warm = setTimeout(element, 2500);
+
     let done = false;
     const kinds = ["pointerdown", "pointerup", "touchend", "keydown", "click"] as const;
     const unhook = () => kinds.forEach((k) => window.removeEventListener(k, go, true));
@@ -151,6 +164,7 @@ export function ShopMusic() {
       done = true;
       unhook();
       clearTimeout(end);
+      clearTimeout(warm);
     };
   }, []);
 
@@ -161,9 +175,9 @@ export function ShopMusic() {
   useEffect(() => {
     if (state !== "on") return;
     const vis = () => {
-      if (!ctx) return;
-      if (document.hidden) void ctx.suspend();
-      else void ctx.resume();
+      if (!el) return;
+      if (document.hidden) el.pause();
+      else if (playing) void el.play().catch(() => {});
     };
     document.addEventListener("visibilitychange", vis);
     return () => document.removeEventListener("visibilitychange", vis);
@@ -178,7 +192,7 @@ export function ShopMusic() {
       className="xm-mute"
       data-on={on ? "1" : "0"}
       aria-label={on ? "Turn off the Jingle Bells music" : "Play Jingle Bells"}
-      title={on ? "Music off" : "Music on"}
+      title={`${on ? "Music off" : "Music on"} · Jingle Bells, US Air Force Band of Mid-America`}
       data-ev={on ? "sale_music_off" : "sale_music_on"}
       onClick={() => {
         if (on) {
