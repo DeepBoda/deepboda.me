@@ -1,7 +1,7 @@
 "use client";
 
-/* Jingle Bells on the shop pages during the sale: the US Air Force Band of
-   Mid-America recording (2020, public domain, a work of the US government).
+/* Jingle Bells on the shop pages during the sale: the ViacheslavStarostin
+   recording from Pixabay (Pixabay Content License, no credit required).
    Browsers keep sound off until the visitor touches the page, so it starts
    on the first tap, click or key, with no button to find. A small speaker
    in the corner turns it off and the choice is remembered. */
@@ -12,7 +12,7 @@ import { BEAT, hz, makeNoise, makeRoom, voice, type Ev } from "./xmas-tune";
 
 const KEY = "xm-music";
 const TRACK = "/audio/jingle-bells.m4a";
-const LEVEL = 0.42;
+const LEVEL = 0.54;
 
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
@@ -192,7 +192,7 @@ export function ShopMusic() {
       className="xm-mute"
       data-on={on ? "1" : "0"}
       aria-label={on ? "Turn off the Jingle Bells music" : "Play Jingle Bells"}
-      title={`${on ? "Music off" : "Music on"} · Jingle Bells, US Air Force Band of Mid-America`}
+      title={`${on ? "Music off" : "Music on"} · Jingle Bells by ViacheslavStarostin`}
       data-ev={on ? "sale_music_off" : "sale_music_on"}
       onClick={() => {
         if (on) {
