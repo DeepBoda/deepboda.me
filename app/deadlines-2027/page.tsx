@@ -9,7 +9,7 @@ import NextUp from "./next-up";
 const N = DEADLINES.length;
 
 export const metadata: Metadata = {
-  title: "2027 DevOps deadlines: every end-of-life date in one list",
+  title: "End-of-life dates in 2027: Node 22, Ubuntu 22.04, EKS, Lambda, K8s",
   description: `Node 22, Ubuntu 22.04, Lambda runtimes, EKS and Kubernetes versions, Python 3.11, PostgreSQL 15, Apple Developer ID. ${N} dates checked on vendor pages, plus a calendar file.`,
   alternates: { canonical: `${SITE.url}/deadlines-2027` },
   openGraph: {
@@ -27,7 +27,7 @@ const jsonLd = {
   headline: "Every DevOps deadline in 2027, on one page",
   url: `${SITE.url}/deadlines-2027`,
   datePublished: "2026-12-24",
-  dateModified: "2026-12-24",
+  dateModified: "2026-12-25",
   author: { "@type": "Person", name: SITE.name, url: SITE.url },
   image: `${SITE.url}/og/deadlines-2027.png`,
   about: ["End of life", "Node.js", "Ubuntu", "AWS Lambda", "Amazon EKS", "Kubernetes", "PostgreSQL", "Python"],
@@ -89,6 +89,31 @@ export default function Deadlines() {
         </p>
       </section>
 
+      {/* the plain list: what most people came for, readable without scrolling through cards */}
+      <section className="wrap pb-14" aria-labelledby="dl-all">
+        <h2 id="dl-all" className="h3">All {N} dates in 2027</h2>
+        <div className="dl-table-wrap mt-5">
+          <table className="dl-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">What ends</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DEADLINES.map((d) => (
+                <tr key={d.id}>
+                  <td className="mono">{stamp(d)}</td>
+                  <td>
+                    <a href={`#${d.id}`} className="link-u">{d.title}</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section className="wrap pb-6">
         {byMonth
           .filter((x) => x.items.length)
@@ -104,7 +129,10 @@ export default function Deadlines() {
                     </span>
                     <div className="dl-body">
                       <p className="dl-tag t-xs mono">{d.tag}</p>
-                      <h3 className="h4 mt-1.5">{d.title}</h3>
+                      <h3 className="h4 mt-1.5">
+                        {d.title}{" "}
+                        <a href={`#${d.id}`} className="dl-anchor" aria-label={`Link to: ${d.title}`}>#</a>
+                      </h3>
                       <p className="sr-only">{stamp(d)}</p>
                       <dl className="dl-what">
                         <div>

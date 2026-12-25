@@ -4163,3 +4163,15 @@ html[data-sale="on"] .sp-gift { position: relative; overflow-x: clip; }
 }
 /* one signup per page: the footer box steps aside when the page already has one */
 body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { display: none; }
+/* deadlines: the plain table, card anchors, and the one-line note on posts */
+.dl-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-raised); }
+.dl-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.dl-table th { text-align: left; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); font-weight: 600; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.dl-table td { padding: 11px 16px; border-bottom: 1px solid var(--hair); vertical-align: top; line-height: 1.45; }
+.dl-table tr:last-child td { border-bottom: 0; }
+.dl-table td:first-child { white-space: nowrap; color: var(--ink); font-size: 0.85rem; padding-right: 8px; }
+.dl-anchor { color: var(--faint); font-weight: 500; text-decoration: none; opacity: 0.5; transition: opacity 0.2s, color 0.2s; }
+.dl-anchor:hover, .dl-anchor:focus-visible { opacity: 1; color: var(--accent); }
+.dl-nudge { display: flex; gap: 12px; align-items: baseline; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--line-strong); color: var(--mid); line-height: 1.5; }
+.dl-nudge-k { flex: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #c8365a; border: 1.5px solid currentColor; border-radius: 5px; padding: 2px 6px; transform: rotate(-3deg); }
+@media (max-width: 479px) { .dl-table td, .dl-table th { padding: 10px 12px; } }

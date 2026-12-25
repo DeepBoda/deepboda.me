@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SITE } from "@/lib/content";
 import Follow from "../../follow";
-import { ReadingProgress, ReadNext, ShopNudge, LearnNudge } from "../post-chrome";
+import { ReadingProgress, ReadNext, ShopNudge, LearnNudge, DeadlineNudge } from "../post-chrome";
 import { PostShare } from "../../share";
 import { SignupForm } from "../../forms";
 
@@ -31,6 +31,8 @@ export default function PostLayout({
       </nav>
 
       <article className="mt-8 max-w-[68ch]">{children}</article>
+
+      <DeadlineNudge />
 
       <ShopNudge />
 

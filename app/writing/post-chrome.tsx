@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DEADLINES, stamp } from "@/lib/deadlines-2027";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { relatedPosts, sortedPosts } from "@/lib/posts";
@@ -174,5 +175,34 @@ export function ShopNudge() {
         </p>
       </div>
     </aside>
+  );
+}
+
+/* posts whose topic has a fixed 2027 date: one quiet line pointing at the list */
+const DUE: Record<string, string> = {
+  "docker-stop-npm-start-sigterm": "node22-eol",
+  "node-oomkilled-heap": "node22-eol",
+  "developer-id-1-feb-2027": "apple-developer-id",
+  "crashloop-says-running": "k8s-135-eol",
+  "hpa-not-scaling-missing-cpu-request": "k8s-135-eol",
+  "imagepullbackoff-pull-access-denied": "k8s-135-eol",
+  "pod-pending-nodes-are-available": "k8s-135-eol",
+  "kubernetes-ladder": "k8s-135-eol",
+};
+
+export function DeadlineNudge() {
+  const slug = usePathname().replace(/\/+$/, "").split("/").pop() ?? "";
+  const d = DEADLINES.find((x) => x.id === DUE[slug]);
+  if (!d) return null;
+  return (
+    <p className="dl-nudge mt-10 max-w-[68ch] t-sm">
+      <span className="dl-nudge-k mono">2027</span>
+      <span>
+        {d.title}: <strong className="font-semibold text-[var(--ink)]">{stamp(d).replace(/\b([A-Z])([A-Z]+)\b/g, (_, a, b) => a + b.toLowerCase())}</strong>.{" "}
+        <Link href={`/deadlines-2027#${d.id}`} className="link-u text-[var(--ink)]" data-ev="deadlines_post">
+          See all {DEADLINES.length} dates for 2027
+        </Link>
+      </span>
+    </p>
   );
 }
