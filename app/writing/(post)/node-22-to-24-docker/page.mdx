@@ -1,0 +1,165 @@
+import ArticleHeader from "@/app/writing/article-header";
+import { postBySlug, postTitle } from "@/lib/posts";
+
+export const metadata = {
+  title: postTitle("node-22-to-24-docker"),
+  description: postBySlug("node-22-to-24-docker").summary,
+  alternates: { canonical: "https://deepboda.in/writing/node-22-to-24-docker" },
+  openGraph: {
+    type: "article",
+    url: "https://deepboda.in/writing/node-22-to-24-docker",
+    title: postBySlug("node-22-to-24-docker").title,
+    description: postBySlug("node-22-to-24-docker").summary,
+    images: ["/og/node-22-to-24-docker.png"],
+  },
+};
+
+<ArticleHeader slug="node-22-to-24-docker" />
+
+Short answer: if your app uses a package with compiled code in it (I used better-sqlite3), moving the Docker image from Node 22 to Node 24 can break in ways a green build won't show. In my runs:
+
+- Deps built on Node 22, app run on Node 24: the build passed, then the app crashed on start with `NODE_MODULE_VERSION 127` vs `137`.
+- `npm ci` on `node:24-slim` failed for the old package. There was no ready binary for Node 24, so npm tried to compile it, and slim has no Python.
+- The new package failed on slim too, even on Node 22. It ships its own binary, but npm still ran node-gyp, and node-gyp wants Python before it does anything.
+
+What worked every time: the same Node version in every stage of the Dockerfile.
+
+Node 22 stops getting security fixes on 30 Apr 2027 ([all the 2027 dates](/deadlines-2027#node22-eol)), so a lot of images have this move coming.
+
+## The setup
+
+A tiny app. It opens SQLite in memory, adds 3 orders, and prints the Node version, the module number Node expects, and the count:
+
+```js
+const Database = require("better-sqlite3");
+const db = new Database(":memory:");
+db.exec("create table orders (id integer primary key, item text)");
+const add = db.prepare("insert into orders (item) values (?)");
+["keyboard", "mouse", "monitor"].forEach((i) => add.run(i));
+const n = db.prepare("select count(*) as n from orders").get().n;
+console.log(`node ${process.version} | modules ABI ${process.versions.modules} | orders: ${n}`);
+```
+
+Two copies of it. Only the lockfile is different:
+
+- better-sqlite3 **11.9.1**, from 18 Mar 2025. The old way: one binary per Node version, downloaded at install.
+- better-sqlite3 **13.2.0**, from 14 Nov 2026. It uses Node-API, so one binary works on any Node version, and the binaries come inside the package.
+
+Node 22.24.0 with npm 10.9.9, Node 24.24.0 with npm 11.21.3, Docker 29.9.2 on an arm64 Mac. Every build used `--no-cache`. I ran each case twice today with the same results, except `--ignore-scripts`, which I added for the second run.
+
+## What I got
+
+| Dockerfile | 11.9.1 | 13.2.0 |
+| --- | --- | --- |
+| `node:22-slim`, `npm ci` | works | **npm ci fails** |
+| `node:24-slim`, `npm ci` | **npm ci fails** | **npm ci fails** |
+| deps on `node:22`, run on `node:24-slim` | builds, **crashes on start** | works |
+| `node:24` for deps, `node:24-slim` to run | works, compiled for 45 s to 1 min | works, 5 to 7 s |
+| `node:24-slim`, `npm ci --ignore-scripts` | builds, **crashes on start** | works, 2 s |
+
+Worry about the two "builds, crashes on start" rows. `docker build` is green. If your pipeline only builds, that image ships.
+
+## The crash: NODE_MODULE_VERSION 127 vs 137
+
+Deps built on `node:22`, `node_modules` copied into `node:24-slim`:
+
+```
+Error: The module '/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137.
+```
+
+127 is Node 22's module number, 137 is Node 24's. You can see yours with `node -p process.versions.modules`. The old package's binary is built for one number. Copying `node_modules` across doesn't change it, and Docker doesn't check. Node only finds out when the code loads the file.
+
+That happens later than you'd think. In that same broken image, `require('better-sqlite3')` on its own worked, exit 0. It crashed only when I opened a database. So a smoke test that only requires your packages can pass on a broken image.
+
+## Why npm ci failed on slim
+
+The old package on `node:24-slim`:
+
+```
+npm error command sh -c prebuild-install || node-gyp rebuild --release
+npm error prebuild-install warn install No prebuilt binaries found (target=24.24.0 runtime=node arch=arm64 libc= platform=linux)
+npm error gyp info using node-gyp@12.4.0
+npm error gyp ERR! find Python Python is not set from environment variable PYTHON
+npm error gyp ERR! find Python checking if "python3" can be used
+```
+
+There's no Node 24 binary to download, so it falls back to compiling, and the slim image has no Python. On `node:22-slim` the same lockfile was fine, because a Node 22 binary exists.
+
+The new package surprised me. It failed on `node:22-slim` and `node:24-slim`:
+
+```
+npm error command sh -c node-gyp rebuild
+npm error gyp ERR! find Python Python is not set from environment variable PYTHON
+```
+
+The binaries are right there in its `prebuilds` folder. But the package also has a `binding.gyp` file, and npm ran `node-gyp rebuild` for it. A comment in that file says the rebuild "should do nothing when the package contains a prebuild for the host". It never got that far. node-gyp looks for Python first, and stops when there isn't one.
+
+## How to fix it
+
+1. **One Node version for every stage.** Install the deps on the full image, which has Python and a compiler, then copy them into slim:
+
+```dockerfile
+ARG NODE=24
+FROM node:${NODE} AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+
+FROM node:${NODE}-slim
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY index.js ./
+CMD ["node", "index.js"]
+```
+
+The next upgrade is one change at the top. This worked for both packages: the old one compiled from source, the new one used its own binary. If you copy with `COPY . .`, keep `node_modules` in `.dockerignore`, or the copy from your own machine lands on top.
+
+2. **Move to a Node-API version of the package, if there is one.** better-sqlite3 13.2.0 was installed on Node 22 and ran on Node 24 with no rebuild.
+
+3. **Use `--ignore-scripts` only if you've checked.** On slim it made the new package work in 2 s. The old one built fine, then crashed with `Could not locate the bindings file`.
+
+4. **Run the image in CI and make it do real work.** Every crash here came after a green build. Open the database, or whatever your package does. Don't stop at `require`.
+
+## The JavaScript side was fine
+
+I also ran three old APIs on both versions: `url.parse()`, `new Buffer()` and `require("punycode")`. All three still run on Node 24, exit 0. Node 22 warned about the last two. Node 24 adds a warning for `url.parse()`:
+
+```
+[DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+```
+
+npm 11, which comes with Node 24, also printed something new during install:
+
+```
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   better-sqlite3@13.2.0 (install: node-gyp rebuild)
+```
+
+It still ran the script. The warning tells you to run `npm install-scripts ls` to review them, which is worth doing once.
+
+## Check your own image
+
+Which packages have compiled code in them:
+
+```
+docker run --rm <image> find /app/node_modules -name "*.node"
+```
+
+In my 11.9.1 image the file was under `build/Release`, which means it was compiled during install. Make sure that happened on the same Node version the image runs. In the 13.2.0 image they sat in `prebuilds`, one per platform, none tied to a Node version.
+
+Which Node and module number the image runs:
+
+```
+docker run --rm <image> node -p "process.version + ' ABI ' + process.versions.modules"
+```
+
+That gives `v24.24.0 ABI 137` on Node 24. Then make the package do something for real. For better-sqlite3:
+
+```
+docker run --rm <image> node -e "new (require('better-sqlite3'))(':memory:')"
+```
+
+If the image starts fine but won't stop cleanly on Node 24, that's [a different trap with npm start](/writing/docker-stop-npm-start-sigterm).

@@ -71,7 +71,7 @@ export const DEADLINES: Deadline[] = [
     happens: "No more security fixes for Node 22. Docker images, CI runners and servers on it keep running, unpatched.",
     todo: "Move to Node 24 and run your tests on it before the date, not after.",
     source: { label: "Node.js release schedule", url: "https://github.com/nodejs/release" },
-    mine: { label: "What I hit with npm and Docker", href: "/writing/docker-stop-npm-start-sigterm" },
+    mine: { label: "What broke when I moved Docker to 24", href: "/writing/node-22-to-24-docker" },
   },
   {
     id: "ubuntu-2204",

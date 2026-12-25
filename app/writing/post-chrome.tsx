@@ -180,6 +180,7 @@ export function ShopNudge() {
 
 /* posts whose topic has a fixed 2027 date: one quiet line pointing at the list */
 const DUE: Record<string, string> = {
+  "node-22-to-24-docker": "node22-eol",
   "docker-stop-npm-start-sigterm": "node22-eol",
   "node-oomkilled-heap": "node22-eol",
   "developer-id-1-feb-2027": "apple-developer-id",

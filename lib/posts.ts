@@ -20,6 +20,20 @@ export type Post = {
  */
 export const POSTS: Post[] = [
   {
+    slug: "node-22-to-24-docker",
+    title: "Built fine on Node 24. Then it wouldn't start.",
+    seo: "NODE_MODULE_VERSION 127 vs 137 after moving Docker to Node 24",
+    summary:
+      "I moved a Docker app from Node 22 to 24 five ways. Two builds went green, then crashed on start. Slim failed even with the new package. Why, and the fix.",
+    date: "2026-12-25",
+    read: "5 min",
+    tags: ["Node.js", "Docker", "Debugging"],
+    related: ["docker-stop-npm-start-sigterm", "node-oomkilled-heap", "docker-image-1-88-gb"],
+    image: "/writing/cards/node-22-to-24-docker.webp",
+    imageAlt:
+      "Two plugs and two wall sockets marked node 24, 137. The first plug, marked 127 and built on node 22, has pins that don't fit and sparks, stamped crash on start, docker build was green. The second plug, marked any node, is plugged in, stamped orders: 3, built on 22, ran on 24.",
+  },
+  {
     slug: "docker-stop-npm-start-sigterm",
     title: "docker stop took 0.7 seconds. My app never got the signal.",
     seo: "npm start in Docker: SIGTERM never reached my Node app",
