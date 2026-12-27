@@ -77,10 +77,8 @@ export default function Nav() {
   useEffect(() => setOpen(false), [path]);
 
   /* escape to close, and hold the page still while the overlay is open.
-     body { overflow: hidden } alone does nothing here: Lenis reads wheel
-     input directly and drives the scroll position itself, so it has to be
-     told to stop separately or the page keeps moving behind a "locked"
-     overlay. */
+     Scrolling is native, so overflow: hidden on <html> and <body> is the
+     whole lock. The event still goes out for anything listening. */
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent(MENU_TOGGLE_EVENT, { detail: { open } })
@@ -246,10 +244,8 @@ export default function Nav() {
              only ever be a stray accent line across the panel */
           tabIndex={-1}
           /* taller than a short phone screen, so it scrolls inside itself.
-             the page behind is locked and Lenis is stopped, so without this
-             the last links sit below the fold with nothing that scrolls.
-             data-lenis-prevent keeps Lenis from eating the touch/wheel here. */
-          data-lenis-prevent
+             the page behind is locked, so without this the last links sit
+             below the fold with nothing that scrolls. */
           style={{
             outline: "none",
             maxHeight: "calc(100dvh - var(--nav-h) - 24px)",

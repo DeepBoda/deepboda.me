@@ -9,8 +9,8 @@ import NextUp from "./next-up";
 const N = DEADLINES.length;
 
 export const metadata: Metadata = {
-  title: "End-of-life dates in 2027: Node 22, Ubuntu 22.04, EKS, Lambda, K8s",
-  description: `Node 22, Ubuntu 22.04, Lambda runtimes, EKS and Kubernetes versions, Python 3.11, PostgreSQL 15, Apple Developer ID. ${N} dates checked on vendor pages, plus a calendar file.`,
+  title: "2027 end-of-life dates: Node 22, Ubuntu 22.04, EKS, K8s",
+  description: `Node 22, Ubuntu 22.04, Lambda, EKS, Kubernetes, Python 3.11, PostgreSQL 15 and Apple Developer ID. ${N} dates checked on vendor pages, with a calendar file.`,
   alternates: { canonical: `${SITE.url}/deadlines-2027` },
   openGraph: {
     type: "article",

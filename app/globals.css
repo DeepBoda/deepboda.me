@@ -116,9 +116,10 @@
    ============================================================ */
 @layer base {
   html {
-    /* deliberately NOT scroll-behavior: smooth. Lenis is the smooth scroll,
-       and the CSS one turns every router scroll into an animation that Lenis
-       then overwrites, which is how a navigation lands mid page. */
+    /* native scrolling, no smooth-scroll library. Anchors glide (below, only
+       without reduced motion), page changes stay instant because <html> has
+       data-scroll-behavior="smooth", and anchors stop clear of the sticky nav. */
+    scroll-padding-top: calc(var(--nav-h) + 16px);
     -webkit-text-size-adjust: 100%;
     /* stop the rubber band at both ends. see .band-tail for the belt and
        braces: a dark block painted below the footer, so an overscroll that
@@ -895,6 +896,9 @@
   100% { offset-distance: 100%; opacity: 0; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -3056,6 +3060,7 @@ a.bento-card:hover .bento-go { transform: translateX(3px) rotate(-30deg); color:
 .door-go {
   display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 0.95rem;
   color: color-mix(in oklab, var(--tint) 70%, var(--ink)); text-decoration: none; align-self: flex-start;
+  min-height: 32px;
 }
 .door-go span { transition: transform 0.25s; }
 .door-go:hover span { transform: translateX(4px); }
@@ -4022,10 +4027,13 @@ html[data-sale="on"] .sp-gift { position: relative; overflow-x: clip; }
 .dl-month[data-empty="true"] { background: transparent; opacity: 0.55; }
 .dl-month[data-empty="true"]::before { opacity: 0.25; }
 .dl-month-n { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.dl-dots { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; }
-.dl-dot { width: 12px; height: 12px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 2px var(--bg-raised); }
-.dl-dot:hover { box-shadow: 0 0 0 2px var(--bg-raised), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
-.dl-dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* each dot is a 24px tap target with the 12px dot drawn in its middle, so
+   the dots look the same but phones can hit them (WCAG 2.5.8) */
+.dl-dots { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0; margin: -6px; }
+.dl-dot { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 999px; }
+.dl-dot::before { content: ""; width: 12px; height: 12px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 2px var(--bg-raised); transition: box-shadow 0.15s; }
+.dl-dot:hover::before { box-shadow: 0 0 0 2px var(--bg-raised), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
+.dl-dot:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .dl-month-c { min-height: 1em; }
 .dl-group { margin-top: 44px; }
 .dl-group:first-child { margin-top: 0; }
@@ -4035,7 +4043,7 @@ html[data-sale="on"] .sp-gift { position: relative; overflow-x: clip; }
 .dl-card:target { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 @media (min-width: 768px) { .dl-card { grid-template-columns: 150px minmax(0, 1fr); gap: 26px; padding: 22px 26px; } }
 .dl-stamp { justify-self: start; align-self: start; display: grid; gap: 2px; padding: 8px 11px 9px; border: 2px solid currentColor; border-radius: 6px; color: var(--accent); font-size: 0.84rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.15; transform: rotate(-4deg); }
-.dl-stamp-k { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.16em; opacity: 0.85; }
+.dl-stamp-k { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.16em; }
 .dl-tag { color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; }
 .dl-what { margin-top: 12px; display: grid; gap: 12px; }
 @media (min-width: 900px) { .dl-what { grid-template-columns: 1fr 1fr; gap: 24px; } }
@@ -4071,4 +4079,6 @@ body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { displ
 .dl-anchor:hover, .dl-anchor:focus-visible { opacity: 1; color: var(--accent); }
 .dl-nudge { display: flex; gap: 12px; align-items: baseline; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--line-strong); color: var(--mid); line-height: 1.5; }
 .dl-nudge-k { flex: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #c8365a; border: 1.5px solid currentColor; border-radius: 5px; padding: 2px 6px; transform: rotate(-3deg); }
+:root[data-theme="dark"] .dl-nudge-k { color: #f27a95; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dl-nudge-k { color: #f27a95; } }
 @media (max-width: 479px) { .dl-table td, .dl-table th { padding: 10px 12px; } }

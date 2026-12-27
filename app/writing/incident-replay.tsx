@@ -195,7 +195,7 @@ export default function IncidentReplay() {
           </p>
         </div>
 
-        <ol ref={feed} className="ir-feed" aria-live="polite" data-lenis-prevent>
+        <ol ref={feed} className="ir-feed" aria-live="polite">
           {shown.length === 0 && <li className="ir-wait">Press play. 40 minutes, about 40 seconds.</li>}
           {shown.map((e) => (
             <li key={e.t} data-who={e.who} data-latest={e === latest}>

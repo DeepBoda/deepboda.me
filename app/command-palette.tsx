@@ -221,7 +221,7 @@ export default function CommandPalette() {
             esc
           </button>
         </div>
-        <ul ref={list} id="cp-list" role="listbox" className="cp-list" data-lenis-prevent>
+        <ul ref={list} id="cp-list" role="listbox" className="cp-list">
           {shown.length === 0 && <li className="cp-empty">Nothing for &ldquo;{q}&rdquo;. Try kubernetes, cv or game.</li>}
           {shown.map((it, i) => {
             const head = it.group !== lastGroup;

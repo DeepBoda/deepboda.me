@@ -118,9 +118,9 @@ export function SnowGlobe() {
         type="button"
         className={shakes ? "wt-globe is-shaken" : "wt-globe"}
         onClick={shake}
-        aria-label="Shake the snow globe"
         data-ev="sale_globe"
       >
+        <span className="sr-only">Shake the snow globe</span>
         <span className="wt-globe-in" key={`g${shakes}`}>
         <svg viewBox="0 0 240 270" className="wt-globe-svg" aria-hidden="true">
           <defs>

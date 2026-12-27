@@ -8,7 +8,7 @@ import { X_URL } from "@/app/follow";
 export const metadata: Metadata = {
   title: "Contact Deep Boda: write to me",
   description:
-    "Send a message straight from this page, or use email or WhatsApp. Projects, a full-time DevOps role, the release check, or a guide you bought. I read every one myself.",
+    "Send a message from this page, or use email or WhatsApp. Projects, a DevOps role, the release check, or a guide you bought. I read every one myself.",
   alternates: { canonical: `${SITE.url}/contact` },
   openGraph: {
     type: "website",

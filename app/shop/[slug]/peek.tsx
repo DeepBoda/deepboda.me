@@ -72,7 +72,6 @@ export default function PeekPages({ pages, id, heading }: { pages: Peek[]; id: s
         ref={dlg}
         className="peek-dlg"
         aria-label={p.title}
-        data-lenis-prevent
         onClick={(e) => {
           if (e.target === dlg.current) dlg.current?.close();
         }}
@@ -87,7 +86,7 @@ export default function PeekPages({ pages, id, heading }: { pages: Peek[]; id: s
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           </button>
         </div>
-        <div className="peek-body" ref={body} data-lenis-prevent tabIndex={0} role="group" aria-label="Page, scrollable">
+        <div className="peek-body" ref={body} tabIndex={0} role="group" aria-label="Page, scrollable">
           <button
             type="button"
             className="peek-zoom"

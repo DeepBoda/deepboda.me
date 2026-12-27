@@ -473,9 +473,9 @@ export default function Lab() {
           </div>
           <div className="ow-term" aria-label="Terminal">
             <div className="ow-term-bar mono">{sel ? `inspect: ${sel}` : "terminal"}</div>
-            <pre className="mono" data-lenis-prevent>{s.term.length ? s.term.join("\n") : "$ # tap a box in the diagram, or run a command below"}</pre>
+            <pre className="mono">{s.term.length ? s.term.join("\n") : "$ # tap a box in the diagram, or run a command below"}</pre>
           </div>
-          <div className="ow-logs mono" ref={logBox} aria-label="Logs" data-lenis-prevent>
+          <div className="ow-logs mono" ref={logBox} aria-label="Logs">
             {s.logs.map((l, i) => (
               <div key={i} className={`ow-log ${l.l}`}>
                 <span>{fmtT(l.t)}</span> {l.s}
@@ -486,7 +486,7 @@ export default function Lab() {
       </div>
 
       {(s.phase === "won" || s.phase === "lost") && (
-        <div className="ow-result-wrap"><div className="ow-result" role="dialog" aria-modal="true" aria-label="Result" data-lenis-prevent>
+        <div className="ow-result-wrap"><div className="ow-result" role="dialog" aria-modal="true" aria-label="Result">
           <p className="mono ow-result-k">{s.phase === "won" ? "recovered" : "still down after 3:00"}</p>
           <h3>
             {s.phase === "won"

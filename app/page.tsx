@@ -93,7 +93,7 @@ export default function Home() {
           <Aurora />
           <div className="hero-top">
           <div className="min-w-0">
-          <p className="eyebrow reveal">
+          <p className="eyebrow">
             DevOps · Cloud · <span className="whitespace-nowrap">Full-Stack</span>
           </p>
 
@@ -106,7 +106,7 @@ export default function Home() {
             <W i={9}>it.</W>
           </h1>
 
-          <p className="lede mt-7 max-w-[60ch] reveal">
+          <p className="lede mt-7 max-w-[60ch]">
             Four and a half years as the DevOps and backend engineer behind live products.
             Kubernetes on AWS EKS serving millions of requests a day, ECS
             microservices behind a platform with 100,000+ users, and the
@@ -114,7 +114,7 @@ export default function Home() {
             and write lab guides on what breaks.
           </p>
 
-          <div className="hero-ctas mt-8 flex flex-wrap items-center gap-3 reveal">
+          <div className="hero-ctas mt-8 flex flex-wrap items-center gap-3">
             <a
               href={`mailto:${SITE.email}`}
               className="btn-primary"
@@ -199,7 +199,7 @@ export default function Home() {
         {/* ---------------- THE PATH ---------------- */}
         <section id="path" className="section">
           <div className="wrap">
-            <p className="eyebrow reveal">The path</p>
+            <p className="eyebrow">The path</p>
             <h2 className="h2 mt-4 max-w-[20ch] reveal">
               Six layers. Six ways to lose a night.
             </h2>
@@ -218,7 +218,7 @@ export default function Home() {
         <section id="autoscaling" className="band grid-bg section border-t-0">
           <div className="wrap grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-16 items-center">
             <div>
-              <p className="eyebrow reveal">The cluster</p>
+              <p className="eyebrow">The cluster</p>
               <h2 className="h2 mt-4 max-w-[16ch] reveal">
                 What autoscaling actually looks like.
               </h2>
@@ -249,7 +249,7 @@ export default function Home() {
         <section id="incident" className="section glow" style={{ ["--tint" as string]: "var(--l4)" }}>
           <div className="wrap grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-20 items-start">
             <div>
-              <p className="eyebrow reveal">On-call</p>
+              <p className="eyebrow">On-call</p>
               <h2 className="h2 mt-4 max-w-[14ch] reveal">
                 Where a two hour incident actually goes.
               </h2>
@@ -268,7 +268,7 @@ export default function Home() {
         <section id="play" className="band section border-t-0">
           <div className="wrap grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-16 items-center">
             <div>
-              <p className="eyebrow reveal">Your turn</p>
+              <p className="eyebrow">Your turn</p>
               <h2 className="h2 mt-4 max-w-[15ch] reveal">
                 Take the pager for eight alerts.
               </h2>
@@ -316,7 +316,7 @@ export default function Home() {
         {/* ---------------- RELEASE ---------------- */}
         <section id="release" className="section">
           <div className="wrap">
-            <p className="eyebrow reveal">Release engineering</p>
+            <p className="eyebrow">Release engineering</p>
             <h2 className="h2 mt-4 max-w-[18ch] reveal">{RELEASE.title}</h2>
             <p className="lede mt-5 max-w-[58ch] reveal">{RELEASE.body}</p>
 
@@ -390,7 +390,7 @@ export default function Home() {
         {/* ---------------- TIMELINE ---------------- */}
         <section id="stack" className="section">
           <div className="wrap">
-            <p className="eyebrow reveal">How it went</p>
+            <p className="eyebrow">How it went</p>
             <h2 className="h2 mt-4 max-w-[20ch] reveal">
               Four and a half years, from DevOps to the whole stack.
             </h2>

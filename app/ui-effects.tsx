@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
 
 export default function UiEffects() {
   const path = usePathname();
@@ -21,25 +20,28 @@ export default function UiEffects() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       if (window.matchMedia("(pointer: coarse)").matches) return; // skip on touch devices
 
-      // 1. Magnetic Buttons
+      // 1. Magnetic Buttons. A small eased follow on the CSS translate
+      // property, so it never fights a transform the stylesheet sets. This
+      // used to load gsap (71 KB) on every page just for this.
       const buttons = document.querySelectorAll<HTMLElement>(".btn, .btn-primary");
       buttons.forEach((btn) => {
-        const xTo = gsap.quickTo(btn, "x", { duration: 0.4, ease: "power3" });
-        const yTo = gsap.quickTo(btn, "y", { duration: 0.4, ease: "power3" });
+        let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+        const step = () => {
+          x += (tx - x) * 0.18;
+          y += (ty - y) * 0.18;
+          if (Math.abs(tx - x) < 0.1 && Math.abs(ty - y) < 0.1) { x = tx; y = ty; raf = 0; }
+          btn.style.translate = x || y ? `${x.toFixed(2)}px ${y.toFixed(2)}px` : "";
+          if (raf) raf = requestAnimationFrame(step);
+        };
+        const go = () => { if (!raf) raf = requestAnimationFrame(step); };
 
         const onMouseMove = (e: MouseEvent) => {
-          const { clientX, clientY } = e;
           const { width, height, left, top } = btn.getBoundingClientRect();
-          const x = clientX - (left + width / 2);
-          const y = clientY - (top + height / 2);
-          xTo(x * 0.4);
-          yTo(y * 0.4);
+          tx = (e.clientX - (left + width / 2)) * 0.4;
+          ty = (e.clientY - (top + height / 2)) * 0.4;
+          go();
         };
-
-        const onMouseLeave = () => {
-          xTo(0);
-          yTo(0);
-        };
+        const onMouseLeave = () => { tx = 0; ty = 0; go(); };
 
         btn.addEventListener("mousemove", onMouseMove);
         btn.addEventListener("mouseleave", onMouseLeave);
@@ -47,7 +49,8 @@ export default function UiEffects() {
         cleanups.push(() => {
           btn.removeEventListener("mousemove", onMouseMove);
           btn.removeEventListener("mouseleave", onMouseLeave);
-          gsap.set(btn, { x: 0, y: 0 });
+          cancelAnimationFrame(raf);
+          btn.style.translate = "";
         });
       });
 

@@ -221,7 +221,7 @@ export default async function ShopItemPage({
         {d.demo ? (
           <section className="mt-12 max-w-[86ch]">
             <h2 className="h3">{d.demo.title}</h2>
-            <pre className="mt-5 overflow-x-auto rounded-xl border border-[var(--hair)] bg-[var(--bg-raised)] px-4 py-3.5 t-sm leading-[1.75]" data-lenis-prevent tabIndex={0}>
+            <pre className="mt-5 overflow-x-auto rounded-xl border border-[var(--hair)] bg-[var(--bg-raised)] px-4 py-3.5 t-sm leading-[1.75]" tabIndex={0}>
               <code className="mono">{d.demo.code}</code>
             </pre>
             <p className="mt-4 text-[var(--mid)] leading-relaxed max-w-[68ch]">{d.demo.after}</p>

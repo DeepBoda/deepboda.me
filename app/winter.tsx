@@ -190,7 +190,7 @@ export function FrostHero({ img, name, lazy = false }: { img: string; name: stri
   return (
     <div className="wt-hero sale-on">
       <div className="wt-hero-win">
-        <img src={img} alt={`${name} cover`} width={960} height={540} {...(lazy ? { loading: "lazy" as const, decoding: "async" as const } : { fetchPriority: "high" as const })} />
+        <img src={img} srcSet={`${img.replace(/\.webp$/, "-480w.webp")} 480w, ${img} 960w`} sizes="(max-width: 479px) calc(100vw - 48px), 428px" alt={`${name} cover`} width={960} height={540} {...(lazy ? { loading: "lazy" as const, decoding: "async" as const } : { fetchPriority: "high" as const })} />
         <span className="wt-frost wt-frost-big" aria-hidden="true" />
       </div>
       <SnowCap className="wt-hero-sill" />

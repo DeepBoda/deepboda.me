@@ -5,7 +5,6 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { SITE } from "@/lib/content";
 import Nav from "./nav";
 import Footer from "./footer";
-import SmoothScroll from "./smooth-scroll";
 import UiEffects from "./ui-effects";
 import RevealFallback from "./reveal-fallback";
 import CommandPalette from "./command-palette";
@@ -175,6 +174,7 @@ export default function RootLayout({
 }) {
   return (
     <html
+      data-scroll-behavior="smooth"
       lang="en"
       className={`${inter.variable} ${serif.variable} ${hand.variable}`}
       suppressHydrationWarning
@@ -220,7 +220,6 @@ export default function RootLayout({
         />
         <DoodleDefs />
         <RouteProgress />
-        <SmoothScroll />
         <UiEffects />
         <RevealFallback />
         <SaleStrip />
