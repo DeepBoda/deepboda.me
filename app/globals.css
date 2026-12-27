@@ -3744,7 +3744,7 @@ html[data-sale="on"] .nav-name::before {
 .wt-soon { margin-top: 16px; display: grid; gap: 6px; max-width: 56ch; font-size: .9375rem; color: #e6eefa; }
 .wt-soon li { display: flex; gap: 10px; align-items: baseline; }
 .wt-soon .mono { flex-shrink: 0; min-width: 6.5ch; padding: 1px 7px; border-radius: 6px; font-size: .75rem; background: rgba(191, 227, 255, .14); color: #bfe3ff; }
-.wt-soon-more { display: inline-block; margin-top: 8px; font-size: .875rem; color: #bfe3ff; text-decoration: underline; text-underline-offset: 3px; }
+.wt-soon-more { display: inline-block; margin-top: 4px; padding-block: 4px; font-size: .875rem; color: #bfe3ff; text-decoration: underline; text-underline-offset: 3px; }
 .wt-soon-more:hover { color: #fff; }
 .wt-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .wt-go {
