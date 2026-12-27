@@ -1,7 +1,7 @@
 import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Price } from "@/app/xmas";
+import { Price } from "@/app/winter";
 import { SITE } from "@/lib/content";
 import DaysLeft from "./days-left";
 import Quick from "./quick";

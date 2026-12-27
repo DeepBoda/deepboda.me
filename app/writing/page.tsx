@@ -7,7 +7,7 @@ import { sortedPosts } from "@/lib/posts";
 import { SITE } from "@/lib/content";
 import TopicFilter from "./topic-filter";
 import Follow from "../follow";
-import { Snow } from "../xmas";
+import { Snow } from "../winter";
 
 export const metadata: Metadata = {
   title: "DevOps blog: Kubernetes, Docker, AWS",

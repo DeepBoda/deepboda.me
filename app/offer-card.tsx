@@ -113,7 +113,7 @@ export default function OfferCard() {
             {SALE.name} · ends in {left(Date.parse(SALE.end))}
           </p>
           <p id="ofr-title" className="ofr-title">
-            Every guide {SALE.off}% off. All 9 for $19.60.
+            Every guide {SALE.off}% off. All 9 for {SALE.pack.sale}.
           </p>
           <p className="ofr-note">Price drops by itself at checkout. Nothing to type.</p>
           <div className="ofr-row">

@@ -11,7 +11,7 @@ import RevealFallback from "./reveal-fallback";
 import CommandPalette from "./command-palette";
 import RouteProgress from "./route-progress";
 import { DoodleDefs } from "./doodles";
-import { SaleStrip } from "./xmas";
+import { SaleStrip } from "./winter";
 import OfferCard from "./offer-card";
 import { SALE } from "@/lib/sale";
 import "./globals.css";
@@ -188,11 +188,13 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`,
           }}
         />
-        {/* Red Friday: switches the sale on until SALE.end, then the strip,
-            snow and sale prices all hide by themselves. */}
+        {/* New Year week: switches the sale on until SALE.end, then the strip,
+            snow and sale prices all hide by themselves. Never on the 2027
+            deadlines page: Reddit links there and some subreddits remove
+            posts that link to a sale. SaleSwitch repeats this on page changes. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(Date.now()<Date.parse("${SALE.end}"))document.documentElement.setAttribute("data-sale","on")}catch(e){}})()`,
+            __html: `(function(){try{if(Date.now()<Date.parse("${SALE.end}")&&!/^\\/deadlines-2027/.test(location.pathname))document.documentElement.setAttribute("data-sale","on")}catch(e){}})()`,
           }}
         />
         {/* Keeps my own visits and test browsers out of GA. Open any page with

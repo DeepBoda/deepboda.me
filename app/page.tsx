@@ -18,7 +18,7 @@ import DeadlineStrip from "./deadline-strip";
 import GuidesStrip from "./guides-strip";
 import { HandNote } from "./doodles";
 import { StepIcon, LaneArt } from "./release-art";
-import { HomeSale } from "./xmas";
+import { HomeSale } from "./winter";
 
 const NODES = [
   { x: 60, label: "Browser", to: "edge" },

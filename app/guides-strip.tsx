@@ -3,7 +3,7 @@ import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
 import { DoodleNote } from "./doodles";
-import { CardRibbon, Price } from "./xmas";
+import { CardFrost, Price } from "./winter";
 
 /* The guides on the home page: the Everything Pack, the Apple one, and both free ones
    last, so the "no email" note on desktop points at a free one.
@@ -48,7 +48,7 @@ export default function GuidesStrip() {
                       {s.id === "everything" && <span className="guide-sheet s3" />}
                       <span className="guide-sheet s2" />
                       <span className="guide-sheet s1" />
-                      {s.price !== "Free" ? <CardRibbon /> : null}
+                      {s.price !== "Free" ? <CardFrost /> : null}
                       <img
                         src={s.img}
                         srcSet={srcSet(s.img, 480, 960)}

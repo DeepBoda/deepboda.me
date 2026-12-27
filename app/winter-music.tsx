@@ -1,59 +1,33 @@
 "use client";
 
-/* Jingle Bells on the shop pages during the sale: the ViacheslavStarostin
-   recording from Pixabay (Pixabay Content License, no credit required).
+/* Auld Lang Syne on the shop pages during the New Year sale: the U.S. Marine
+   Corps Band recording (public domain, a work of the US government).
    Browsers keep sound off until the visitor touches the page, so it starts
    on the first tap, click or key, with no button to find. A small speaker
    in the corner turns it off and the choice is remembered. */
 
 import { useEffect, useState } from "react";
 import { SALE } from "@/lib/sale";
-import { BEAT, hz, makeNoise, makeRoom, voice, type Ev } from "./xmas-tune";
 
+/* same key as the Christmas music: whoever turned that off stays off */
 const KEY = "xm-music";
-const TRACK = "/audio/jingle-bells.m4a";
-const LEVEL = 0.54;
+const TRACK = "/audio/auld-lang-syne.m4a";
+const LEVEL = 0.6;
 
+/* the recording plays through Web Audio so it can fade in and keep the
+   same volume everywhere (iPhones ignore the volume of a plain audio tag) */
 let ctx: AudioContext | null = null;
-let out: GainNode | null = null;
-let noise: AudioBuffer | null = null;
+let el: HTMLAudioElement | null = null;
+let level: GainNode | null = null;
+let playing = false;
 
 function audio() {
   if (!ctx) {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = new AC();
-    const squash = ctx.createDynamicsCompressor();
-    squash.threshold.value = -16;
-    squash.ratio.value = 3;
-    squash.connect(ctx.destination);
-    out = ctx.createGain();
-    out.gain.value = 0.45;
-    out.connect(squash);
-    out.connect(makeRoom(ctx, squash));
-    noise = makeNoise(ctx);
   }
   return ctx;
 }
-
-/* fixed bulb: a shake of bells and a run up */
-export function playChime() {
-  try {
-    const c = audio();
-    void c.resume();
-    const t = c.currentTime + 0.03;
-    const evs: Ev[] = [0, 0.15, 0.3].map((d) => ({ t: d, v: "bell", g: 0.8 }));
-    ["C6", "E6", "G6", "C7"].forEach((n, i) => evs.push({ t: i * 0.2, v: "glock", f: [hz(n)], g: 0.9 }));
-    evs.forEach((e) => voice(c, out!, e, t + e.t * BEAT, noise));
-  } catch {
-    /* no audio on this browser, the lights still work */
-  }
-}
-
-/* the recording plays through Web Audio so it can fade in and keep the
-   same volume everywhere (iPhones ignore the volume of a plain audio tag) */
-let el: HTMLAudioElement | null = null;
-let level: GainNode | null = null;
-let playing = false;
 
 function element() {
   if (!el) {
@@ -96,7 +70,7 @@ function startMusic(): Promise<boolean> {
         playing = true;
         g.gain.cancelScheduledValues(c.currentTime);
         g.gain.setValueAtTime(g.gain.value, c.currentTime);
-        g.gain.linearRampToValueAtTime(LEVEL, c.currentTime + 1.2);
+        g.gain.linearRampToValueAtTime(LEVEL, c.currentTime + 1.5);
       }
       return true;
     })
@@ -189,10 +163,10 @@ export function ShopMusic() {
   return (
     <button
       type="button"
-      className="xm-mute"
+      className="wt-mute"
       data-on={on ? "1" : "0"}
-      aria-label={on ? "Turn off the Jingle Bells music" : "Play Jingle Bells"}
-      title={`${on ? "Music off" : "Music on"} · Jingle Bells by ViacheslavStarostin`}
+      aria-label={on ? "Turn off the Auld Lang Syne music" : "Play Auld Lang Syne"}
+      title={`${on ? "Music off" : "Music on"} · Auld Lang Syne, U.S. Marine Corps Band`}
       data-ev={on ? "sale_music_off" : "sale_music_on"}
       onClick={() => {
         if (on) {
@@ -210,7 +184,7 @@ export function ShopMusic() {
       }}
     >
       {on ? (
-        <span className="xm-eq" aria-hidden="true">
+        <span className="wt-eq" aria-hidden="true">
           <i /><i /><i />
         </span>
       ) : (

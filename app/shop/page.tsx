@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SHOP, STORE } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
-import { CardRibbon, Price, SaleTag, SantaCap, ShopSale, Snow } from "@/app/xmas";
+import { CardFrost, Price, SaleTag, ShopSale, Snow, SnowCap } from "@/app/winter";
 
 export const metadata: Metadata = {
   title: "Docker, Nginx and Kubernetes fix guides",
@@ -70,10 +70,10 @@ export default function Shop() {
                 className={i === 0 ? "shop-card tile" : "shop-card tile reveal"}
                 style={{ ["--tint" as string]: p.tint }}
               >
-                {p.price !== "Free" ? <SaleTag /> : null}
-                {p.best ? <SantaCap className="sale-on" /> : null}
+                {p.price !== "Free" ? <SaleTag pack={p.id === "everything"} /> : null}
+                {p.best ? <SnowCap className="sale-on wt-cap-card" /> : null}
                 <span className="shop-cover">
-                {p.price !== "Free" ? <CardRibbon /> : null}
+                {p.price !== "Free" ? <CardFrost /> : null}
                 <img
                   src={p.img}
                   srcSet={srcSet(p.img, 480, 960)}
@@ -101,7 +101,7 @@ export default function Shop() {
                     ))}
                   </ul>
                   <div className="shop-buy mt-auto pt-6">
-                    <Price price={p.price} />
+                    <Price price={p.price} pack={p.id === "everything"} />
                     <span className={p.best ? "btn-primary" : "btn"}>
                       {p.price === "Free" ? "Get it" : "Buy"}
                       <span aria-hidden="true">→</span>

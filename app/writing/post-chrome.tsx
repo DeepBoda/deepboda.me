@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { relatedPosts, sortedPosts } from "@/lib/posts";
 import { SHOP } from "@/lib/shop";
-import { Price } from "@/app/xmas";
+import { Price } from "@/app/winter";
 import { SALE } from "@/lib/sale";
 import { DETAILS } from "@/lib/shop-details";
 import { ALL_LESSONS, TRACKS } from "@/lib/learn";
@@ -156,7 +156,7 @@ export function ShopNudge() {
             <a href={pdf.href} download className="btn-primary">Download the free PDF</a>
           ) : (
             <Link href={href} className="btn-primary" data-ev="guide_card" data-ev-guide={id} data-ev-part="button">
-              Look inside, <Price price={item.price} className="" />
+              Look inside, <Price price={item.price} className="" pack={id === "everything"} />
             </Link>
           )}
           <Link href={pdf ? href : "/shop"} className="link-u t-sm" data-ev="guide_card" data-ev-guide={id} data-ev-part={pdf ? "inside" : "all"}>
@@ -166,10 +166,10 @@ export function ShopNudge() {
         <p className="mt-4 t-sm text-[var(--soft)]">
           {pdf ? `${pdf.size}. No email, no signup.` : "You can read real pages before you pay."}
         </p>
-        <p className="sale-on mt-3 t-sm xm-nudge">
-          <b>{SALE.name}:</b> every guide {SALE.off}% off till 26 Dec. Or{" "}
+        <p className="sale-on mt-3 t-sm wt-nudge">
+          <b>{SALE.name}:</b> every guide {SALE.off}% off till 2 Jan. Or{" "}
           <Link href="/shop/devops-a-to-z" className="link-u" data-ev="guide_card" data-ev-guide="everything" data-ev-part="sale">
-            all 9 guides and every lab for $19.60
+            all 9 guides and every lab for {SALE.pack.sale}
           </Link>
           .
         </p>

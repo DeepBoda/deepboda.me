@@ -8,7 +8,7 @@ import { pageTitle, sortedPosts } from "@/lib/posts";
 import { PEEKS } from "@/lib/peeks";
 import { srcSet } from "@/lib/srcset";
 import PeekPages from "./peek";
-import { Flight, GiftHero, GuideSale, Price, Snow } from "@/app/xmas";
+import { FrostHero, GuideSale, Price, Snow } from "@/app/winter";
 
 /* Blog posts that cover the same ground as each guide, shown as a free read. */
 const READ_TAGS: Record<string, string[]> = {
@@ -153,7 +153,6 @@ export default async function ShopItemPage({
         className={free ? "wrap page-head pb-8 grid-bg glow" : "wrap page-head pb-8 grid-bg glow sp-gift"}
         style={{ ["--tint" as string]: item.tint }}
       >
-        {free ? null : <Flight kind="head" />}
         <div className="sp-copy">
         <p className="eyebrow reveal">
           <Link href="/shop" className="hit link-u">Shop</Link>
@@ -167,7 +166,7 @@ export default async function ShopItemPage({
           ))}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4 reveal">
-          <Price price={item.price} />
+          <Price price={item.price} pack={item.id === "everything"} />
           {files ? (
             <Downloads files={files} />
           ) : (
@@ -185,7 +184,7 @@ export default async function ShopItemPage({
             {free ? d.note : "Cards, PayPal and UPI · price shown in your currency"}
           </span>
         </div>
-        {free ? null : <GuideSale price={item.price} team={item.team?.price} />}
+        {free ? null : <GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} />}
         {free ? null : (
           <p className="mt-4 t-sm text-[var(--mid)] reveal">
             You get the PDF and the lab files. Download right after you pay. Updates are free. It's a download you keep, so there are no refunds. Read the real pages below first.
@@ -206,7 +205,7 @@ export default async function ShopItemPage({
           </p>
         ) : null}
         </div>
-        {free ? null : <GiftHero img={item.img} name={item.name} />}
+        {free ? null : <FrostHero img={item.img} name={item.name} />}
       </section>
 
       <div className={free ? "wrap pb-16" : "wrap pb-16 has-gift"} style={{ ["--tint" as string]: item.tint }}>
@@ -267,7 +266,7 @@ export default async function ShopItemPage({
             <Downloads files={files} />
           ) : (
             <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
-              Buy for <Price price={item.price} className="" />
+              Buy for <Price price={item.price} className="" pack={item.id === "everything"} />
               <span aria-hidden="true">→</span>
             </a>
           )}
