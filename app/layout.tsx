@@ -7,6 +7,7 @@ import Nav from "./nav";
 import Footer from "./footer";
 import UiEffects from "./ui-effects";
 import RevealFallback from "./reveal-fallback";
+import OffscreenPause from "./offscreen-pause";
 import CommandPalette from "./command-palette";
 import RouteProgress from "./route-progress";
 import { DoodleDefs } from "./doodles";
@@ -222,6 +223,7 @@ export default function RootLayout({
         <RouteProgress />
         <UiEffects />
         <RevealFallback />
+        <OffscreenPause />
         <SaleStrip />
         <Nav />
         <CommandPalette />

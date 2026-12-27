@@ -4082,3 +4082,12 @@ body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { displ
 :root[data-theme="dark"] .dl-nudge-k { color: #f27a95; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dl-nudge-k { color: #f27a95; } }
 @media (max-width: 479px) { .dl-table td, .dl-table th { padding: 10px 12px; } }
+
+/* app/offscreen-pause.tsx: blocks far off screen stop their looping
+   animations. Scroll-driven reveals keep running, or they would freeze. */
+[data-off]:not(.reveal, .reveal-slow, .rail-fill),
+[data-off] :not(.reveal, .reveal-slow, .rail-fill),
+[data-off]::before, [data-off]::after,
+[data-off] ::before, [data-off] ::after {
+  animation-play-state: paused !important;
+}
