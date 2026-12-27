@@ -48,8 +48,10 @@ Those boxes are inodes. On ext4 their number is fixed when the disk is formatted
 `du -sh` won't help, because the files are tiny. Count files, not size:
 
 ```
-sudo du --inodes -x -d 3 / 2>/dev/null | sort -n | tail -n 15
+sudo du --inodes -x -d 3 /mnt/small 2>/dev/null | sort -n | tail -n 15
 ```
+
+Start at the mount that `df -i` shows full. `-x` keeps du on that one filesystem, so if you start at `/` it never goes into a disk mounted under it, like `/mnt/small` here. On most servers the full one is `/` itself, and then `/` is the right place to start.
 
 The biggest numbers are at the bottom. Take the deepest folder that's still huge and run it again on that one. The usual suspects:
 
