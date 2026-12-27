@@ -6,6 +6,7 @@ import { SHOP, STORE } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
 import { CardFrost, Price, SaleTag, ShopSale, Snow, SnowCap } from "@/app/winter";
+import PremortemStrip from "@/app/premortem-strip";
 
 export const metadata: Metadata = {
   title: "Docker, Nginx and Kubernetes fix guides",
@@ -24,12 +25,15 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   name: "Field guides by Deep Boda",
-  itemListElement: SHOP.map((p, i) => ({
-    "@type": "ListItem",
-    position: i + 1,
-    name: p.name,
-    url: `${SITE.url}/shop/${DETAILS[p.id].slug}`,
-  })),
+  itemListElement: [
+    ...SHOP.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: p.name,
+      url: `${SITE.url}/shop/${DETAILS[p.id].slug}`,
+    })),
+    { "@type": "ListItem", position: SHOP.length + 1, name: "Premortem: app checker, Pro and Agency plans", url: `${SITE.url}/premortem/` },
+  ],
 };
 
 export default function Shop() {
@@ -62,6 +66,7 @@ export default function Shop() {
 
       <Snow n={26} seed={5} />
       <div className="wrap pb-16">
+        <PremortemStrip place="shop" />
         <ul className="shop-grid" id="guides">
           {SHOP.map((p, i) => (
             <li key={p.id} className={p.best ? "shop-best" : undefined}>

@@ -15,6 +15,7 @@ import Bento from "./bento";
 import WorkWithMe from "./work-with-me";
 import Doors from "./doors";
 import DeadlineStrip from "./deadline-strip";
+import PremortemStrip from "./premortem-strip";
 import GuidesStrip from "./guides-strip";
 import { HandNote } from "./doodles";
 import { StepIcon, LaneArt } from "./release-art";
@@ -179,6 +180,8 @@ export default function Home() {
         <Doors />
 
         <DeadlineStrip />
+
+        <PremortemStrip />
 
         <WorkWithMe />
 

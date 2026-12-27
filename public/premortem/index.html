@@ -1440,6 +1440,7 @@ function start(d) {
   if (d && d.src) loadDemo(d.src);
 }
 start({}); drawPlan(); recheck();
+if (/[?&]demo=1\b/.test(location.search)) loadDemo(1);
 }
 </script>
 </body>
