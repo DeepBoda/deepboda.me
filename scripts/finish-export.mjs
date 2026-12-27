@@ -32,8 +32,9 @@ let mirrored = 0;
 
 for (const file of await htmlFiles(OUT)) {
   const route = relative(OUT, file).replace(/\.html$/, "");
-  /* index.html is already the root document, 404.html is served by config */
-  if (route === "index" || route === "404") continue;
+  /* index.html is already the root document (or a folder's own index, like
+     public/premortem/), 404.html is served by config */
+  if (route === "index" || route === "404" || route.endsWith("/index")) continue;
 
   const target = join(OUT, route, "index.html");
   try {

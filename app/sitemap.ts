@@ -36,6 +36,7 @@ const PAGES: [string, string[]][] = [
   ["/writing", ["app/writing/page.tsx", "lib/posts.ts"]],
   ["/learn", ["app/learn", "lib/learn.ts"]],
   ["/release-check", ["app/release-check"]],
+  ["/premortem/", ["public/premortem/index.html"]],
   ["/checkup", ["app/checkup", "lib/checkup.ts"]],
   ["/play", ["app/play", "lib/oncall.ts"]],
   ["/play/lab", ["app/play/lab", "lib/ops-lab.ts"]],

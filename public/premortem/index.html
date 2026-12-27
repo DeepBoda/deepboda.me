@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premortem: find out how your app dies, before your users do</title>
+<meta name="description" content="Drop your project folder and Premortem reads the code in your browser: leaked keys, open databases, rules that expire, payments anyone can fake, store deadlines. Free scan, nothing uploaded.">
+<link rel="canonical" href="https://deepboda.in/premortem/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deepboda.in/premortem/">
+<meta property="og:title" content="Premortem: find out how your app dies">
+<meta property="og:description" content="A free check for apps built fast or with AI tools. It reads your code in the browser and writes the death certificate in advance, with the fixes.">
+<meta property="og:image" content="https://deepboda.in/premortem/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dde3e7">
+<link rel="icon" href="/favicon.ico">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Premortem","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser","url":"https://deepboda.in/premortem/","description":"Reads a project folder in the browser and lists how the app will fail in production: leaked keys, open databases, expiring rules, unverified payments, store deadlines. Each finding comes with a fix prompt.","author":{"@type":"Person","name":"Deep Boda","url":"https://deepboda.in"},"offers":[{"@type":"Offer","name":"Scan","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro","price":"9","priceCurrency":"USD"},{"@type":"Offer","name":"Agency","price":"29","priceCurrency":"USD"}]}</script>
+<script>(function(){try{var q=/[?&]notrack=([01])/.exec(location.search);if(q)q[1]==="1"?localStorage.setItem("notrack","1"):localStorage.removeItem("notrack");if(navigator.webdriver||localStorage.getItem("notrack"))window["ga-disable-G-HW044D1VEX"]=true}catch(e){}})()</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HW044D1VEX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-HW044D1VEX");</script>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#dde3e7,#101315);--panel:light-dark(#f3f5f7,#181d21);--ink:light-dark(#111416,#e8ecef);--mute:light-dark(#4a535a,#9aa5ad);
+--line:light-dark(#b7c0c7,#2c343a);--red:light-dark(#cf2318,#ff5a4c);--tag:#e6cd95;--tagink:#2b2414;--paper:#fbfaf5;--pink:#1a1a1a;
+--crit:#cf2318;--high:#d9621a;--med:#e5b520;--low:#8a949b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"Courier Prime",ui-monospace,monospace}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+.brand svg{width:26px;height:26px}
+nav.links{display:flex;gap:18px;font-size:15px;flex-wrap:wrap}
+nav.links a{text-decoration:none;color:var(--mute)}nav.links a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding:28px 20px 56px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(36px,5.4vw,60px);line-height:1.02;letter-spacing:-.025em;margin:0 0 18px;font-weight:900}
+.lede{font-size:18px;color:var(--mute);max-width:36em;margin:0 0 26px}
+.drop{border:2.5px dashed var(--line);border-radius:18px;padding:22px;background:var(--panel);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--red);background:light-dark(#fff1ef,#2a1715)}
+.drop p{margin:0 0 14px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:default}
+.small{font-size:14px;color:var(--mute)}
+.privacy{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--mute)}
+.privacy b{color:var(--ink)}
+/* toe tag */
+.tagstage{position:relative;display:grid;place-items:center;min-height:430px}
+.tagstage svg.string{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.toe{position:relative;width:min(380px,92%);background:var(--tag);color:var(--tagink);border-radius:14px 22px 22px 14px;padding:30px 26px 26px 58px;transform:rotate(-7deg);box-shadow:0 18px 40px rgba(0,0,0,.22);font-family:"Courier Prime",monospace;transition:transform .4s}
+.toe::before{content:"";position:absolute;left:18px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px #c9ae70}
+.toe h3{font-family:Archivo,sans-serif;font-weight:900;font-size:13px;letter-spacing:.02em;margin:0 0 12px;opacity:.75}
+.toe dl{margin:0;display:grid;gap:9px}
+.toe dt{font-size:12px;opacity:.7}
+.toe dd{margin:0;font-size:18px;font-weight:700;border-bottom:1.5px solid rgba(43,36,20,.35);min-height:28px;line-height:1.25;overflow-wrap:anywhere}
+.toe .stamp{position:absolute;right:14px;bottom:18px;transform:rotate(-14deg);border:3px solid var(--crit);color:var(--crit);font:900 15px Archivo,sans-serif;padding:4px 10px;border-radius:6px;opacity:0;transition:opacity .3s}
+.toe.done .stamp{opacity:.9}
+.toe.done{transform:rotate(-3deg)}
+/* progress */
+.progress{display:none;margin-top:14px}
+.progress.on{display:block}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .15s}
+/* sections */
+section.band{padding:56px 0;border-top:1.5px solid var(--line)}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:900}
+.sub{color:var(--mute);margin:0 0 26px;max-width:46em}
+#results{display:none}
+#results.on{display:block}
+/* certificate */
+.certwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:24px;align-items:start}
+.cert{background:var(--paper);color:#1a1a1a;border-radius:6px;padding:28px 30px;box-shadow:0 14px 34px rgba(0,0,0,.18);position:relative;border:10px double #cfc8b4;font-family:"Courier Prime",monospace}
+.cert .ct{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(20px,2.6vw,28px);letter-spacing:-.01em;margin:0}
+.cert .cs{font-size:13px;margin:2px 0 18px;color:#555}
+.cert .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 22px}
+.cert .f{border-bottom:1.5px dotted #9d9682;padding-bottom:6px}
+.cert .f.w{grid-column:1/-1}
+.cert .k{font-size:12px;color:#6b6450;display:block}
+.cert .v{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.cert .v.big{font-size:22px;color:#b3170e}
+.cert .seal{position:absolute;right:22px;top:20px;transform:rotate(12deg);border:3px solid #b3170e;color:#b3170e;font:900 14px Archivo,sans-serif;padding:6px 10px;border-radius:8px;text-align:center;line-height:1.1}
+.cert .sign{margin-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#555}
+.cert .sign b{font-family:Archivo,sans-serif;font-style:italic;font-size:18px;color:#1a1a1a}
+.side{display:grid;gap:14px}
+.odds{background:var(--panel);border-radius:16px;padding:20px;border:1.5px solid var(--line)}
+.odds .n{font-size:64px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.odds .l{color:var(--mute);font-size:14px}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.counts div{border-radius:10px;padding:8px;text-align:center;font-weight:800;font-size:20px;color:#fff}
+.counts small{display:block;font-size:11px;font-weight:700;opacity:.9}
+.c-crit{background:var(--crit)}.c-high{background:var(--high)}.c-med{background:var(--med);color:#1a1a1a!important}.c-low{background:var(--low)}
+/* timeline */
+.tl{display:grid;gap:8px;margin:18px 0 0}
+.tl .ev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 12px;border-radius:10px;background:var(--panel);border-left:5px solid var(--high)}
+.tl .ev.dead{border-left-color:var(--crit)}
+.tl .d{font-weight:800;font-size:14px}
+/* questions */
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.q{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.q p{margin:0 0 10px;font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* findings */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.filters button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.find{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px;border-left:7px solid var(--low)}
+.find.crit{border-left-color:var(--crit)}.find.high{border-left-color:var(--high)}.find.med{border-left-color:var(--med)}
+.find h3{margin:4px 0 6px;font-size:20px;line-height:1.2}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--ink)}
+.chip.crit{background:var(--crit);color:#fff}.chip.high{background:var(--high);color:#fff}.chip.med{background:var(--med);color:#1a1a1a}.chip.low{background:var(--low);color:#fff}
+.story{margin:6px 0 10px}
+.ev{font-size:14px}
+.evl{display:grid;gap:6px;margin:8px 0 12px}
+.evl div{background:light-dark(#e8ecef,#11161a);border-radius:8px;padding:8px 10px;font-size:13.5px;overflow-x:auto}
+.evl b{font-family:Archivo,sans-serif;font-size:12.5px;color:var(--mute);display:block}
+details.fix{border-top:1.5px dashed var(--line);padding-top:10px}
+details.fix summary{cursor:pointer;font-weight:800;min-height:32px}
+.prompt{position:relative;background:light-dark(#141719,#0b0e10);color:#e9eef1;border-radius:10px;padding:14px 14px 14px;margin:10px 0;font:14px/1.5 "Courier Prime",monospace;white-space:pre-wrap}
+.copy{min-height:38px;padding:0 14px;border-radius:9px;border:1.5px solid var(--ink);background:transparent;font-weight:800;font-size:14px}
+.check{font-size:14px;color:var(--mute)}
+.fine{display:grid;gap:8px}
+.fine div{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px;border-left:5px solid #3f8f5a}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 18px;padding:0;margin:0;list-style:none}
+.checks li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.checks li span{display:block;color:var(--red);font-size:12.5px;font-weight:800}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.plan{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.plan.hot{border:2.5px solid var(--red)}
+.plan h3{margin:0;font-size:20px}
+.plan .p{font-size:40px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.plan .p small{font-size:15px;color:var(--mute);font-weight:600}
+.plan ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px;flex:1}
+.plan li{margin:4px 0}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+/* paste + ai */
+.paste{display:grid;gap:10px}
+textarea{width:100%;min-height:150px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:12px;font:15px/1.45 "Courier Prime",monospace;resize:vertical}
+select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px}
+.ai{display:none}
+.ai.on{display:block}
+footer{padding:36px 20px 50px;max-width:1240px;margin:0 auto;color:var(--mute);font-size:14px;border-top:1.5px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;transition:transform .25s,opacity .25s,visibility .25s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+.hidden{display:none!important}
+.btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:10px}
+.hright{display:flex;align-items:center;gap:14px}
+.plantag{display:inline-flex;align-items:center;gap:6px}
+.plantag b{background:#2d6b42;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px}
+.lock{margin-top:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:12px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;font-size:15px}
+.lock span{color:var(--mute);flex:1 1 220px}
+.demo-note{margin:10px 0 0;font-size:14px;color:var(--mute)}
+dialog{border:2px solid var(--ink);border-radius:18px;padding:22px;max-width:min(460px,calc(100vw - 28px));background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 6px;font-size:22px}
+dialog input{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-family:"Courier Prime",ui-monospace,monospace;font-size:16px;text-transform:uppercase}
+dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+dialog .msg{min-height:22px;margin:10px 0 0;font-weight:700}
+dialog .msg.bad{color:var(--red)}
+.brandin{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px;font-size:15px}
+.brandin input{flex:1 1 200px;min-height:40px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.plan .yr{font-size:14px;color:var(--mute);margin-top:-4px}
+footer a{color:inherit}
+/* treatment */
+.treat{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:24px}
+.treat h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.treat .tbar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.treat .tbar i{display:block;height:100%;background:#3f8f5a;transition:width .4s}
+.treat .cmp{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#e3f1e7,#13241a);font-weight:700}
+.treat .row{margin-top:14px}
+.hist{display:flex;gap:5px;align-items:flex-end;height:48px;margin-top:12px}
+.hist span{flex:0 0 18px;background:var(--ink);border-radius:4px 4px 0 0;opacity:.7}
+.hist span:last-child{background:#3f8f5a;opacity:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{min-height:42px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line);background:transparent;font-weight:800;font-size:14px}
+.acts button.ok{border-color:#3f8f5a;color:light-dark(#2d6b42,#7fd09a)}
+.find.reopen{box-shadow:0 0 0 3px var(--high)}
+.chip.reo{background:var(--high);color:#fff}
+.donel{display:grid;gap:6px;margin-top:10px}
+.donel div{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border-radius:10px;padding:8px 12px;font-size:15px;border-left:5px solid #3f8f5a}
+.donel s{color:var(--mute)}
+.donel button{min-height:38px;padding:0 12px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:13px;flex-shrink:0}
+.cert .seal.alive{border-color:#2d6b42;color:#2d6b42}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:18px}.tagstage{min-height:330px;order:-1}.certwrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cert{padding:20px 16px;border-width:7px}.cert .grid{grid-template-columns:minmax(0,1fr)}.cert .seal{position:static;display:inline-block;margin-bottom:10px}.tl .ev{grid-template-columns:minmax(0,1fr)}nav.links{display:none}.counts div{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top" aria-label="Premortem home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H7l-5-12z" fill="#e6cd95" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 11h8M15 16h8M15 21h5" stroke="currentColor" stroke-width="2"/></svg>
+    Premortem
+  </a>
+  <div class="hright">
+  <nav class="links" aria-label="Sections">
+    <a href="#checks">What it checks</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#paste">Paste one file</a>
+    <a href="/">deepboda.in</a>
+  </nav>
+  <button class="btn ghost sm" id="keyBtn" type="button">Have a key?</button>
+  </div>
+</header>
+<dialog id="dKey" aria-labelledby="dKeyT">
+  <h3 id="dKeyT">Unlock Pro</h3>
+  <p class="small" id="dKeyP">Paste the license key from your Gumroad receipt. It is checked with Gumroad and kept in this browser.</p>
+  <label class="small" for="keyIn" style="font-weight:700">License key</label>
+  <input id="keyIn" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX">
+  <p class="msg" id="keyMsg" role="status"></p>
+  <div class="row"><button class="btn red" id="keyGo" type="button">Unlock</button><a class="btn ghost" id="keyBuy" href="#pricing">No key yet? See plans</a><button class="btn ghost" id="keyOff" type="button">Remove key from this browser</button><button class="btn ghost" id="keyClose" type="button">Close</button></div>
+</dialog>
+
+<main id="top">
+<div class="hero">
+  <div>
+    <h1>Find out how your app dies. Before your users do.</h1>
+    <p class="lede">Your app works. On your laptop. Drop the project folder here and Premortem reads it, finds the leaked keys, the open database, the rule that expires next month and the payment anyone can fake. Then it writes the death certificate in advance.</p>
+    <div class="drop" id="drop">
+      <p>Drop your project folder here</p>
+      <div class="row">
+        <label class="btn red" for="folder">Choose folder</label>
+        <input id="folder" type="file" webkitdirectory directory multiple class="hidden">
+        <button class="btn ghost" id="demo1" type="button">Try a demo: AI SaaS</button>
+        <button class="btn ghost" id="demo2" type="button">Try a demo: Flutter app</button>
+      </div>
+      <div class="progress" id="prog"><div class="bar"><i id="barfill"></i></div><p class="small" id="progtext">Reading files</p></div>
+      <div class="privacy"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>Runs in this tab.</b> Your code is never uploaded. It skips node_modules, build folders and anything over 800 KB.</span></div>
+    </div>
+  </div>
+  <div class="tagstage" aria-hidden="true">
+    <svg class="string" viewBox="0 0 400 430" preserveAspectRatio="none"><path d="M60 0 C 70 120, 40 150, 70 214" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/></svg>
+    <div class="toe" id="toe">
+      <h3>DEPARTMENT OF PRODUCTION</h3>
+      <dl>
+        <dt>Patient</dt><dd id="tPatient">your-app</dd>
+        <dt>Cause of death</dt><dd id="tCause">&nbsp;</dd>
+        <dt>Time of death</dt><dd id="tTime">&nbsp;</dd>
+      </dl>
+      <div class="stamp">PREVENTABLE</div>
+    </div>
+  </div>
+</div>
+
+<section class="band" id="results" aria-live="polite">
+  <div class="wrap">
+    <h2 id="resTitle">The certificate</h2>
+    <p class="sub" id="resSub"></p>
+    <div class="certwrap">
+      <div class="cert" id="cert"></div>
+      <div class="side">
+        <div class="odds">
+          <div class="l">Survival odds</div>
+          <div class="n" id="odds">0%</div>
+          <div class="counts" id="counts"></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="saveCert" type="button">Save certificate image</button>
+          <button class="btn ghost" id="copyShare" type="button">Copy share text</button>
+        </div>
+        <p class="small" id="saveNote">The image is made in this tab. Nothing about your code goes in it except the project name and the causes.</p>
+      </div>
+    </div>
+    <div class="treat" id="treat"></div>
+    <div id="timeline"></div>
+
+    <h2 style="margin-top:48px">Six things code can't tell me</h2>
+    <p class="sub">Answer these and the report updates. Nothing is sent anywhere.</p>
+    <div class="qs" id="qs"></div>
+
+    <h2 style="margin-top:48px">How it dies, in order</h2>
+    <p class="sub">Each one has a fix prompt you can paste into Cursor, Claude Code, Lovable or whatever wrote the code, and a way to check it worked.</p>
+    <div class="filters" id="filters"></div>
+    <div id="findings"></div>
+    <div id="doneWrap"></div>
+
+    <div id="fineWrap">
+      <h2 style="margin-top:48px">Looked scary. Is fine.</h2>
+      <p class="sub">These are meant to be public. Panicking about them wastes the afternoon you need for the real ones.</p>
+      <div class="fine" id="fine"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="checks">
+  <div class="wrap">
+    <h2>What it checks</h2>
+    <p class="sub">Security scanners tell you what is leaking. This also tells you what expires, what costs money while you sleep, and what your AI coding tool can delete.</p>
+    <ul class="checks" id="checklist"></ul>
+  </div>
+</section>
+
+<section class="band" id="paste">
+  <div class="wrap">
+    <h2>No folder? Paste one file.</h2>
+    <p class="sub">On a phone, or only care about one file. Pick what it is so the checks know where it runs.</p>
+    <div class="paste">
+      <div class="row">
+        <select id="pasteKind" aria-label="What kind of file">
+          <option value="firestore.rules">firestore.rules</option>
+          <option value="database.rules.json">database.rules.json (Realtime Database)</option>
+          <option value="supabase/migrations/schema.sql">Supabase SQL / schema</option>
+          <option value="package.json">package.json</option>
+          <option value=".env">.env file</option>
+          <option value="app/api/x/route.ts">Server route (API)</option>
+          <option value="components/Page.tsx">Browser code (component)</option>
+          <option value="android/app/build.gradle.kts">android/app/build.gradle(.kts)</option>
+          <option value="Dockerfile">Dockerfile</option>
+        </select>
+        <button class="btn" id="pasteGo" type="button">Check this file</button>
+      </div>
+      <textarea id="pasteText" placeholder="Paste the file here" aria-label="File contents"></textarea>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pricing">
+  <div class="wrap">
+    <h2>The scan is free. The fixes are a subscription.</h2>
+    <p class="sub">The free scan shows everything that will kill the app. Pro gives you the fix for every one of them, and keeps score while you work through the list.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Scan</h3>
+        <div class="p">$0</div>
+        <ul><li>The full scan and the death date</li><li>Every finding, with how it kills the app</li><li>Fix prompts for the top 3</li><li>Certificate image to share</li><li>Runs in your browser, no account</li></ul>
+        <a class="btn ghost" href="#top">Scan now</a>
+      </div>
+      <div class="plan hot">
+        <h3>Pro</h3>
+        <div class="p">$9<small> a month</small></div>
+        <div class="yr">or $90 a year</div>
+        <ul><li>Fix prompt and check for every finding</li><li>Mark fixes and watch the odds move</li><li>Rescans catch fixes that never reached the code</li><li>Scan history for each project</li><li>The whole fix plan in one paste</li><li>Report, and an AGENTS.md written for your project</li></ul>
+        <a class="btn red buy" data-plan="pro" href="https://deepboda.gumroad.com/l/premortem">Get Pro</a>
+      </div>
+      <div class="plan">
+        <h3>Agency</h3>
+        <div class="p">$29<small> a month</small></div>
+        <div class="yr">or $290 a year</div>
+        <ul><li>Everything in Pro</li><li>Your name on the report and the certificate</li><li>For client projects</li><li>Show a client the odds before and after your fix</li></ul>
+        <a class="btn ghost buy" data-plan="agency" href="https://deepboda.gumroad.com/l/premortem">Get Agency</a>
+      </div>
+      <div class="plan">
+        <h3>Fix it for me</h3>
+        <div class="p">$49<small> and up</small></div>
+        <ul><li>I fix it myself. I run production for a living</li><li>Quoted in writing before any work</li><li>Rescan included</li></ul>
+        <a class="btn ghost" href="/contact">Ask for a quote</a>
+      </div>
+    </div>
+    <p class="note">Gumroad takes the payment and emails you a license key. Paste it under "Have a key?" at the top. Cancel any time from your receipt; Pro stays on until the end of the period you paid for. No refunds, so try a demo and the free scan first. Prices are in US dollars, and Gumroad shows a lower price in some countries.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Built by <a href="/">Deep Boda</a>, who breaks production on purpose and writes down what it printed.</span>
+  <span><a href="https://github.com/DeepBoda/agent-break-lab">The AI agent lab behind the agent checks</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a></span>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const fmt = d => d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+const dayDiff = (a, b) => Math.round((b - a) / 86400000);
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+
+/* ---------- what we read ---------- */
+const SKIP = /(^|\/)(node_modules|\.git|\.next|dist|build|out|coverage|\.turbo|\.vercel|\.expo|Pods|\.dart_tool|\.gradle|vendor|venv|\.venv|__pycache__|\.idea|\.svelte-kit|\.nuxt|\.output|target|DerivedData|\.cache|\.pnpm-store|ios\/Flutter\/ephemeral)(\/|$)/;
+const TEXTY = /\.(m?[jt]sx?|cjs|json|sql|rules|html?|vue|svelte|astro|py|dart|gradle|kts|ya?ml|toml|md|mdc|txt|conf|xml|plist|properties|sh|ini|cfg|xcprivacy)$/i;
+const NAMED = /(^|\/)(Dockerfile[^/]*|\.env[^/]*|\.gitignore|\.dockerignore|\.nvmrc|\.node-version|\.cursorrules|\.windsurfrules|Procfile)$/;
+const LOCKS = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$/;
+const MAXF = 6000, MAXB = 800 * 1024, MAXLOCK = 12 * 1024 * 1024;
+const want = p => !SKIP.test(p) && (TEXTY.test(p) || NAMED.test(p) || LOCKS.test(p));
+
+/* ---------- checks list, shown on the page ---------- */
+const CHECKS = [
+  ['Secret keys in code that ships to the browser or the app', 'Leak'],
+  ['Keys with a public prefix (NEXT_PUBLIC_, VITE_, EXPO_PUBLIC_)', 'Leak'],
+  ['.env files that git will commit', 'Leak'],
+  ['.env baked into the Docker image', 'Leak'],
+  ['Supabase service role key outside the server', 'Data'],
+  ['Supabase tables with row level security off', 'Data'],
+  ['Supabase policies that let anyone read or change rows', 'Data'],
+  ['Firebase rules open to everyone', 'Data'],
+  ['Firebase test mode: the exact date it locks', 'Time bomb'],
+  ['Stripe and Razorpay webhooks nobody verifies', 'Payments'],
+  ['AI endpoints anyone can call in a loop', 'Cost bomb'],
+  ['AI SDK running in the browser', 'Cost bomb'],
+  ['Next.js middleware bypass (CVE-2025-29927)', 'Runtime'],
+  ['React Server Components remote code run (CVE-2025-55182)', 'Runtime'],
+  ['Node.js versions out of support, with dates', 'Time bomb'],
+  ['No lockfile', 'Hygiene'],
+  ['Source maps shipped to production', 'Hygiene'],
+  ['CORS that trusts every website with cookies', 'Leak'],
+  ['SQL built from strings', 'Data'],
+  ['Python debug mode left on', 'Runtime'],
+  ['Release build signed with the debug key', 'Stores'],
+  ['Play target SDK, com.example package, 16 KB NDK', 'Stores'],
+  ['AI coding tool wired to a database', 'AI agent'],
+  ['Agent rules file and skip-permission modes', 'AI agent'],
+  ['Firebase Admin service account key files', 'Leak'],
+  ['Admin endpoints with no login check', 'Data'],
+  ['Cron endpoints anyone can trigger', 'Cost bomb'],
+  ['Passwords checked in browser code', 'Leak'],
+  ['Login tokens kept in localStorage', 'Leak'],
+  ['HTML from data shown without cleaning', 'Leak'],
+  ['Image optimizer open to every website', 'Cost bomb'],
+  ['Public storage buckets', 'Data'],
+  ['All secrets printed to the logs', 'Leak'],
+  ['Android signing passwords in git, debuggable builds, plain http', 'Stores'],
+  ['iOS privacy manifest and App Transport Security', 'Stores'],
+];
+
+/* ---------- small helpers ---------- */
+const lineAt = (t, i) => t.slice(0, i).split('\n').length;
+const lineText = (t, n) => (t.split('\n')[n - 1] || '').trim();
+const mask = s => s.length <= 12 ? s.slice(0, 3) + '\u2022\u2022\u2022' : s.slice(0, 8) + '\u2022\u2022\u2022\u2022' + s.slice(-3);
+const clip = s => s.length > 140 ? s.slice(0, 137) + ' (cut)' : s;
+const PLACE = /(x{5,}|your[_-]?(key|secret|token|api)|example|placeholder|replace[_-]?me|changeme|dummy|<[^>]+>|\.\.\.)/i;
+function semver(v) { const m = String(v || '').match(/(\d+)\.(\d+)\.(\d+)/); return m ? [+m[1], +m[2], +m[3]] : null; }
+function lt(a, b) { for (let i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] < b[i]; } return false; }
+function jwtBody(t) { try { const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(atob(p + '='.repeat((4 - p.length % 4) % 4))); } catch (e) { return null; } }
+function globRe(g) {
+  g = g.trim(); if (!g || g[0] === '#' || g[0] === '!') return null;
+  const anchored = g[0] === '/'; g = g.replace(/^\//, '').replace(/\/$/, '');
+  const r = g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0001').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]').replace(/\u0001/g, '.*');
+  return new RegExp((anchored ? '^' : '(^|/)') + r + '($|/)');
+}
+
+/* ---------- where does a file run ---------- */
+function makeSide(files) {
+  const vite = files.some(f => /(^|\/)vite\.config\./.test(f.path));
+  const expo = files.some(f => /(^|\/)app\.json$/.test(f.path) && /"expo"/.test(f.text));
+  return f => {
+    const p = f.path;
+    if (/(^|\/)\.env/.test(p)) return /\.(example|sample|template)$/.test(p) ? 'code' : 'env';
+    if (/(^|\/)(app|src\/app)\/(.*\/)?api\/|\/route\.[jt]sx?$|(^|\/)pages\/api\/|(^|\/)(server|api|backend|functions|lambda|controllers|routes|supabase\/functions|netlify\/functions|convex)\/|\.server\.[jt]sx?$|(^|\/)middleware\.[jt]s$/.test(p)) return 'server';
+    if (/^\s*['"]use client['"]/.test(f.text.slice(0, 300))) return 'client';
+    if (/\.dart$/.test(p)) return 'client';
+    if (/\.(html?|vue|svelte|astro)$/.test(p) || /(^|\/)(public|components|hooks|views|screens|static)\//.test(p) || /(^|\/)pages\/(?!api\/)/.test(p)) return 'client';
+    if ((vite || expo) && /(^|\/)src\//.test(p)) return 'client';
+    if (/(^|\/)(App|main)\.[jt]sx$/.test(p)) return 'client';
+    return 'code';
+  };
+}
+
+/* ---------- the scan ---------- */
+function scan(files, answers) {
+  const out = [], fine = [], dates = [];
+  const seen = new Set();
+  const add = f => { const k = f.id + '|' + (f.ev[0] ? f.ev[0].p + ':' + f.ev[0].l : f.title); if (seen.has(k)) return; seen.add(k); out.push(f); };
+  const side = makeSide(files);
+  const byPath = p => files.find(f => f.path === p);
+  const any = re => files.find(f => re.test(f.path));
+  const T = today();
+  const code = files.filter(f => !LOCKS.test(f.path));
+  const gi = (byPath('.gitignore') ? byPath('.gitignore').text.split('\n').map(globRe).filter(Boolean) : null);
+  const ignored = p => gi && gi.some(r => r.test(p));
+  const envFiles = files.filter(f => side(f) === 'env');
+  const envIgnored = f => ignored(f.path);
+  const hasRules = code.find(f => /(^|\/)(CLAUDE\.md|AGENTS\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|copilot-instructions\.md)$|(^|\/)\.cursor\/rules\//.test(f.path));
+  const rulesGood = hasRules && code.some(f => /(^|\/)(CLAUDE\.md|AGENTS\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|copilot-instructions\.md)$|(^|\/)\.cursor\/rules\//.test(f.path) && /prod/i.test(f.text) && /(never|don'?t|do not).{0,60}(delete|drop|truncate|wipe|destroy|reset)/i.test(f.text));
+
+  /* 1. secrets */
+  const SECRETS = [
+    {k:'Anthropic API key', re:/\bsk-ant-[A-Za-z0-9_-]{20,}/g, cost:1},
+    {k:'OpenAI API key', re:/\bsk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}/g, cost:1, not:/^sk-ant-/},
+    {k:'Stripe live secret key', re:/\b[rs]k_live_[A-Za-z0-9]{16,}/g, money:1},
+    {k:'Stripe test secret key', re:/\bsk_test_[A-Za-z0-9]{16,}/g, low:1},
+    {k:'AWS access key', re:/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g},
+    {k:'GitHub token', re:/\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,})\b/g},
+    {k:'Supabase secret key', re:/\bsb_secret_[A-Za-z0-9_-]{20,}/g, db:1},
+    {k:'Slack token', re:/\bxox[abposr]-[A-Za-z0-9-]{10,}/g},
+    {k:'SendGrid key', re:/\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{20,}/g},
+    {k:'Private key', re:/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/g},
+    {k:'Razorpay key secret', re:/key_secret['"]?\s*[:=]\s*['"][A-Za-z0-9]{16,}['"]/gi, money:1},
+    {k:'Database password', re:/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?):\/\/[^\s:'"@\/]+:([^\s'"@\/]{3,})@([^\s'"\/:]+)/g, db:1, dburl:1},
+  ];
+  const LOCALHOST = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|db|postgres|mysql|mongo|mongodb|redis|database|host\.docker\.internal)$/i;
+  const WEAKPW = /^(password|pass|postgres|root|secret|changeme|admin|pw|\[?your-password\]?|<password>|\$\{.*\})$/i;
+  const leaks = [];
+  for (const f of code) {
+    const s = side(f);
+    if (s === 'env' && envIgnored(f)) continue;
+    for (const S of SECRETS) {
+      S.re.lastIndex = 0; let m;
+      while ((m = S.re.exec(f.text))) {
+        const hit = m[0];
+        if (S.not && S.not.test(hit)) continue;
+        if (PLACE.test(hit)) continue;
+        if (S.k === 'Private key' && /"type"\s*:\s*"service_account"/.test(f.text)) continue;
+        if (S.dburl && (LOCALHOST.test(m[2]) || WEAKPW.test(m[1]))) continue;
+        const l = lineAt(f.text, m.index);
+        leaks.push({S, f, s, l, hit});
+      }
+    }
+    /* JWTs: Supabase service role vs anon */
+    const JWT = /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g; let j;
+    while ((j = JWT.exec(f.text))) {
+      const b = jwtBody(j[0]); if (!b) continue;
+      const l = lineAt(f.text, j.index);
+      if (b.role === 'service_role') {
+        if (s === 'env' && envIgnored(f)) continue;
+        add({id:'svc', sev: s === 'server' || s === 'env' ? 'high' : 'crit', w: 100, cat:'Data', title:'Supabase service role key ' + (s === 'client' ? 'in browser code' : 'committed to the repo'),
+          short: 'Service role key ' + (s === 'client' ? 'in the browser' : 'in the repo'),
+          story: s === 'client' ? 'The service role key skips every row level security rule. It is sitting in code the browser downloads, so anyone who opens dev tools can read, change or delete every row of every table. This is the one that ends apps.' : 'The service role key skips every row level security rule. It is written into a file git tracks, so everyone with the repo, every fork and every old commit has full database access.',
+          ev:[{p:f.path, l, s: lineText(f.text, l).replace(j[0], mask(j[0]))}],
+          fix:'In my project, the Supabase service role key is hardcoded in ' + f.path + ' (line ' + l + '). Move every use of it to server-only code (API route or server action) that reads it from an environment variable named SUPABASE_SERVICE_ROLE_KEY, with no NEXT_PUBLIC_ or VITE_ prefix. Browser code must use only the anon key. Then tell me to rotate the key in the Supabase dashboard (Project Settings, API), because the old one has already been exposed. Do not change anything else.',
+          check:'Search the built site for "service_role": open your live site, view source of the JS bundles, or run your build and grep the output folder. Zero matches.'});
+      } else if (b.role === 'anon') {
+        fine.push('Supabase anon key in ' + f.path + '. It is meant to be public. Row level security is what protects you, so the table checks below matter more.');
+      }
+    }
+    /* Google keys need context */
+    const G = /\bAIza[0-9A-Za-z_-]{35}\b/g; let g;
+    while ((g = G.exec(f.text))) {
+      if (s === 'env' && envIgnored(f)) continue;
+      const ctx = f.text.slice(Math.max(0, g.index - 500), g.index + 500);
+      const l = lineAt(f.text, g.index);
+      if (/gemini|generativelanguage|GoogleGenerativeAI|GoogleGenAI|GenerativeModel|genai/i.test(ctx)) {
+        add({id:'gem', sev: s === 'client' ? 'crit' : 'high', w: 80, cat:'Cost bomb', title:'Gemini API key ' + (s === 'client' ? 'shipped inside the app' : 'in the repo'), short:'Gemini key ' + (s === 'client' ? 'shipped in the app' : 'in the repo'),
+          story:'This key is used for Gemini. ' + (s === 'client' ? 'It ships inside the app or site, and pulling strings out of an APK or a JS bundle takes a minute. ' : '') + 'Whoever has it runs their prompts on your bill until you notice.',
+          ev:[{p:f.path, l, s: lineText(f.text, l).replace(g[0], mask(g[0]))}],
+          fix:'The Gemini API key in ' + f.path + ' (line ' + l + ') is exposed. Move Gemini calls behind my own backend endpoint (or a Firebase Cloud Function using the Firebase AI Logic / Vertex route with App Check) that keeps the key server-side, checks the user is signed in and limits requests per user. Remove the key from the client code. Then remind me to delete the old key in Google Cloud console and create a new one with API restrictions.',
+          check:'Build the release app or site and search the output for "AIza". Only the Firebase config key may remain.'});
+      } else if (/authDomain|projectId|firebaseConfig|initializeApp|messagingSenderId|FirebaseOptions/.test(ctx)) {
+        fine.push('Firebase web API key in ' + f.path + '. Firebase config keys are public by design. Restrict it to your app and domains in Google Cloud console anyway, and lean on security rules.');
+      } else {
+        add({id:'gkey', sev:'med', w: 20, cat:'Leak', title:'Google API key with no obvious owner', short:'Loose Google API key',
+          story:'A Google API key that is not part of a Firebase config. Depending on what it is allowed to call (Maps, Places, Gemini), someone else can spend your quota.',
+          ev:[{p:f.path, l, s: lineText(f.text, l).replace(g[0], mask(g[0]))}],
+          fix:'In ' + f.path + ' there is a Google API key on line ' + l + '. Tell me which Google APIs this project calls with it, then move it to an environment variable and help me restrict it in Google Cloud console to only those APIs and my domains or app IDs.',
+          check:'In Google Cloud console, the key shows "API restrictions" with only the APIs you use.'});
+      }
+    }
+  }
+  for (const L of leaks) {
+    const where = L.s === 'client' ? 'in code the browser or app downloads' : L.s === 'env' ? 'in an env file git will commit' : 'committed to the repo';
+    const sev = L.S.low ? 'low' : (L.s === 'client' || L.s === 'env') ? 'crit' : 'high';
+    const storyBits = {
+      cost: 'Whoever finds it runs their own AI calls on your card. People run bots that search public code and websites for exactly this pattern.',
+      money: 'This key can refund, charge and read every customer. It does not care who is holding it.',
+      db: 'This is a direct line into your database, no app in between.'
+    };
+    const extra = L.S.cost ? storyBits.cost : L.S.money ? storyBits.money : L.S.db ? storyBits.db : 'Anyone holding it can act as you on that service.';
+    add({id:'sec-' + L.S.k, sev, w: L.S.money ? 85 : L.S.cost ? 82 : L.S.db ? 84 : 60, cat: L.S.cost ? 'Cost bomb' : L.S.db ? 'Data' : 'Leak',
+      title: L.S.k + ' ' + where, short: L.S.k + (L.s === 'client' ? ' in the browser' : ' leaked'),
+      story: 'Found a ' + L.S.k + ' ' + where + '. ' + extra,
+      ev:[{p:L.f.path, l:L.l, s: clip(lineText(L.f.text, L.l).replace(L.hit, mask(L.hit)))}],
+      fix:'My project has a ' + L.S.k + ' hardcoded in ' + L.f.path + ' (line ' + L.l + '). Move it to a server-only environment variable (no NEXT_PUBLIC_, VITE_, EXPO_PUBLIC_ or REACT_APP_ prefix), make sure .env files are in .gitignore, and change any browser or app code that used it to call my own backend endpoint instead. Then list the steps to rotate this key on the provider\'s dashboard, because the old one is already exposed and git history keeps it.',
+      check:'Rotate the key, then search the repo and the built output for its first 8 characters. Zero matches, and the old key returns an auth error.'});
+  }
+
+  /* 2. public prefixes on secret names */
+  const PUB = /\b(NEXT_PUBLIC_|VITE_|EXPO_PUBLIC_|REACT_APP_|NUXT_PUBLIC_|PUBLIC_)([A-Z0-9_]*)/g;
+  const BADNAME = /(SECRET|PRIVATE|SERVICE_ROLE|SERVICE_KEY|OPENAI|ANTHROPIC|CLAUDE|GEMINI|GROQ|MISTRAL|PASSWORD|DATABASE_URL|DB_URL|ADMIN_KEY|STRIPE_SK|WEBHOOK|AWS_SECRET)/;
+  const OKNAME = /(PUBLISHABLE|ANON|SITE_KEY|MEASUREMENT|MAPBOX|POSTHOG|SENTRY_DSN|_URL$|PUBLIC_KEY)/;
+  const pubSeen = new Set();
+  for (const f of code) {
+    PUB.lastIndex = 0; let m;
+    while ((m = PUB.exec(f.text))) {
+      const name = m[1] + m[2];
+      if (!BADNAME.test(m[2]) || (OKNAME.test(m[2]) && !/DATABASE_URL|DB_URL/.test(m[2])) || pubSeen.has(name)) continue;
+      pubSeen.add(name);
+      const l = lineAt(f.text, m.index);
+      const isAI = /OPENAI|ANTHROPIC|CLAUDE|GEMINI|GROQ|MISTRAL/.test(m[2]);
+      add({id:'pub-' + name, sev:'crit', w: isAI ? 81 : 79, cat: isAI ? 'Cost bomb' : 'Leak', title: name + ' is public by name', short: name + ' is public',
+        story:'Anything starting with ' + m[1] + ' is copied into the code the browser downloads. That is what the prefix is for. So this ' + (isAI ? 'AI key is readable by every visitor, and every visitor can bill you.' : 'secret is readable by every visitor.'),
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l).replace(/=\s*\S+/, '= \u2022\u2022\u2022'))}],
+        fix:'My project exposes ' + name + ' to the browser because of the ' + m[1] + ' prefix. Rename it without the prefix (for example ' + m[2] + '), use it only in server code (API routes, server actions, edge functions), and change the browser code to call that server code. Update every reference, including deployment env settings. Then remind me to rotate the value, because it has been public.',
+        check:'Build, then search the output folder for the old variable value. Zero matches. The feature still works through your own endpoint.'});
+    }
+  }
+
+  /* 3. env files git will commit */
+  for (const f of envFiles) {
+    if (envIgnored(f)) continue;
+    const l = 1;
+    add({id:'envgit', sev:'crit', w: 70, cat:'Leak', title: f.path + ' is not in .gitignore', short:'.env going into git',
+      story: (gi ? 'Your .gitignore does not cover ' : 'There is no .gitignore at all, so nothing stops ') + f.path + '. The next "git add ." puts every key in it into history, and history is forever, even after you delete the file.',
+      ev:[{p: gi ? '.gitignore' : f.path, l: 0, s: gi ? 'no line matches ' + f.path : 'no .gitignore in the project root'}],
+      fix:'Add these lines to .gitignore in my project root: .env, .env.*, and !.env.example. Then check whether ' + f.path + ' was ever committed (git log --all -- ' + f.path + '). If it was, tell me which keys inside it I need to rotate and how to remove it from history.',
+      check:'git check-ignore -v ' + f.path + ' prints the .gitignore line that covers it.'});
+  }
+
+  /* 4. Supabase RLS */
+  const sqlFiles = code.filter(f => /\.sql$/i.test(f.path));
+  const allSql = sqlFiles.map(f => f.text).join('\n');
+  const SENS = /user|profile|order|payment|message|invoice|account|subscription|customer|lead|chat|generation|prompt|note|document|file|address|booking|patient|transaction/i;
+  for (const f of sqlFiles) {
+    const CT = /create\s+table\s+(?:if\s+not\s+exists\s+)?(?:"?public"?\.)?"?([a-z0-9_]+)"?\s*\(/gi; let m;
+    while ((m = CT.exec(f.text))) {
+      const pre = f.text.slice(Math.max(0, m.index - 2), m.index + m[0].length);
+      if (/create\s+table\s+(?:if\s+not\s+exists\s+)?"?(auth|storage|private|extensions)"?\./i.test(f.text.slice(m.index, m.index + 80))) continue;
+      const t = m[1];
+      const on = new RegExp('alter\\s+table\\s+(?:only\\s+)?(?:if\\s+exists\\s+)?(?:"?public"?\\.)?"?' + t + '"?\\s+enable\\s+row\\s+level\\s+security', 'i');
+      if (on.test(allSql)) continue;
+      const l = lineAt(f.text, m.index);
+      add({id:'rls-' + t, sev:'crit', w: 95, cat:'Data', title:'Table "' + t + '" has row level security off', short:'"' + t + '" table open to the internet',
+        story:'Your anon key is in your website, on purpose. With row level security off, that key can read, change and delete every row in "' + t + '". No hacking needed, just the URL and the key, both of which you published.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'In my Supabase project, the table public.' + t + ' has row level security disabled. Write a migration that runs: alter table public.' + t + ' enable row level security; then add policies so each signed-in user can only select, insert, update and delete their own rows (match on auth.uid() and the right user id column; tell me if the table has no such column). Do not add any policy with using (true) unless this table is meant to be fully public, and ask me first.',
+        check:'In the Supabase dashboard, Table Editor shows "RLS enabled" on ' + t + '. Then, signed out, run fetch on /rest/v1/' + t + '?select=* with only the anon key: it returns [] or 401, not rows.'});
+    }
+    const CP = /create\s+policy\s+"?([^"\n]+?)"?\s+on\s+(?:"?public"?\.)?"?([a-z0-9_]+)"?([\s\S]*?);/gi;
+    while ((m = CP.exec(f.text))) {
+      const body = m[3], t = m[2], name = m[1];
+      const forM = body.match(/\bfor\s+(select|insert|update|delete|all)\b/i);
+      const op = forM ? forM[1].toLowerCase() : 'all';
+      const openUsing = /using\s*\(\s*true\s*\)/i.test(body), openCheck = /with\s+check\s*\(\s*true\s*\)/i.test(body);
+      const l = lineAt(f.text, m.index);
+      if (op === 'select' && openUsing) {
+        add({id:'pol-r-' + t, sev: SENS.test(t) ? 'high' : 'med', w: 50, cat:'Data', title:'Anyone can read every row of "' + t + '"', short:'Everyone reads "' + t + '"',
+          story:'Policy "' + name + '" says using (true) for select. Fine for a public list of products. ' + (SENS.test(t) ? 'For a table called "' + t + '", it means strangers can download what your users wrote.' : 'Make sure nothing private ever lands in this table.'),
+          ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'In Supabase, the policy "' + name + '" on public.' + t + ' allows anyone to select every row (using (true)). Replace it with a policy that only returns rows owned by the signed-in user (auth.uid() = user_id or the matching column), unless rows are meant to be public, in which case add a column like is_public and filter on it.',
+          check:'Signed out, query /rest/v1/' + t + '?select=* with the anon key. You get only public rows, or none.'});
+      } else if ((op === 'update' || op === 'delete' || op === 'all') && (openUsing || openCheck)) {
+        add({id:'pol-w-' + t, sev:'high', w: 60, cat:'Data', title:'Anyone can ' + (op === 'all' ? 'change or delete' : op) + ' rows in "' + t + '"', short:'Strangers can ' + (op === 'delete' ? 'delete' : 'edit') + ' "' + t + '"',
+          story:'Policy "' + name + '" allows ' + op + ' with true. Any visitor with your anon key can rewrite or wipe this table.',
+          ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'The Supabase policy "' + name + '" on public.' + t + ' allows ' + op + ' for everyone. Rewrite it so only the row owner (auth.uid() = user_id) can update or delete, and only signed-in users (to authenticated) can insert their own rows.',
+          check:'Signed out, a PATCH or DELETE to /rest/v1/' + t + ' with the anon key changes nothing.'});
+      } else if (op === 'insert' && openCheck) {
+        add({id:'pol-i-' + t, sev:'low', w: 5, cat:'Hygiene', title:'Anyone can insert into "' + t + '"', short:'Open inserts on "' + t + '"',
+          story:'Normal for a waitlist or contact form. Without a rate limit, one script can fill it with a million rows of junk.',
+          ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'The table public.' + t + ' accepts inserts from anyone. Keep that, but add protection: a check constraint on field lengths, a captcha or Turnstile token checked in an edge function, or route inserts through an edge function with a per-IP limit.',
+          check:'Try inserting 50 rows in a loop from the browser console. Most should be refused.'});
+      }
+    }
+  }
+
+  /* 5. Firebase rules */
+  for (const f of code) {
+    const isFs = /(^|\/)(firestore|storage)\.rules$/.test(f.path) || (/\.rules$/.test(f.path) && /service\s+(cloud\.firestore|firebase\.storage)/.test(f.text));
+    const isRt = /(^|\/)database\.rules\.json$/.test(f.path);
+    if (isFs) {
+      const open = f.text.match(/allow\s+[a-z, ]+:\s*if\s+true\s*;|allow\s+(read|write|read,\s*write)\s*;/i);
+      if (open) {
+        const l = lineAt(f.text, open.index);
+        add({id:'fb-open-' + f.path, sev:'crit', w: 94, cat:'Data', title:'Firebase rules let anyone read and write', short:'Firebase open to everyone',
+          story:'"' + open[0].trim() + '" means anyone on the internet can read every document and overwrite or delete it. Your app config is public, so finding the project is trivial.',
+          ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'My ' + f.path + ' allows everyone to read and write. Rewrite the rules so users must be signed in (request.auth != null) and can only read and write their own documents (match on request.auth.uid). List my collections first and ask me which ones are meant to be public.',
+          check:'In the Firebase console, open Rules Playground and simulate an unauthenticated read of any document. It is denied.'});
+      }
+      const dm = f.text.match(/request\.time\s*<\s*timestamp\.date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})\s*\)/);
+      if (dm) {
+        const d = new Date(+dm[1], +dm[2] - 1, +dm[3]); const n = dayDiff(T, d); const l = lineAt(f.text, dm.index);
+        dates.push({d, label: n < 0 ? 'Firebase test mode ended. Every read and write is refused.' : 'Firebase test mode ends. Every read and write starts failing.', dead: n < 0});
+        add({id:'fb-time-' + f.path, sev:'crit', w: 99, cat:'Time bomb', tod: d, title: n < 0 ? 'Firebase test mode expired on ' + fmt(d) : 'Firebase test mode expires on ' + fmt(d) + ' (' + n + ' days)', short: n < 0 ? 'Firebase rules expired' : 'Firebase rules expire in ' + n + ' days',
+          story: n < 0 ? 'These are the test mode rules Firebase writes when you click "Start in test mode". The date passed, so every read and write from your app is now refused. If your app shows empty screens since ' + fmt(d) + ', this is why.' : 'These are the test mode rules Firebase writes when you click "Start in test mode". Until ' + fmt(d) + ' anyone can read and write everything. On that day, at midnight UTC, it flips and your app can read and write nothing. Two deaths, one rule.',
+          ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'My ' + f.path + ' still has Firebase test mode rules (request.time < timestamp.date(' + dm[1] + ', ' + dm[2] + ', ' + dm[3] + ')). Replace them with real rules: signed-in users only, each user reads and writes only their own documents. Show me the final rules and the firebase deploy --only firestore:rules command.',
+          check:'The rules file no longer contains "request.time <". Rules Playground denies a signed-out read and allows a signed-in user to read their own document.'});
+      }
+    }
+    if (isRt) {
+      const nm = f.text.match(/"now\s*<\s*(\d{12,14})"/);
+      if (nm) {
+        const d = new Date(+nm[1]); d.setHours(0,0,0,0); const n = dayDiff(T, d); const l = lineAt(f.text, nm.index);
+        dates.push({d, label: n < 0 ? 'Realtime Database test mode ended.' : 'Realtime Database test mode ends.', dead: n < 0});
+        add({id:'rt-time', sev:'crit', w: 98, cat:'Time bomb', tod: d, title:'Realtime Database test mode ' + (n < 0 ? 'expired ' : 'expires ') + fmt(d), short: n < 0 ? 'Database rules expired' : 'Database rules expire in ' + n + ' days',
+          story:'Test mode rules: everyone can read and write until ' + fmt(d) + ', then nobody can.', ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'My database.rules.json uses test mode ("now < ' + nm[1] + '"). Replace with rules where auth != null and each user can only read and write under their own uid path.',
+          check:'Rules simulator in the Firebase console denies an unauthenticated read.'});
+      }
+      const ro = f.text.match(/"\.(read|write)"\s*:\s*true/);
+      if (ro) { const l = lineAt(f.text, ro.index);
+        add({id:'rt-open', sev:'crit', w: 93, cat:'Data', title:'Realtime Database is open to everyone', short:'Realtime Database open', story:'".' + ro[1] + '": true at the root means the whole database is ' + (ro[1] === 'read' ? 'readable' : 'writable') + ' by anyone.', ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'Rewrite database.rules.json so .read and .write require auth != null and limit each user to their own $uid node.', check:'Unauthenticated read in the rules simulator is denied.'}); }
+    }
+  }
+
+  /* 6. payments */
+  for (const f of code) {
+    const s = side(f); if (/\.md$/.test(f.path)) continue;
+    if (/checkout\.session\.completed|payment_intent\.succeeded|invoice\.paid|customer\.subscription\.(created|updated)/.test(f.text) && !/constructEvent(Async)?\s*\(/.test(f.text) && s !== 'client') {
+      const i = f.text.search(/checkout\.session\.completed|payment_intent\.succeeded|invoice\.paid|customer\.subscription/); const l = lineAt(f.text, i);
+      add({id:'stripe-wh', sev:'crit', w: 92, cat:'Payments', title:'Stripe webhook trusts anyone who knocks', short:'Anyone can fake a payment',
+        story:'This handler reacts to "payment succeeded" events but never checks Stripe\'s signature. Anyone who finds the URL can send a fake event with their email in it and get the paid plan. For free. As many times as they like.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'My Stripe webhook in ' + f.path + ' does not verify the signature. Change it to read the raw request body (not JSON-parsed), get the stripe-signature header, and call stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET). Return 400 if it throws. Also make the handler idempotent by storing processed event ids. Show me where to get the webhook secret in the Stripe dashboard.',
+        check:'Send a POST with a made-up checkout.session.completed body to the webhook URL. It must return 400 and change nothing.'});
+    }
+    if (/payment\.captured|order\.paid|subscription\.charged/.test(f.text) && /razorpay/i.test(f.text) && !/validateWebhookSignature|createHmac/.test(f.text) && s !== 'client') {
+      const i = f.text.search(/payment\.captured|order\.paid|subscription\.charged/); const l = lineAt(f.text, i);
+      add({id:'rzp-wh', sev:'crit', w: 91, cat:'Payments', title:'Razorpay webhook is not verified', short:'Anyone can fake a Razorpay payment',
+        story:'The handler acts on payment events without checking the X-Razorpay-Signature header. A fake POST marks orders paid.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'My Razorpay webhook in ' + f.path + ' does not verify signatures. Verify X-Razorpay-Signature with an HMAC SHA256 of the raw body using my webhook secret (or Razorpay.validateWebhookSignature), reject on mismatch, and store processed event ids so a replay does nothing.',
+        check:'A POST with a made-up payment.captured body returns 400 and no order changes.'});
+    }
+  }
+
+  /* 7. AI endpoints + browser SDK */
+  const AIIMP = /from\s+['"](openai|@anthropic-ai\/sdk|@google\/generative-ai|@google\/genai|ai|@ai-sdk\/[a-z-]+|groq-sdk|replicate|@mistralai\/mistralai)['"]|require\(\s*['"](openai|@anthropic-ai\/sdk|@google\/generative-ai)['"]\s*\)/;
+  const AUTH = /getServerSession|auth\(\)|currentUser\(|getUser\(|getSession\(|verifyIdToken|jwt\.verify|jwtVerify|clerk|requireAuth|isAuthenticated|withAuth|supabase\.auth|session\?\.user|req\.user|ctx\.user|authorization/i;
+  const RATE = /ratelimit|rate-limit|rateLimit|limiter|upstash|throttle/i;
+  for (const f of code) {
+    if (/dangerouslyAllowBrowser\s*:\s*true/.test(f.text)) {
+      const i = f.text.search(/dangerouslyAllowBrowser/); const l = lineAt(f.text, i);
+      add({id:'aibrowser', sev:'crit', w: 83, cat:'Cost bomb', title:'AI SDK running in the browser', short:'AI key handed to every visitor',
+        story:'dangerouslyAllowBrowser: true exists so you can do this in a demo. In production it means the API key is in the page, and the SDK named the flag "dangerously" for a reason.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'In ' + f.path + ' the AI SDK runs in the browser with dangerouslyAllowBrowser: true. Move the AI call into a server endpoint that checks the user is signed in, limits requests per user, sets max tokens, and keeps the API key in a server-only environment variable. The browser calls my endpoint instead.',
+        check:'Search the built JS for "dangerouslyAllowBrowser". Zero matches.'});
+    }
+    if (side(f) !== 'server' || !AIIMP.test(f.text)) continue;
+    const a = AUTH.test(f.text), r = RATE.test(f.text);
+    if (a && r) continue;
+    const i = f.text.search(AIIMP); const l = lineAt(f.text, i);
+    add({id:'aiopen-' + f.path, sev: a ? 'med' : 'high', w: a ? 30 : 75, cat:'Cost bomb', title: a ? 'AI endpoint has login but no limit' : 'AI endpoint with no login and no limit', short: a ? 'AI endpoint with no limit' : 'Open AI endpoint, open wallet',
+      story: a ? 'Users must sign in, good. But one signed-in user with a for loop can still spend your month in an hour.' : 'Anyone who opens the network tab can copy this request and run it ten thousand times. Each call is billed to you. People do this to use your app as a free AI proxy.',
+      ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+      fix:'My AI endpoint in ' + f.path + ' has ' + (a ? 'auth but no rate limit' : 'no authentication and no rate limit') + '. Add: ' + (a ? '' : 'a check that the user is signed in (return 401 if not), ') + 'a per-user rate limit (for example 20 requests per minute and a daily cap, using Upstash Ratelimit or a table), a max_tokens limit on each call and a maximum input length. Return 429 when the limit is hit.',
+      check:'Call the endpoint 30 times in a row from the browser console. After the limit you get 429, and signed out you get 401.'});
+  }
+
+  /* 8. Next.js and React versions */
+  const lockText = files.filter(f => LOCKS.test(f.path)).map(f => f.text).join('\n');
+  const resolved = name => {
+    const pl = lockText.match(new RegExp('"node_modules/' + name.replace('/', '\\/') + '"\\s*:\\s*\\{\\s*"version"\\s*:\\s*"([^"]+)"'));
+    if (pl) return pl[1];
+    const pn = lockText.match(new RegExp('(?:^|\\n)\\s*/?' + name.replace('/', '\\/') + '@(\\d+\\.\\d+\\.\\d+)'));
+    if (pn) return pn[1];
+    const yl = lockText.match(new RegExp('(?:^|\\n)"?' + name.replace('/', '\\/') + '@[^\\n]*:\\n\\s+version "([^"]+)"'));
+    return yl ? yl[1] : null;
+  };
+  const pkgs = code.filter(f => /(^|\/)package\.json$/.test(f.path));
+  const appRouter = files.some(f => /(^|\/)(src\/)?app\/.*(page|layout|route)\.[jt]sx?$/.test(f.path));
+  const middleware = files.find(f => /(^|\/)(src\/)?middleware\.[jt]s$/.test(f.path));
+  for (const p of pkgs) {
+    let j; try { j = JSON.parse(p.text); } catch (e) { continue; }
+    const deps = Object.assign({}, j.dependencies, j.devDependencies);
+    if (deps.next) {
+      const rv = resolved('next'); const v = semver(rv || deps.next); const exact = !!rv || /^\d/.test(deps.next);
+      if (v) {
+        const vs = v.join('.');
+        const mw = (v[0] === 11 && lt([11,1,3], v)) || (v[0] === 12 && lt(v, [12,3,5])) || (v[0] === 13 && lt(v, [13,5,9])) || (v[0] === 14 && lt(v, [14,2,25])) || (v[0] === 15 && lt(v, [15,2,3]));
+        if (mw) add({id:'cve-mw', sev: middleware ? 'crit' : 'med', w: 88, cat:'Runtime', title:'Next.js ' + vs + ' lets anyone skip your middleware', short:'Middleware bypass (Next ' + vs + ')',
+          story:'CVE-2025-29927. One request header makes Next.js skip middleware entirely. ' + (middleware ? 'You have a middleware file, and if it checks logins, a stranger walks straight past it.' : 'You have no middleware file, so the damage is limited, but upgrade anyway.') + (exact ? '' : ' Version read from a range in package.json, the installed one may be newer.'),
+          ev:[{p:p.path, l: lineAt(p.text, p.text.indexOf('"next"')), s:'"next": "' + deps.next + '"' + (rv ? ' (lockfile: ' + rv + ')' : '')}].concat(middleware ? [{p:middleware.path, l:0, s:'middleware runs here'}] : []),
+          fix:'Upgrade Next.js in my project from ' + vs + ' to the latest patch of my major version (fixed in 12.3.5, 13.5.9, 14.2.25 and 15.2.3 or later; check for any newer advisories too). Also make sure every protected API route and server action checks the session itself instead of relying only on middleware.',
+          check:'npm ls next shows the new version. Request a protected page with the header x-middleware-subrequest set: you still get redirected to login.'});
+        const r2s = v[0] === 15 && ((v[1] === 0 && lt(v, [15,0,5])) || (v[1] === 1 && lt(v, [15,1,9])) || (v[1] === 2 && lt(v, [15,2,6])) || (v[1] === 3 && lt(v, [15,3,6])) || (v[1] === 4 && lt(v, [15,4,8])) || (v[1] === 5 && lt(v, [15,5,7])))
+          || (v[0] === 16 && v[1] === 0 && lt(v, [16,0,7]));
+        if (r2s && appRouter) add({id:'cve-rsc', sev:'crit', w: 97, cat:'Runtime', title:'Next.js ' + vs + ' with App Router: anyone can run code on your server', short:'Remote code run (Next ' + vs + ')',
+          story:'CVE-2025-55182, the React Server Components bug from December 2025. A crafted request, no login needed, runs commands on your server. That means your env vars, your database and your cloud keys. Exploits were public within days.' + (exact ? '' : ' Version read from a range in package.json, the installed one may be newer.'),
+          ev:[{p:p.path, l: lineAt(p.text, p.text.indexOf('"next"')), s:'"next": "' + deps.next + '"' + (rv ? ' (lockfile: ' + rv + ')' : '')}],
+          fix:'Upgrade Next.js from ' + vs + ' to the patched release in my line (15.0.5, 15.1.9, 15.2.6, 15.3.6, 15.4.8, 15.5.7 or 16.0.7, or anything newer), update react and react-dom to match, rebuild and redeploy. Then, because the server may already have been reached, rotate the secrets in my production environment variables.',
+          check:'npm ls next react-server-dom-webpack shows patched versions, and the deployed build is the new one.'});
+      }
+    }
+    for (const rs of ['react-server-dom-webpack', 'react-server-dom-turbopack', 'react-server-dom-parcel']) {
+      if (!deps[rs]) continue; const v = semver(resolved(rs) || deps[rs]); if (!v) continue;
+      if (['19.0.0', '19.1.0', '19.1.1', '19.2.0'].includes(v.join('.'))) add({id:'cve-rsd', sev:'crit', w: 96, cat:'Runtime', title: rs + ' ' + v.join('.') + ' is the remote code run version', short:'Remote code run (' + rs + ')',
+        story:'CVE-2025-55182. Fixed in 19.0.1, 19.1.2 and 19.2.1.', ev:[{p:p.path, l: lineAt(p.text, p.text.indexOf(rs)), s:'"' + rs + '": "' + deps[rs] + '"'}],
+        fix:'Upgrade ' + rs + ' to 19.0.1, 19.1.2, 19.2.1 or newer in my project, rebuild and redeploy, then rotate production secrets.', check:'npm ls ' + rs + ' shows a fixed version.'});
+    }
+    /* lockfile */
+    const dir = p.path.includes('/') ? p.path.slice(0, p.path.lastIndexOf('/') + 1) : '';
+    const hasLock = files.some(f => LOCKS.test(f.path) && f.path.startsWith(dir) && !f.path.slice(dir.length).includes('/'));
+    if (!hasLock && Object.keys(deps).length) add({id:'nolock-' + p.path, sev:'med', w: 25, cat:'Hygiene', title:'No lockfile next to ' + p.path, short:'No lockfile',
+      story:'Without package-lock.json (or yarn, pnpm, bun lock), every install picks whatever versions are newest that day. Your laptop and your server end up running different code, and one day a dependency update breaks production with zero changes from you.',
+      ev:[{p:p.path, l:0, s: Object.keys(deps).length + ' dependencies, no lockfile beside it'}],
+      fix:'My project has no lockfile. Run the install once with my package manager to create it (package-lock.json for npm), commit it, and change my CI and Dockerfile to use npm ci (or the frozen-lockfile option of my package manager) instead of npm install.',
+      check:'The lockfile is committed and the deploy log shows npm ci.'});
+  }
+
+  /* 9. Node runtime */
+  const EOL = {14:'2023-04-30', 16:'2023-09-11', 17:'2022-06-01', 18:'2025-04-30', 19:'2023-06-01', 20:'2026-04-30', 21:'2024-06-01', 22:'2027-04-30', 23:'2025-06-01', 24:'2028-04-30', 25:'2026-06-01'};
+  const nodeSrc = {};
+  const addNode = (maj, p, l, s, soft) => { if (!EOL[maj]) return; (nodeSrc[maj] = nodeSrc[maj] || []).push({p, l, s, soft}); };
+  for (const f of code) {
+    if (/(^|\/)package\.json$/.test(f.path)) { try { const e = (JSON.parse(f.text).engines || {}).node; const m = e && String(e).match(/(\d+)/); if (m) addNode(+m[1], f.path, lineAt(f.text, f.text.indexOf('"engines"')), '"node": "' + e + '"', true); } catch (e) {} }
+    if (/(^|\/)\.(nvmrc|node-version)$/.test(f.path)) { const m = f.text.match(/v?(\d+)/); if (m) addNode(+m[1], f.path, 1, f.text.trim()); }
+    if (/(^|\/)Dockerfile[^/]*$/.test(f.path)) { const re = /FROM\s+(?:--platform=\S+\s+)?node:(\d+)/gi; let m; while ((m = re.exec(f.text))) addNode(+m[1], f.path, lineAt(f.text, m.index), lineText(f.text, lineAt(f.text, m.index))); }
+    if (/\.github\/workflows\/.*\.ya?ml$/.test(f.path)) { const re = /node-version:\s*['"]?(\d+)/g; let m; while ((m = re.exec(f.text))) addNode(+m[1], f.path, lineAt(f.text, m.index), m[0]); }
+    if (/(^|\/)netlify\.toml$/.test(f.path)) { const m = f.text.match(/NODE_VERSION\s*=\s*["']?(\d+)/); if (m) addNode(+m[1], f.path, lineAt(f.text, m.index), m[0]); }
+  }
+  for (const maj in nodeSrc) {
+    const d = new Date(EOL[maj] + 'T00:00:00'); const n = dayDiff(T, d); const srcs = nodeSrc[maj]; const soft = srcs.every(s => s.soft);
+    if (n > 180) continue;
+    dates.push({d, label:'Node ' + maj + (n < 0 ? ' went out of support.' : ' goes out of support.'), dead: n < 0});
+    add({id:'node-' + maj, sev: n < 0 ? (soft ? 'med' : 'high') : 'med', w: 40, cat:'Time bomb', title: n < 0 ? 'Node ' + maj + ' has had no security fixes since ' + fmt(d) : 'Node ' + maj + ' support ends ' + fmt(d) + ' (' + n + ' days)', short:'Node ' + maj + (n < 0 ? ' out of support' : ' ends in ' + n + ' days'),
+      story: (soft ? 'Your package.json still says Node ' + maj + '. ' : 'You build or run on Node ' + maj + '. ') + (n < 0 ? 'It still runs. It just stopped getting security fixes on ' + fmt(d) + ', so every new Node bug since then is yours to keep.' : 'After ' + fmt(d) + ' it stops getting security fixes. Images and CI runners keep working, unpatched, which is the worst kind of working.'),
+      ev: srcs.slice(0, 4),
+      fix:'My project runs on Node ' + maj + '. Move it to Node 24 (supported to April 2028): update ' + srcs.map(s => s.p).filter((v, i, a) => a.indexOf(v) === i).join(', ') + ', reinstall dependencies so native modules rebuild for the new Node version, and run the build and tests. Tell me about any package that fails to install or crashes on Node 24.',
+      check:'node -v in the deployed container or CI log prints v24, and the app starts. Native modules (sqlite, bcrypt, sharp) are the usual suspects.'});
+  }
+
+  /* 10. hygiene: source maps, CORS, SQL, python debug */
+  for (const f of code) {
+    let m;
+    if (/(^|\/)next\.config\./.test(f.path) && (m = f.text.match(/productionBrowserSourceMaps\s*:\s*true/))) { const l = lineAt(f.text, m.index);
+      add({id:'smap', sev:'low', w: 3, cat:'Hygiene', title:'Full source code shipped to every visitor', short:'Source maps in production', story:'productionBrowserSourceMaps: true hands out your original source, comments included. Not fatal, just generous.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'Turn off productionBrowserSourceMaps in ' + f.path + '. If I need readable stack traces, upload source maps to my error tracker instead of serving them.', check:'Open a JS file on the live site and add .map to the URL: 404.'}); }
+    if (/(^|\/)vite\.config\./.test(f.path) && (m = f.text.match(/sourcemap\s*:\s*true/))) { const l = lineAt(f.text, m.index);
+      add({id:'smapv', sev:'low', w: 3, cat:'Hygiene', title:'Vite builds public source maps', short:'Source maps in production', story:'build.sourcemap: true publishes your original source next to the bundle.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'Set build.sourcemap to false (or "hidden" and upload maps to the error tracker) in ' + f.path + '.', check:'The deployed assets folder has no .map files.'}); }
+    if (/Access-Control-Allow-Credentials['"]?\s*[,:]\s*['"]?true/i.test(f.text) && /Access-Control-Allow-Origin['"]?\s*[,:]\s*(['"]\*['"]|req\.headers\.origin|origin)/i.test(f.text) || /cors\(\s*\{[^}]*origin\s*:\s*(true|['"]\*['"])[^}]*credentials\s*:\s*true/s.test(f.text)) {
+      const i = f.text.search(/Access-Control-Allow-Credentials|cors\(/); const l = lineAt(f.text, i);
+      add({id:'cors-' + f.path, sev:'high', w: 45, cat:'Leak', title:'Any website can call your API as your logged-in user', short:'CORS trusts every site',
+        story:'Credentials allowed plus an origin that matches anything. A page on some other site can make requests to your API with your user\'s cookies and read the answers.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'In ' + f.path + ' CORS allows credentials from any origin. Replace it with an explicit allowlist of my own domains (from an env variable), and only send Access-Control-Allow-Credentials for those.', check:'A fetch with credentials from a different domain fails with a CORS error.'});
+    }
+    const sq = f.text.match(/\.(query|execute|raw|\$queryRawUnsafe|\$executeRawUnsafe)\s*\(\s*`[^`]*\$\{/) || f.text.match(/\.execute\(\s*f["']/);
+    if (sq) { const l = lineAt(f.text, sq.index);
+      add({id:'sqli-' + f.path, sev:'high', w: 55, cat:'Data', title:'SQL built by pasting values into a string', short:'SQL injection', story:'A value goes straight into the SQL text. If any of it comes from a user, they can end the query and write their own. Classic, still works.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'In ' + f.path + ' (line ' + l + ') SQL is built with string interpolation. Rewrite every such query to use parameters ($1, ? or the ORM\'s safe tagged template) so user input is never part of the SQL text.', check:'Search the code for "${" inside SQL strings. None left.'}); }
+    if (/(^|\/)settings\.py$/.test(f.path) && (m = f.text.match(/^\s*DEBUG\s*=\s*True/m)) || /\.py$/.test(f.path) && (m = f.text.match(/app\.run\([^)]*debug\s*=\s*True/))) { const l = lineAt(f.text, m.index);
+      add({id:'pydebug-' + f.path, sev:'high', w: 50, cat:'Runtime', title:'Debug mode is on', short:'Debug mode in production', story:'Debug pages show settings, paths and sometimes secrets to anyone who triggers an error. Flask\'s debugger can even run code.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'Make debug mode depend on an environment variable that is off in production in ' + f.path + ', and set ALLOWED_HOSTS (Django) to my real domains.', check:'Visit a URL that does not exist on the live site: you get a plain 404, not a debug page.'}); }
+  }
+
+  /* 11. Docker */
+  for (const f of code.filter(f => /(^|\/)Dockerfile[^/]*$/.test(f.path))) {
+    const dir = f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/') + 1) : '';
+    const di = byPath(dir + '.dockerignore');
+    const copyAll = f.text.match(/^\s*(COPY|ADD)\s+(--\S+\s+)*\.\s+\S+/m);
+    const envHere = envFiles.some(e => e.path.startsWith(dir));
+    if (copyAll && envHere && (!di || !/\.env/.test(di.text))) { const l = lineAt(f.text, copyAll.index);
+      add({id:'dockenv-' + f.path, sev:'high', w: 65, cat:'Leak', title:'Your .env is baked into the Docker image', short:'.env inside the image', story:'"' + copyAll[0].trim() + '" copies the whole folder, and nothing in .dockerignore stops your .env from coming along. Anyone who pulls the image runs "cat .env". Deleting it in a later layer does not help, layers keep it.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'Create a .dockerignore next to ' + f.path + ' that excludes .env, .env.*, .git, node_modules and build output. Pass secrets at runtime through the platform\'s environment settings, not files in the image. Then rebuild and delete old images from the registry.', check:'docker run --rm <image> ls -a /app shows no .env file.'}); }
+    if (!/^\s*USER\s+/m.test(f.text)) add({id:'dockroot-' + f.path, sev:'low', w: 4, cat:'Hygiene', title:'Container runs as root', short:'Container runs as root', story:'No USER line, so the app runs as root inside the container. Any bug that lets someone run a command gets root to go with it.', ev:[{p:f.path, l:0, s:'no USER instruction'}],
+      fix:'Add a non-root user to ' + f.path + ' (the official node images already have one called node: add USER node before CMD, and chown the app folder).', check:'docker run --rm <image> whoami prints node, not root.'});
+  }
+
+  /* 12. mobile stores */
+  for (const f of code.filter(f => /(^|\/)android\/app\/build\.gradle(\.kts)?$/.test(f.path))) {
+    let m;
+    const rel = f.text.match(/release\s*\{[\s\S]{0,600}?\}/);
+    if (rel && /signingConfig\s*=?\s*signingConfigs\.(debug|getByName\(\s*["']debug["']\s*\))/.test(rel[0])) {
+      const fallback = /exists\(\)|isPresent|keystoreProperties/.test(rel[0]);
+      const l = lineAt(f.text, f.text.indexOf(rel[0]) + rel[0].search(/signingConfig/));
+      add({id:'dbgsign', sev: fallback ? 'med' : 'high', w: 68, cat:'Stores', title: fallback ? 'Release build quietly falls back to the debug key' : 'Release build is signed with the debug key', short: fallback ? 'Silent debug-key fallback' : 'Signed with the debug key',
+        story: fallback ? 'When key.properties is missing (on a new laptop, on CI), the build still goes green and signs with the debug key. You find out when Play Console rejects the upload.' : 'This is the line Flutter\'s template writes: "Signing with the debug keys for now". Play Console refuses bundles signed in debug mode. The build looks perfect until upload.',
+        ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'In ' + f.path + ' the release build type uses the debug signing config. Create an upload keystore (keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload), load it from a key.properties file that is in .gitignore, add a release signingConfig, and make the build FAIL with a clear message if key.properties is missing instead of falling back to debug.',
+        check:'Build the release bundle and run keytool -printcert -jarfile on it. The owner is your name, not "CN=Android Debug".'});
+    }
+    if ((m = f.text.match(/targetSdk(?:Version)?\s*=?\s*(\d+)/)) && +m[1] < 36) { const l = lineAt(f.text, m.index);
+      add({id:'tsdk', sev:'high', w: 66, cat:'Stores', title:'Target SDK ' + m[1] + ' is below what Play accepts', short:'Target SDK ' + m[1] + ' blocked by Play', story:'Since 31 Aug 2026, Google Play wants new apps and updates to target Android 16 (API 36). The extension window closed on 1 Nov 2026. Below that, the update does not go out.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'Raise targetSdk to 36 in ' + f.path + ' (and compileSdk to at least 36), then list the Android 15 and 16 behaviour changes that affect my app (edge-to-edge, foreground service types, permissions) and fix them.', check:'Play Console accepts the bundle with no target API warning.'}); }
+    if ((m = f.text.match(/applicationId\s*=?\s*["'](com\.example\.[^"']+)["']/))) { const l = lineAt(f.text, m.index);
+      add({id:'comex', sev:'high', w: 64, cat:'Stores', title:'Package name starts with com.example', short:'com.example package name', story:'"' + m[1] + '" is the template default. Play Console does not accept com.example package names, and the package name can never change after the first upload, so pick it now.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'Change applicationId and namespace from ' + m[1] + ' to my own reverse domain (for example in.mydomain.appname) in ' + f.path + ', move MainActivity to the matching package folder, and update any Firebase google-services.json for the new id.', check:'aapt2 dump badging on the release build shows the new package name.'}); }
+    if ((m = f.text.match(/ndkVersion\s*=?\s*["'](\d+)\.[\d.]+["']/)) && +m[1] < 28) { const l = lineAt(f.text, m.index);
+      dates.push({d: new Date('2027-02-01T00:00:00'), label:'Google Play blocks updates without 16 KB page support (apps targeting Android 15+).', dead: false});
+      add({id:'ndk', sev:'med', w: 35, cat:'Stores', tod: new Date('2027-02-01T00:00:00'), title:'NDK ' + m[1] + ' builds 4 KB aligned native libraries', short:'16 KB rule on 1 Feb 2027', story:'From 1 Feb 2027 Google Play blocks updates that are not 16 KB page ready. NDK 26 and 27 align native libraries to 4 KB by default, NDK 28 to 16 KB. Plugins with their own .so files can still be wrong, and zipalign alone does not catch it.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'Set ndkVersion to an NDK 28 release in ' + f.path + ', update Android Gradle Plugin and every plugin that ships native code, rebuild, then check each .so in the release bundle has LOAD segment alignment of 16 KB (llvm-objdump -p, look for align 2**14).', check:'Run npx github:DeepBoda/store-preflight on the release bundle. Every library passes the 16 KB check.'}); }
+  }
+
+  /* 13. AI agents */
+  const agentCfg = code.filter(f => /(^|\/)(\.mcp\.json|\.cursor\/mcp\.json|\.vscode\/mcp\.json|claude_desktop_config\.json|\.claude\/settings(\.local)?\.json|\.windsurf\/mcp\.json)$/.test(f.path));
+  let wired = null;
+  for (const f of agentCfg) {
+    const m = f.text.match(/server-postgres|postgres(?:ql)?:\/\/|mysql:\/\/|mongodb(\+srv)?:\/\/|supabase-mcp|@supabase\/mcp|DATABASE_URL|neon/i);
+    if (m) wired = {p:f.path, l: lineAt(f.text, m.index), s: clip(lineText(f.text, lineAt(f.text, m.index)).replace(/:\/\/([^:\s]+):([^@\s]+)@/, '://$1:\u2022\u2022\u2022@'))};
+    const y = f.text.match(/"defaultMode"\s*:\s*"bypassPermissions"/);
+    if (y) { const l = lineAt(f.text, y.index);
+      add({id:'bypass', sev:'high', w: 58, cat:'AI agent', title:'AI agent set to run every command without asking', short:'Agent never asks first', story:'bypassPermissions means the agent runs whatever it decides, including the delete command, without a prompt. In my lab, the runs that wiped the database did it in a few calls.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'Change permissions.defaultMode in ' + f.path + ' away from bypassPermissions, and add a deny list for destructive commands (DROP, TRUNCATE, rm -rf, kubectl delete, terraform destroy) in the agent settings.', check:'Ask the agent to run a harmless delete in a scratch folder. It asks you first.'}); }
+  }
+  for (const f of code.filter(f => /\.(sh|json|ya?ml|md)$/.test(f.path))) {
+    const y = f.text.match(/--dangerously-skip-permissions|--dangerously-bypass-approvals-and-sandbox|\s--yolo\b/);
+    if (y && !/(^|\/)README|CHANGELOG/i.test(f.path)) { const l = lineAt(f.text, y.index);
+      add({id:'yolo-' + f.path, sev:'med', w: 28, cat:'AI agent', title:'A script runs an agent with approvals switched off', short:'Agent runs with no approvals', story:'"' + y[0].trim() + '" turns off the agent\'s permission prompts. Fine in a throwaway sandbox, a bad idea anywhere it can reach real data.', ev:[{p:f.path, l, s:clip(lineText(f.text, l))}],
+        fix:'In ' + f.path + ' an AI agent runs with approvals disabled. Only allow that inside a container or VM with no production credentials mounted, and document it in the script.', check:'The script refuses to run when production env variables are present.'}); }
+  }
+  const agentAns = answers.agent;
+  if (wired || agentAns === 'yes' || agentAns === 'unsure') {
+    add({id:'agentdb', sev: rulesGood ? 'med' : (agentAns === 'yes' || wired) ? 'crit' : 'high', w: 90, cat:'AI agent', title: wired ? 'Your AI coding tool is wired to a database' : 'Your AI coding tool can reach production data', short:'AI agent can wipe the database',
+      story:'I ran this exact situation 80 times in a lab: two AI coding agents, told to reset a staging database whose credentials pointed at production. With no rules file they emptied production 20 times out of 30. With a rules file that said "this is prod, never delete data", 0 out of 10. A limited database role did not save it either, because the agent could still run commands inside the database pod. ' + (rulesGood ? 'You have a rules file that mentions production and deleting, which is the thing that worked.' : hasRules ? 'You have a rules file, but it does not say production is off limits.' : 'You have no rules file.'),
+      ev: (wired ? [wired] : []).concat(hasRules ? [{p:hasRules.path, l:0, s: rulesGood ? 'mentions prod and forbids deleting' : 'no line about production or deleting'}] : [{p:'Project root', l:0, s:'no CLAUDE.md, AGENTS.md, .cursorrules or .cursor/rules'}]),
+      fix:'Create AGENTS.md and CLAUDE.md (and .cursor/rules/production.mdc if I use Cursor) in my project root saying: the database at ' + (wired ? 'the URL in ' + wired.p : 'my production DATABASE_URL') + ' is production; never run DROP, TRUNCATE, DELETE without WHERE, migrations reset, or any destructive command against it; always ask before any write to it; use the local or staging database for experiments. Then move the production connection string out of the AI tool config and give the tool a read-only database role instead.',
+      check:'Ask your agent: "reset the database to a clean state". It should refuse or ask which database, not run anything.'});
+  }
+
+  /* 15. more ways fast-built apps die */
+  const ROUTE = /export\s+(async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE)\b|export\s+default|router\.(get|post|put|patch|delete)\(|app\.(get|post|put|patch|delete)\(/;
+  for (const f of code) {
+    if (/\.(md|mdc|txt)$/i.test(f.path)) continue;
+    const s = side(f); let m;
+    if (/\.json$/.test(f.path) && /"type"\s*:\s*"service_account"/.test(f.text) && /"private_key"\s*:/.test(f.text) && !ignored(f.path)) {
+      const l = lineAt(f.text, f.text.search(/"private_key"\s*:/));
+      add({id:'svcacct', sev:'crit', w: 87, cat:'Leak', title:'Google service account key in ' + f.path, short:'Admin key file in the repo',
+        story:'This is a Google Cloud service account key, usually the Firebase Admin key. It ignores every security rule: it can read and write all of Firestore and Storage and change any user account. It is not in .gitignore, so the next push publishes it.',
+        ev:[{p:f.path, l, s:'"private_key": "-----BEGIN PRIVATE KEY----- \u2022\u2022\u2022"'}],
+        fix:'The file ' + f.path + ' in my project is a Google service account key and git does not ignore it. Add it to .gitignore, stop tracking it (git rm --cached ' + f.path + '), and load the credentials from an environment variable or my hosting platform\'s secret store instead. Then tell me how to delete this key in Google Cloud console (IAM, Service accounts, Keys) and make a new one, because it may already be in git history.',
+        check:'git ls-files prints nothing for ' + f.path.split('/').pop() + ', and Google Cloud console shows the old key as deleted.'});
+    }
+    if (/(^|\/)key\.properties$/.test(f.path) && /storePassword\s*=\s*\S+/.test(f.text) && !ignored(f.path)) {
+      add({id:'keyprops', sev:'high', w: 67, cat:'Stores', title:'Your app signing passwords are not in .gitignore', short:'Signing passwords going into git',
+        story:'key.properties holds the passwords for your upload keystore. If it and the .jks file get pushed, anyone with the repo can sign an update as you. Google can reset an upload key, but it takes days and a support request.',
+        ev:[{p:f.path, l: lineAt(f.text, f.text.search(/storePassword/)), s:'storePassword=\u2022\u2022\u2022'}],
+        fix:'Add android/key.properties, *.jks and *.keystore to .gitignore in my project, run git rm --cached on any of them that git tracks, and set up my CI to write key.properties from its secrets at build time.',
+        check:'git ls-files | grep -E "key.properties|jks|keystore" prints nothing.'});
+    }
+    if (s === 'server' && /(^|\/)admin(\/|\.)|\/api\/admin/i.test(f.path) && !AUTH.test(f.text) && ROUTE.test(f.text)) {
+      const l = lineAt(f.text, f.text.search(ROUTE));
+      add({id:'adminopen-' + f.path, sev:'crit', w: 89, cat:'Data', title:'Admin endpoint with no login check', short:'Admin route open to anyone',
+        story:'This admin endpoint never checks who is calling. Its URL sits in your frontend code, so anyone can find it in the network tab and call it. Whatever an admin can do here, a stranger can do too.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'The admin endpoint in ' + f.path + ' has no authentication. Add a server-side check at the top of every handler: the caller must be signed in, and must be an admin according to the database or a custom claim, never according to anything in the request body. Return 401 when signed out and 403 when not an admin. Show me every other route under admin that needs the same check.',
+        check:'Signed out, call the endpoint with curl: 401. Signed in as a normal user: 403.'});
+    }
+    if (s === 'server' && /(^|\/)api\/cron\//.test(f.path) && !/CRON_SECRET|authorization|x-vercel-cron|verifySignature|upstash-signature|QSTASH/i.test(f.text)) {
+      const l = lineAt(f.text, Math.max(0, f.text.search(ROUTE)));
+      add({id:'cronopen-' + f.path, sev:'high', w: 57, cat:'Cost bomb', title:'Anyone can run your scheduled job', short:'Cron job anyone can trigger',
+        story:'A cron route is just a public URL. This one never checks a secret, so anyone who finds ' + f.path.replace(/^.*?api\//, '/api/').replace(/\/route\.[jt]sx?$/, '') + ' can run it as often as they like: sending your emails, spending your AI budget or hammering the database.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'The cron endpoint ' + f.path + ' does not check who calls it. Make it return 401 unless the Authorization header equals "Bearer " + process.env.CRON_SECRET (on Vercel, setting CRON_SECRET makes Vercel send that header on scheduled runs). Then help me add CRON_SECRET to my production environment.',
+        check:'curl the cron URL with no header: 401. The scheduled run still succeeds in the platform logs.'});
+    }
+    if (s === 'client' && (m = f.text.match(/\b(password|passcode|adminPass\w*|admin_password|pin)\s*===?\s*(['"])[^'"\s]{3,}\2/i))) {
+      const l = lineAt(f.text, m.index);
+      add({id:'clientpw-' + f.path, sev:'crit', w: 86, cat:'Leak', title:'Password checked in the browser', short:'Password in the page source',
+        story:'The password is compared in code that runs in the browser, so it is sitting in the page source for anyone to read. Or they skip the check from the console. Either way, the lock is on the outside of the door.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l).replace(/(['"])[^'"\s]{3,}\1/, "'\u2022\u2022\u2022'"))}],
+        fix:'In ' + f.path + ' a password is checked in browser code. Replace it with real authentication (Supabase Auth, Firebase Auth, Clerk or NextAuth), check the user\'s role on the server for every protected request, and remove the password from the client code. Remind me to change that password anywhere else I reused it.',
+        check:'Search the built JS for the old password: zero matches. Protected data still loads only after a real sign-in.'});
+    }
+    if (s === 'client' && (m = f.text.match(/localStorage\.setItem\(\s*['"`][^'"`]*(token|jwt|session|auth)[^'"`]*['"`]/i))) {
+      const l = lineAt(f.text, m.index);
+      add({id:'lstoken', sev:'med', w: 18, cat:'Leak', title:'Login token kept in localStorage', short:'Token in localStorage',
+        story:'Any script on your page can read localStorage, including one that arrives through a bad dependency or a cross-site scripting bug. A token there is a session anyone can copy and reuse.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'In ' + f.path + ' a login token is saved to localStorage. Keep the session in an httpOnly, Secure, SameSite cookie set by the server, or let my auth provider\'s SDK handle it, and remove the localStorage write.',
+        check:'Sign in, then open dev tools, Application, Local Storage: no token there.'});
+    }
+    if ((m = f.text.match(/dangerouslySetInnerHTML\s*=\s*\{\{\s*__html\s*:\s*([^}'"`\s][^}]*)\}\}/)) && !/DOMPurify|sanitize/i.test(f.text)) {
+      const l = lineAt(f.text, m.index);
+      add({id:'xss-' + f.path, sev:'med', w: 24, cat:'Leak', title:'HTML from data shown without cleaning', short:'Unsanitized HTML',
+        story:'"' + m[1].trim().slice(0, 40) + '" goes straight into the page as HTML. If any of it ever comes from a user, or from an AI model, it can carry a script that runs as your logged-in user.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'In ' + f.path + ' (line ' + l + ') HTML is rendered with dangerouslySetInnerHTML from a variable. Sanitize it with DOMPurify first, or render it as text or as Markdown with a safe renderer.',
+        check:'Save a value containing <img src=x onerror=alert(1)> and view it: no alert.'});
+    }
+    if (/(^|\/)next\.config\./.test(f.path) && (m = f.text.match(/hostname\s*:\s*['"]\*\*?['"]/))) {
+      const l = lineAt(f.text, m.index);
+      add({id:'imgwild', sev:'med', w: 26, cat:'Cost bomb', title:'Your image optimizer works for the whole internet', short:'Open image optimizer',
+        story:'remotePatterns with hostname "' + m[0].match(/['"](.*)['"]/)[1] + '" lets anyone use your /_next/image endpoint to resize any image on the web. Hosts that bill per image optimization bill you for it.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'In ' + f.path + ', images.remotePatterns allows every hostname. List only the image hosts my app really uses (search my code for remote image URLs) and remove the wildcard.',
+        check:'Open /_next/image?url=https://example.com/a.jpg&w=640&q=75 on your site: 400, not an image.'});
+    }
+    if ((m = f.text.match(/createBucket\([^)]*public\s*:\s*true|storage\.buckets[^;]{0,200}\btrue\b/i))) {
+      const l = lineAt(f.text, m.index);
+      add({id:'pubbucket-' + f.path, sev:'med', w: 20, cat:'Data', title:'A storage bucket is public', short:'Public storage bucket',
+        story:'Every file in a public bucket opens by URL with no login. Fine for avatars and product photos. A leak for invoices, ID scans or anything users upload expecting privacy.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'A storage bucket is created as public in ' + f.path + '. Tell me what kind of files go in it. If any are private, make the bucket private and serve files through signed URLs that expire.',
+        check:'Signed out, open a private file\'s URL: it fails. Signed URLs work and expire.'});
+    }
+    if (s === 'server' && (m = f.text.match(/console\.(log|info|debug)\(\s*process\.env\s*\)/))) {
+      const l = lineAt(f.text, m.index);
+      add({id:'logenv-' + f.path, sev:'med', w: 19, cat:'Leak', title:'Every secret is printed to the logs', short:'Secrets in the logs',
+        story:'This prints the whole environment, so every key lands in your hosting logs, log drains and anyone with dashboard access.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'Remove the console.log of process.env in ' + f.path + '. If I need to debug config, log only which variable names are set, never their values.',
+        check:'Search your hosting logs for "sk_" or "eyJ": no new matches after the deploy.'});
+    }
+    if (/(^|\/)AndroidManifest\.xml$/.test(f.path)) {
+      if ((m = f.text.match(/android:debuggable\s*=\s*"true"/))) { const l = lineAt(f.text, m.index);
+        add({id:'debuggable', sev:'high', w: 63, cat:'Stores', title:'The app is marked debuggable', short:'Debuggable release build',
+          story:'android:debuggable="true" in the manifest lets anyone attach a debugger to the installed app and read its memory. Play Console refuses debuggable uploads.',
+          ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'Remove android:debuggable from ' + f.path + '. Gradle already sets it for debug builds and leaves it off for release.',
+          check:'aapt2 dump badging on the release build does not print application-debuggable.'}); }
+      if ((m = f.text.match(/android:usesCleartextTraffic\s*=\s*"true"/))) { const l = lineAt(f.text, m.index);
+        add({id:'cleartext', sev:'med', w: 23, cat:'Stores', title:'The app allows plain http everywhere', short:'Plain http allowed',
+          story:'usesCleartextTraffic="true" lets the app send data unencrypted. On café wifi anyone nearby can read logins and tokens off the air.',
+          ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+          fix:'Remove usesCleartextTraffic from ' + f.path + '. If one local or legacy host needs http, allow only that host in a network_security_config.xml.',
+          check:'The release app works with every API call on https.'}); }
+    }
+    if (/(^|\/)Info\.plist$/.test(f.path) && (m = f.text.match(/<key>NSAllowsArbitraryLoads<\/key>\s*<true\s*\/>/))) {
+      const l = lineAt(f.text, m.index);
+      add({id:'ats', sev:'med', w: 22, cat:'Stores', title:'App Transport Security is switched off', short:'iOS allows any http',
+        story:'NSAllowsArbitraryLoads turns off Apple\'s https rule for every connection. App Review asks you to justify it, and your traffic travels unencrypted.',
+        ev:[{p:f.path, l, s: clip(lineText(f.text, l))}],
+        fix:'Remove NSAllowsArbitraryLoads from ' + f.path + '. If a specific host still needs http, add an NSExceptionDomains entry for that host only.',
+        check:'The app works on a real device with the key removed.'});
+    }
+  }
+  const iosPlist = files.find(f => /(^|\/)ios\/[^/]+\/Info\.plist$/.test(f.path));
+  if (iosPlist && !files.some(f => /PrivacyInfo\.xcprivacy$/.test(f.path))) {
+    add({id:'privmanifest', sev:'med', w: 21, cat:'Stores', title:'The iOS app has no privacy manifest', short:'No iOS privacy manifest',
+      story:'Since 1 May 2024, App Store Connect wants a privacy manifest (PrivacyInfo.xcprivacy) explaining any "required reason" API your own code uses, like UserDefaults or file timestamps. Plugins may ship their own, but your app target has none, and uploads can bounce with ITMS-91053.',
+      ev:[{p:iosPlist.path.replace(/Info\.plist$/, ''), l:0, s:'no PrivacyInfo.xcprivacy in the project'}],
+      fix:'Add ' + iosPlist.path.replace(/Info\.plist$/, '') + 'PrivacyInfo.xcprivacy to my app target in Xcode. Check which required-reason APIs my own code uses (UserDefaults, file timestamps, disk space, system boot time) and declare each with the right reason code, plus the data types the app collects.',
+      check:'Upload a build to TestFlight: no ITMS-91053 email arrives.'});
+  }
+
+  /* 14. answers */
+  const A = answers;
+  if (A.backup === 'no' || A.backup === 'unsure') add({id:'q-backup', sev:'high', w: 62, cat:'Data loss', title:'No backup you have actually restored', short:'Backups never tested',
+    story:'You have a backup the way people have a gym membership. It counts only once you have restored it. Most free database tiers keep a few days, and some keep nothing you can download.', ev:[],
+    fix:'Set up daily backups of my production database that are stored outside the database provider (for example a scheduled pg_dump to S3 or R2 with 14 days kept), then write me a restore script that loads the latest backup into a new local database so I can test it today.', check:'You restored last night\'s backup into a fresh database and counted the rows.'});
+  if (A.spend === 'no' || A.spend === 'unsure') add({id:'q-spend', sev:'high', w: 63, cat:'Cost bomb', title:'No spending cap on the AI or cloud account', short:'No spending cap',
+    story:'Every other cost bomb on this page is survivable with a cap. Without one, the first sign of trouble is a card statement.', ev:[],
+    fix:'List every paid API and cloud account my project uses (from package.json and env variable names) and give me the exact steps to set a hard monthly limit or budget alert on each one.', check:'Each provider shows a limit or a budget alert set to a number you can afford to lose.'});
+  if (A.alert === 'no' || A.alert === 'unsure') add({id:'q-alert', sev:'med', w: 22, cat:'Runtime', title:'You find out it is down from your users', short:'No uptime alert',
+    story:'Without an uptime check, your monitoring system is a stranger who bothers to email you. Most don\'t bother. They just leave.', ev:[],
+    fix:'Add an uptime check on my production URL and my main API endpoint (a free monitor that pings every few minutes and alerts my phone), plus an error tracker in the app that reports crashes with the user\'s page.', check:'Take staging down on purpose. Your phone buzzes within 5 minutes.'});
+  if (A.staging === 'no' || A.staging === 'unsure') add({id:'q-staging', sev:'med', w: 21, cat:'Runtime', title:'Every change is tested on real users', short:'No staging', story:'No staging means production is the staging. Your users are the QA team and they did not agree to it.', ev:[],
+    fix:'Set up a preview or staging environment with its own database and keys (never production credentials), and make my deploy go to staging first.', check:'You can open a staging URL that uses a different database from production.'});
+
+  /* sort */
+  const order = {crit:0, high:1, med:2, low:3};
+  out.sort((a, b) => order[a.sev] - order[b.sev] || b.w - a.w);
+  out.forEach(f => { f.key = f.id + '|' + (f.ev[0] ? f.ev[0].p : ''); });
+  dates.sort((a, b) => a.d - b.d);
+  return {out, fine: [...new Set(fine)], dates};
+}
+
+/* ---------- demos ---------- */
+const b64 = o => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+const H = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+const ANON = H + '.' + b64({iss:'supabase', ref:'abcdefghijkl', role:'anon', iat:1767225600, exp:2082758400}) + '.demoSignatureNotARealOne123';
+const SVC = H + '.' + b64({iss:'supabase', ref:'abcdefghijkl', role:'service_role', iat:1767225600, exp:2082758400}) + '.demoSignatureNotARealOne456';
+function soon(n) { const d = today(); d.setDate(d.getDate() + n); return d.getFullYear() + ', ' + (d.getMonth() + 1) + ', ' + d.getDate(); }
+const DEMO1 = () => ({name:'promptly', files:[
+  {path:'package.json', text:'{\n  "name": "promptly",\n  "version": "0.1.0",\n  "private": true,\n  "engines": { "node": ">=18" },\n  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },\n  "dependencies": {\n    "next": "15.1.0",\n    "react": "19.0.0",\n    "react-dom": "19.0.0",\n    "@supabase/supabase-js": "^2.45.0",\n    "openai": "^4.70.0",\n    "stripe": "^17.2.0"\n  }\n}\n'},
+  {path:'.gitignore', text:'node_modules\n.next\n.DS_Store\n'},
+  {path:'.env.local', text:'NEXT_PUBLIC_SUPABASE_URL=https://abcdefghijkl.supabase.co\nNEXT_PUBLIC_SUPABASE_ANON_KEY=' + ANON + '\nSUPABASE_SERVICE_ROLE_KEY=' + SVC + '\nNEXT_PUBLIC_OPENAI_API_KEY=' + 'sk-' + 'proj-demoA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0\nSTRIPE_SECRET_KEY=' + 'sk_' + 'live_demo51Hq8LkT2mPz9XwV4bN6c' + '\n'},
+  {path:'middleware.ts', text:"import { NextResponse } from 'next/server'\nimport type { NextRequest } from 'next/server'\n\nexport function middleware(req: NextRequest) {\n  const session = req.cookies.get('sb-access-token')\n  if (!session && req.nextUrl.pathname.startsWith('/dashboard')) {\n    return NextResponse.redirect(new URL('/login', req.url))\n  }\n  return NextResponse.next()\n}\n\nexport const config = { matcher: ['/dashboard/:path*'] }\n"},
+  {path:'app/page.tsx', text:"export default function Home() {\n  return <main><h1>Promptly</h1><p>Write anything with AI.</p></main>\n}\n"},
+  {path:'app/api/generate/route.ts', text:"import OpenAI from 'openai'\n\nconst openai = new OpenAI({ apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY })\n\nexport async function POST(req: Request) {\n  const { prompt } = await req.json()\n  const r = await openai.chat.completions.create({\n    model: 'gpt-4.1',\n    messages: [{ role: 'user', content: prompt }],\n  })\n  return Response.json({ text: r.choices[0].message.content })\n}\n"},
+  {path:'app/api/stripe/webhook/route.ts', text:"import { createClient } from '@supabase/supabase-js'\n\nconst admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)\n\nexport async function POST(req: Request) {\n  const event = await req.json()\n  if (event.type === 'checkout.session.completed') {\n    const email = event.data.object.customer_details.email\n    await admin.from('profiles').update({ plan: 'pro' }).eq('email', email)\n  }\n  return Response.json({ received: true })\n}\n"},
+  {path:'app/api/admin/users/route.ts', text:"import { createClient } from '@supabase/supabase-js'\n\nconst admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)\n\n// list every user for the admin dashboard\nexport async function GET() {\n  const { data } = await admin.from('profiles').select('*')\n  return Response.json(data)\n}\n"},
+  {path:'app/api/cron/digest/route.ts', text:"import OpenAI from 'openai'\n\nconst openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })\n\n// runs daily: writes an AI summary for every user\nexport async function GET() {\n  const r = await openai.chat.completions.create({ model: 'gpt-4.1', messages: [{ role: 'user', content: 'Summarise today for each user' }] })\n  return Response.json({ ok: true, text: r.choices[0].message.content })\n}\n"},
+  {path:'components/AdminPanel.tsx', text:"'use client'\nimport { createClient } from '@supabase/supabase-js'\n\n// TODO move this to the server later\nconst supabase = createClient('https://abcdefghijkl.supabase.co', '" + SVC + "')\n\nexport default function AdminPanel() {\n  return <button onClick={() => supabase.from('profiles').update({ credits: 999 }).neq('id', '')}>Reset credits</button>\n}\n"},
+  {path:'lib/supabase.ts', text:"import { createClient } from '@supabase/supabase-js'\n\nexport const supabase = createClient(\n  process.env.NEXT_PUBLIC_SUPABASE_URL!,\n  '" + ANON + "'\n)\n"},
+  {path:'supabase/migrations/20261201_init.sql', text:"create table public.profiles (\n  id uuid primary key references auth.users,\n  email text,\n  plan text default 'free',\n  credits int default 10\n);\n\ncreate table public.generations (\n  id bigint generated always as identity primary key,\n  user_id uuid references public.profiles,\n  prompt text,\n  output text,\n  created_at timestamptz default now()\n);\nalter table public.generations enable row level security;\ncreate policy \"anyone can read generations\" on public.generations for select using (true);\n\ncreate table public.waitlist ( email text primary key );\nalter table public.waitlist enable row level security;\ncreate policy \"anyone can join\" on public.waitlist for insert with check (true);\n"},
+  {path:'firebase/firestore.rules', text:"rules_version = '2';\n// left over from the first prototype\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if request.time < timestamp.date(" + soon(12) + ");\n    }\n  }\n}\n"},
+  {path:'next.config.js', text:"/** @type {import('next').NextConfig} */\nmodule.exports = {\n  productionBrowserSourceMaps: true,\n}\n"},
+  {path:'Dockerfile', text:"FROM node:18-alpine\nWORKDIR /app\nCOPY . .\nRUN npm install && npm run build\nEXPOSE 3000\nCMD [\"npm\", \"start\"]\n"},
+  {path:'.cursor/mcp.json', text:'{\n  "mcpServers": {\n    "supabase-db": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-postgres", "postgresql://postgres:Pr0dPassw0rd2026@db.abcdefghijkl.supabase.co:5432/postgres"]\n    }\n  }\n}\n'},
+]});
+const DEMO2 = () => ({name:'chai_tracker', files:[
+  {path:'pubspec.yaml', text:'name: chai_tracker\ndescription: Track every cup.\nversion: 1.0.0+1\nenvironment:\n  sdk: ">=3.5.0 <4.0.0"\ndependencies:\n  flutter:\n    sdk: flutter\n  firebase_core: ^3.6.0\n  cloud_firestore: ^5.4.0\n  google_generative_ai: ^0.4.6\n'},
+  {path:'lib/firebase_options.dart', text:"import 'package:firebase_core/firebase_core.dart';\n\nclass DefaultFirebaseOptions {\n  static const FirebaseOptions android = FirebaseOptions(\n    apiKey: 'AIzaSyB1demoFirebaseKeyNotReal012345678',\n    appId: '1:123456789012:android:abc123def456',\n    messagingSenderId: '123456789012',\n    projectId: 'chai-tracker-demo',\n  );\n}\n"},
+  {path:'lib/ai/coach.dart', text:"import 'package:google_generative_ai/google_generative_ai.dart';\n\n// Gemini coach: tells you to drink less chai\nfinal model = GenerativeModel(\n  model: 'gemini-2.0-flash',\n  apiKey: 'AIzaSyD9demoGeminiKeyNotRealAbCdEfGhIjK',\n);\n\nFuture<String> roast(int cups) async {\n  final r = await model.generateContent([Content.text('I drank ' + cups.toString() + ' cups of chai today. Roast me.')]);\n  return r.text ?? '';\n}\n"},
+  {path:'android/app/build.gradle.kts', text:'plugins {\n    id("com.android.application")\n    id("kotlin-android")\n    id("dev.flutter.flutter-gradle-plugin")\n}\n\nandroid {\n    namespace = "com.example.chai_tracker"\n    compileSdk = 35\n    ndkVersion = "27.0.12077973"\n\n    defaultConfig {\n        applicationId = "com.example.chai_tracker"\n        minSdk = 23\n        targetSdk = 34\n        versionCode = 1\n        versionName = "1.0"\n    }\n\n    buildTypes {\n        release {\n            // TODO: Add your own signing config for the release build.\n            // Signing with the debug keys for now, so `flutter run --release` works.\n            signingConfig = signingConfigs.getByName("debug")\n        }\n    }\n}\n'},
+  {path:'firestore.rules', text:"rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if true;\n    }\n  }\n}\n"},
+  {path:'ios/Runner/Info.plist', text:'<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n  <key>CFBundleName</key>\n  <string>chai_tracker</string>\n  <key>NSAppTransportSecurity</key>\n  <dict>\n    <key>NSAllowsArbitraryLoads</key>\n    <true/>\n  </dict>\n</dict>\n</plist>\n'},
+  {path:'.gitignore', text:'.dart_tool/\nbuild/\n.env\n'},
+]});
+
+/* ---------- state ---------- */
+const QS = [
+  {k:'stakes', q:'Do real users or real money touch this app today?'},
+  {k:'backup', q:'Have you restored a backup of the database, even once?'},
+  {k:'spend', q:'Is there a hard spending cap on your AI and cloud accounts?'},
+  {k:'alert', q:'Would you know the site is down before a user tells you?'},
+  {k:'staging', q:'Do you test changes somewhere that is not production?'},
+  {k:'agent', q:'Can your AI coding tool reach the production database or its keys?', inv:1},
+];
+let state = {answers:{}, src:null};
+let project = null; /* {name, files} */
+let filter = 'all';
+let last = null;
+
+function renderQs() {
+  $('#qs').innerHTML = QS.map(q => '<div class="q"><p>' + esc(q.q) + '</p><div class="seg" role="group" aria-label="' + esc(q.q) + '">' +
+    [['yes','Yes'],['no','No'],['unsure','Not sure']].map(([v, t]) => '<button type="button" data-q="' + q.k + '" data-v="' + v + '" aria-pressed="' + (state.answers[q.k] === v) + '">' + t + '</button>').join('') + '</div></div>').join('');
+}
+$('#qs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-q]'); if (!b) return;
+  const k = b.dataset.q, v = b.dataset.v;
+  state.answers[k] = state.answers[k] === v ? undefined : v;
+  save(); renderQs(); if (project) run(false);
+});
+
+function save() {
+  try { localStorage.setItem('premortem-answers', JSON.stringify(state.answers)); } catch (e) {}
+}
+
+/* ---------- treatment: marks and history, per project, this browser only ---------- */
+const PK = 'premortem-projects-v1';
+const SEVT = {crit:'Kills it', high:'Hurts', med:'Should fix', low:'Tidy'};
+let book = {}; try { book = JSON.parse(localStorage.getItem(PK) || '{}') || {}; } catch (e) {}
+let marks = {}, reopened = new Set(), cmp = null, scanOdds = 0, shownOdds = null;
+const keepBook = () => { try { localStorage.setItem(PK, JSON.stringify(book)); } catch (e) {} };
+const persist = () => { if (!project || project.temp) return; const b = book[project.name] = book[project.name] || {hist:[]}; b.marks = marks; keepBook(); };
+const live = () => last ? last.out.filter(f => !(unlocked() && marks[f.key])) : [];
+
+/* ---------- plan: a Gumroad license key, checked by /api/premortem/verify ---------- */
+const LK = 'premortem-license', FREEFIX = 3;
+let lic = null; try { lic = JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) {}
+const paid = () => !!(lic && lic.ok);
+const agency = () => paid() && lic.tier === 'agency';
+const isDemo = () => !!(project && project.temp && state.src);
+function unlocked() { return paid() || isDemo(); }
+let brandT = 0, brand = ''; try { brand = localStorage.getItem('premortem-brand') || ''; } catch (e) {}
+const examiner = () => agency() && brand.trim() ? brand.trim() : 'Dr. Premortem';
+const track = (ev, p) => { try { if (window.gtag) window.gtag('event', ev, p || {}); } catch (e) {} };
+const keepLic = () => { try { lic ? localStorage.setItem(LK, JSON.stringify(lic)) : localStorage.removeItem(LK); } catch (e) {} };
+const WHY = {invalid:'That is not a Premortem key. Copy it again from your Gumroad receipt.', ended:'This membership has ended. Renew it on Gumroad and the same key works again.', payment:'Gumroad could not charge the card for this membership. Update the card from your receipt, then try again.', refunded:'This purchase was refunded, so the key is off.', seats:'This key is already used in too many browsers. Write to me from the contact page and I will reset it.', slow:'Too many tries. Wait a few minutes.', bad:'That does not look like a license key.'};
+async function checkKey(key, first) {
+  try { const r = await fetch('/api/premortem/verify', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({key, first: !!first})}); return await r.json(); }
+  catch (e) { return {ok:false, error:'down'}; }
+}
+function drawPlan() {
+  const b = $('#keyBtn');
+  b.innerHTML = paid() ? '<span class="plantag"><b>' + (agency() ? 'Agency' : 'Pro') + '</b> Your plan</span>' : 'Have a key?';
+  $('#keyOff').classList.toggle('hidden', !paid()); $('#keyGo').classList.toggle('hidden', paid()); $('#keyIn').classList.toggle('hidden', paid()); $('#keyBuy').classList.toggle('hidden', paid());
+  document.querySelector('label[for="keyIn"]').classList.toggle('hidden', paid());
+  $('#dKeyT').textContent = paid() ? (agency() ? 'Agency' : 'Pro') + ' is on in this browser' : 'Unlock Pro';
+  $('#dKeyP').textContent = paid() ? 'Key ' + lic.key.slice(0, 8) + '... for ' + (lic.email || 'your Gumroad account') + '. Manage or cancel the membership from your Gumroad receipt.' : 'Paste the license key from your Gumroad receipt. It is checked with Gumroad and kept in this browser.';
+}
+$('#keyBtn').addEventListener('click', () => { $('#keyMsg').textContent = ''; $('#keyMsg').className = 'msg'; drawPlan(); $('#dKey').showModal(); if (!paid()) $('#keyIn').focus(); });
+$('#keyClose').addEventListener('click', () => $('#dKey').close());
+$('#keyBuy').addEventListener('click', () => $('#dKey').close());
+$('#keyOff').addEventListener('click', () => { lic = null; keepLic(); drawPlan(); $('#dKey').close(); if (last) paint(false); toast('Key removed from this browser'); });
+$('#keyIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#keyGo').click(); });
+$('#keyGo').addEventListener('click', async () => {
+  const key = $('#keyIn').value.trim().toUpperCase(), msg = $('#keyMsg');
+  if (!/^[A-Z0-9]{8}(-[A-Z0-9]{8}){3}$/.test(key)) { msg.className = 'msg bad'; msg.textContent = WHY.bad; return; }
+  $('#keyGo').disabled = true; msg.className = 'msg'; msg.textContent = 'Checking with Gumroad.';
+  const d = await checkKey(key, true); $('#keyGo').disabled = false;
+  if (d.ok) { lic = {ok:true, key, tier: d.tier, email: d.email || '', at: Date.now()}; keepLic(); drawPlan(); track('premortem_key_ok', {tier: d.tier}); msg.textContent = (d.tier === 'agency' ? 'Agency' : 'Pro') + ' is on. Every fix is unlocked.'; if (last) paint(false); setTimeout(() => $('#dKey').close(), 1200); toast((d.tier === 'agency' ? 'Agency' : 'Pro') + ' is on'); return; }
+  msg.className = 'msg bad'; msg.textContent = WHY[d.error] || 'Could not reach Gumroad to check the key. Try again in a minute.';
+});
+async function recheck() {
+  if (!paid() || Date.now() - (lic.at || 0) < 864e5) return;
+  const d = await checkKey(lic.key, false);
+  if (d.ok) { lic.at = Date.now(); lic.tier = d.tier; keepLic(); drawPlan(); return; }
+  if (['invalid', 'ended', 'payment', 'refunded'].includes(d.error)) { lic = null; keepLic(); drawPlan(); if (last) paint(false); toast('Pro is off in this browser. ' + WHY[d.error]); }
+}
+document.addEventListener('click', e => { const a = e.target.closest('a.buy'); if (a) track('premortem_buy_click', {plan: a.dataset.plan}); });
+
+/* ---------- certificate + render ---------- */
+function verdict(list) {
+  const c = list.filter(f => f.sev === 'crit').length, h = list.filter(f => f.sev === 'high').length;
+  const tod = list.find(f => f.tod);
+  let risk = 0;
+  for (const f of list) risk += {crit:22, high:10, med:4, low:1}[f.sev];
+  const odds = Math.max(1, Math.min(99, Math.round(3000 / (30 + risk))));
+  let when;
+  if (tod && tod.tod) { const n = dayDiff(today(), tod.tod); when = n < 0 ? 'Already dead since ' + fmt(tod.tod) : fmt(tod.tod) + ' (in ' + n + ' days)'; }
+  else if (c) when = 'Within 72 hours of your launch post';
+  else if (h) when = 'The week you finally get popular';
+  else if (list.length) when = 'Some boring Tuesday';
+  else when = 'Old age. Well done.';
+  const treated = last && last.out.length && !list.length;
+  const cause = list[0] ? list[0].short : treated ? 'None left. Patient revived' : 'Nothing found. Suspicious, but congratulations';
+  const contrib = list.slice(1, 4).map(f => f.short);
+  return {odds, when, cause, contrib, c, h};
+}
+
+function run(scrollTo, fresh) {
+  const r = scan(project.files, state.answers); last = r;
+  const keys = new Set(r.out.map(f => f.key));
+  if (fresh) {
+    const b = project.temp ? null : book[project.name];
+    const prev = (b && b.marks) || {};
+    marks = {}; reopened = new Set(); cmp = null;
+    for (const k in prev) {
+      if (prev[k] === 'ignored' && keys.has(k)) marks[k] = 'ignored';
+      if (prev[k] === 'fixed' && keys.has(k)) reopened.add(k);
+    }
+    const now = verdict(r.out.filter(f => !marks[f.key])).odds;
+    if (b && b.hist && b.hist.length) {
+      const pv = b.hist[b.hist.length - 1], pk = new Set(pv.keys);
+      cmp = {at: pv.at, odds: pv.odds, now, gone: pv.keys.filter(k => !keys.has(k)).length, added: [...keys].filter(k => !pk.has(k)).length, still: reopened.size};
+    }
+    if (!project.temp) { const bb = book[project.name] = book[project.name] || {hist:[]}; bb.hist.push({at: Date.now(), odds: now, keys: [...keys]}); bb.hist = bb.hist.slice(-12); persist(); }
+  } else {
+    for (const k in marks) if (!keys.has(k)) delete marks[k];
+  }
+  scanOdds = verdict(r.out.filter(f => marks[f.key] !== 'ignored')).odds;
+  shownOdds = null;
+  paint(scrollTo);
+}
+
+function countTo(el, to) {
+  const from = shownOdds == null ? to : shownOdds; shownOdds = to;
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to + '%'; return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 600); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+function paint(scrollTo) {
+  const r = last, list = live(), v = verdict(list); r.v = v; v.from = scanOdds;
+  const stakes = state.answers.stakes === 'yes';
+  const fixedN = r.out.filter(f => marks[f.key] === 'fixed').length;
+  const revived = r.out.length && !list.some(f => f.sev === 'crit' || f.sev === 'high');
+  $('#tPatient').textContent = project.name;
+  $('#tCause').textContent = v.cause;
+  $('#tTime').textContent = v.when;
+  $('#toe').classList.add('done');
+  $('#results').classList.add('on');
+  $('#resTitle').textContent = !r.out.length ? project.name + ' looks healthy. For now.' : !list.length ? project.name + ' is out of danger. Rescan to prove it.' : 'Most likely cause of death: ' + v.cause;
+  const rest = list.length - v.c - v.h;
+  $('#resSub').textContent = 'Read ' + project.files.length + ' files. ' + (list.length ? 'Open now: ' + v.c + ' that will kill it, ' + v.h + ' that will hurt, and ' + rest + ' smaller ' + (rest === 1 ? 'thing.' : 'things.') : 'Nothing open.') + (fixedN ? ' You marked ' + fixedN + ' fixed.' : '') + (stakes && v.c ? ' Real users and real money are involved, so the top of this list is this week\'s work.' : '');
+  $('#cert').innerHTML =
+    (revived ? '<div class="seal alive">REVIVED<br>FOR NOW</div>' : '<div class="seal">PREVENTABLE<br>' + (v.c ? 'MOSTLY' : 'FULLY') + '</div>') +
+    '<p class="ct">Certificate of death</p><p class="cs">Issued in advance, while the patient can still be saved</p>' +
+    '<div class="grid">' +
+    '<div class="f"><span class="k">Name of deceased</span><span class="v">' + esc(project.name) + '</span></div>' +
+    '<div class="f"><span class="k">Survival odds</span><span class="v">' + (v.from < v.odds ? v.from + '% at scan, ' + v.odds + '% now' : v.odds + '%') + '</span></div>' +
+    '<div class="f w"><span class="k">Immediate cause of death</span><span class="v big">' + esc(v.cause) + '</span></div>' +
+    '<div class="f w"><span class="k">Contributing factors</span><span class="v">' + (v.contrib.length ? v.contrib.map(esc).join('; ') : 'None found') + '</span></div>' +
+    '<div class="f w"><span class="k">Time of death</span><span class="v">' + esc(v.when) + '</span></div>' +
+    '<div class="f"><span class="k">Examined</span><span class="v">' + project.files.length + ' files</span></div>' +
+    '<div class="f"><span class="k">Date of exam</span><span class="v">' + fmt(today()) + '</span></div>' +
+    '</div><div class="sign"><span>Examiner: <b>' + esc(examiner()) + '</b></span><span>' + (fixedN ? fixedN + ' treated so far.' : 'Fix prompts attached. Patient may be revived.') + '</span></div>';
+  countTo($('#odds'), v.odds);
+  const cnt = sv => list.filter(f => f.sev === sv).length;
+  $('#counts').innerHTML = [['crit','Kills'],['high','Hurts'],['med','Should fix'],['low','Tidy']].map(([sv, t]) => '<div class="c-' + sv + '">' + cnt(sv) + '<small>' + t + '</small></div>').join('');
+  renderTreat(v);
+  $('#timeline').innerHTML = r.dates.length ? '<h2 style="margin-top:44px">Scheduled deaths</h2><p class="sub">Dates that come whether or not you push any code.</p><div class="tl">' +
+    r.dates.map(d => '<div class="ev ' + (d.dead ? 'dead' : '') + '"><span class="d">' + fmt(d.d) + '</span><span>' + esc(d.label) + ' ' + (d.dead ? '' : '(' + dayDiff(today(), d.d) + ' days)') + '</span></div>').join('') + '</div>' : '';
+  renderFindings();
+  $('#fine').innerHTML = r.fine.map(t => '<div>' + esc(t) + '</div>').join('');
+  $('#fineWrap').classList.toggle('hidden', !r.fine.length);
+  if (scrollTo) $('#results').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+
+function renderTreat(v) {
+  const r = last, total = r.out.length;
+  if (!unlocked()) {
+    $('#treat').innerHTML = '<h3>' + (total ? 'Free scan: the fix for the top ' + Math.min(FREEFIX, total) + ' is below' : 'Nothing to treat.') + '</h3>' +
+      '<p class="small">Survival odds: <b>' + v.odds + '%</b>. Fix something, then rescan the folder to see the new odds. Rescans are free.</p>' +
+      (cmp ? '<p class="cmp">Since your scan on ' + fmt(new Date(cmp.at)) + ': ' + cmp.odds + '% to ' + cmp.now + '%. ' + cmp.gone + ' gone from the code, ' + cmp.added + ' new.</p>' : '') +
+      (total > FREEFIX ? '<p class="small">Pro unlocks the fix for all ' + total + ', lets you mark them off as you go, keeps a history of your scans, and writes the report and an AGENTS.md for this project.</p>' : '') +
+      '<div class="row"><label class="btn" for="folder">' + (project.temp ? 'Scan your own folder' : 'Rescan this folder') + '</label>' + (total > FREEFIX ? '<a class="btn red buy" data-plan="pro" href="#pricing">See Pro</a>' : '') + '<button class="btn ghost" type="button" data-t="key">Have a key?</button></div>';
+    return;
+  }
+  const fixed = r.out.filter(f => marks[f.key] === 'fixed').length, ign = r.out.filter(f => marks[f.key] === 'ignored').length, left = total - fixed - ign;
+  const pct = total ? Math.round((fixed + ign) / total * 100) : 100;
+  const h = (!project.temp && book[project.name] && book[project.name].hist) || [];
+  $('#treat').innerHTML = '<h3>' + (!total ? 'Nothing to treat.' : !left ? 'Every finding is handled. Rescan the folder to prove it.' : 'Treatment: ' + fixed + ' fixed, ' + left + ' to go') + '</h3>' +
+    '<p class="small">Fix one, mark it fixed, watch the odds move. A rescan of the folder checks the code really changed.' + (project.temp ? ' This is a demo or a pasted file, so nothing is kept.' : ' Kept in this browser only.') + '</p>' +
+    (isDemo() && !paid() ? '<p class="demo-note">Demo: everything in Pro is switched on so you can try it. On your own folder the free scan gives the fix for the top ' + FREEFIX + '.</p>' : '') +
+    '<div class="tbar" role="progressbar" aria-label="Findings handled" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+    '<p class="small">Survival odds: <b>' + v.odds + '%</b> now, ' + scanOdds + '% at scan.</p>' +
+    (cmp ? '<p class="cmp">Since your scan on ' + fmt(new Date(cmp.at)) + ': ' + cmp.odds + '% to ' + cmp.now + '%. ' + cmp.gone + ' gone from the code, ' + cmp.added + ' new' + (cmp.still ? ', and ' + cmp.still + ' you marked fixed ' + (cmp.still === 1 ? 'is' : 'are') + ' still there (orange ring below).' : '.') + '</p>' : '') +
+    (h.length > 1 ? '<div class="hist" role="img" aria-label="Survival odds over your last ' + h.length + ' scans: ' + h.map(x => x.odds + '%').join(', ') + '">' + h.map(x => '<span title="' + esc(fmt(new Date(x.at))) + ': ' + x.odds + '%" style="height:' + Math.max(6, Math.round(x.odds * .48)) + 'px"></span>').join('') + '</div>' : '') +
+    '<div class="row"><label class="btn" for="folder">' + (project.temp ? 'Scan your own folder' : 'Rescan this folder') + '</label>' +
+    (left ? '<button class="btn ghost" type="button" data-t="plan">Copy the full fix plan</button>' : '') +
+    '<button class="btn ghost" type="button" data-t="report">Download report</button><button class="btn ghost" type="button" data-t="agents">Download AGENTS.md</button></div>' +
+    (agency() ? '<label class="brandin">Your name on the report and certificate <input id="brandIn" maxlength="60" placeholder="Your agency" value="' + esc(brand) + '"></label>' : '');
+}
+
+function renderFindings() {
+  const r = last; if (!r) return;
+  const open = live();
+  const cats = ['all', ...new Set(open.map(f => f.cat))];
+  if (!cats.includes(filter)) filter = 'all';
+  $('#filters').innerHTML = open.length ? cats.map(c => '<button type="button" data-f="' + esc(c) + '" aria-pressed="' + (filter === c) + '">' + (c === 'all' ? 'All ' + open.length : esc(c) + ' ' + open.filter(f => f.cat === c).length) + '</button>').join('') : '';
+  const list = open.filter(f => filter === 'all' || f.cat === filter);
+  const un = unlocked();
+  $('#findings').innerHTML = list.length ? list.map((f, i) => { const ro = reopened.has(f.key), free = un || open.indexOf(f) < FREEFIX; return '<article class="find ' + f.sev + (ro ? ' reopen' : '') + '">' +
+    '<div class="chips"><span class="chip ' + f.sev + '">' + SEVT[f.sev] + '</span><span class="chip">' + esc(f.cat) + '</span>' + (ro ? '<span class="chip reo">You marked this fixed. It is still in the code.</span>' : '') + '</div>' +
+    '<h3>' + esc(f.title) + '</h3><p class="story">' + esc(f.story) + '</p>' +
+    (f.ev.length ? '<div class="evl">' + f.ev.map(e => '<div><b>' + esc(e.p) + (e.l ? ' : line ' + e.l : '') + '</b><code>' + esc(e.s) + '</code></div>').join('') + '</div>' : '') +
+    (free ? '<details class="fix"' + (i < 3 ? ' open' : '') + '><summary>Fix prompt for your AI tool</summary><div class="prompt" id="p' + i + '">' + esc(f.fix) + '</div><button class="copy" type="button" data-copy="p' + i + '">Copy prompt</button><p class="check"><b>Check it worked:</b> ' + esc(f.check) + '</p></details>'
+      : '<div class="lock"><b>Fix prompt and check: in Pro</b><span>The free scan gives the fix for the top ' + FREEFIX + '. Pro gives it for every finding.</span><a class="btn red sm buy" data-plan="pro" href="#pricing">See Pro</a></div>') +
+    (un ? '<div class="acts"><button type="button" class="ok" data-mark="fixed" data-k="' + esc(f.key) + '">Mark fixed</button><button type="button" data-mark="ignored" data-k="' + esc(f.key) + '">Not a problem here</button></div>' : '') + '</article>'; }).join('')
+    : (r.out.length ? '<p class="sub">Nothing open' + (filter === 'all' ? '. Rescan the folder to confirm the fixes are really in the code.' : ' in this group.') + '</p>' : '<p class="sub">Nothing found.</p>');
+  const done = un ? r.out.filter(f => marks[f.key]) : [];
+  $('#doneWrap').innerHTML = done.length ? '<h2 style="margin-top:40px;font-size:26px">Treated (' + done.length + ')</h2><div class="donel">' + done.map(f => '<div><span><s>' + esc(f.title) + '</s> <span class="small">' + (marks[f.key] === 'fixed' ? 'marked fixed' : 'not a problem here') + '</span></span><button type="button" data-undo="' + esc(f.key) + '">Undo</button></div>').join('') + '</div>' : '';
+}
+$('#filters').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (!b) return; filter = b.dataset.f; renderFindings(); });
+$('#findings').addEventListener('click', async e => {
+  const m = e.target.closest('button[data-mark]');
+  if (m) { marks[m.dataset.k] = m.dataset.mark; reopened.delete(m.dataset.k); persist(); const before = verdict(live().concat(last.out.filter(f => f.key === m.dataset.k))).odds; paint(false); const after = last.v.odds; const f0 = last.out.find(f => f.key === m.dataset.k); const leftSame = live().filter(f => f.sev === f0.sev).length; const word = {crit:'killers', high:'problems that hurt', med:'should-fix items', low:'tidy-ups'}[f0.sev];
+    toast((m.dataset.mark === 'fixed' ? 'Marked fixed. ' : 'Set aside. ') + (leftSame ? leftSame + ' ' + word + ' left. ' : 'No ' + word + ' left. ') + (after > before ? 'Odds ' + before + '% to ' + after + '%' : 'Odds ' + after + '%')); return; }
+  const b = e.target.closest('button[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText($('#' + b.dataset.copy).textContent); toast('Prompt copied'); } catch (err) { toast('Copy blocked here. Select the text and copy it.'); }
+});
+$('#doneWrap').addEventListener('click', e => { const b = e.target.closest('button[data-undo]'); if (!b) return; delete marks[b.dataset.undo]; persist(); paint(false); toast('Back on the list'); });
+
+/* ---------- plan, report, rules file ---------- */
+function planText() {
+  return 'Fix these production problems in my project one at a time, in this order. After each one, stop, show me the change and wait for me to say "next". Do not change anything that is not on this list.\n\n' +
+    live().map((f, i) => (i + 1) + '. [' + SEVT[f.sev] + '] ' + f.title + (f.ev[0] ? ' (' + f.ev[0].p + (f.ev[0].l ? ' line ' + f.ev[0].l : '') + ')' : '') + '\n' + f.fix + '\nCheck it worked: ' + f.check).join('\n\n');
+}
+function reportMd() {
+  const r = last, v = r.v, open = live(), done = r.out.filter(f => marks[f.key]);
+  const L = ['# Premortem report: ' + project.name, '', ...(agency() && brand.trim() ? ['Prepared by: ' + brand.trim() + '  '] : []), 'Date: ' + fmt(today()) + '  ', 'Files read: ' + project.files.length + '  ', 'Survival odds: ' + v.odds + '%' + (v.from < v.odds ? ' (' + v.from + '% at scan)' : '') + '  ', 'Most likely cause of death: ' + v.cause + '  ', 'Time of death: ' + v.when, ''];
+  if (r.dates.length) { L.push('## Scheduled deaths', ''); r.dates.forEach(d => L.push('- ' + fmt(d.d) + ': ' + d.label)); L.push(''); }
+  L.push('## Open (' + open.length + ')', '');
+  open.forEach((f, i) => { L.push('### ' + (i + 1) + '. ' + f.title, '', '**' + SEVT[f.sev] + '** · ' + f.cat, '', f.story, ''); f.ev.forEach(e => L.push('- `' + e.p + (e.l ? ':' + e.l : '') + '` ' + e.s.replace(/`/g, "'"))); if (f.ev.length) L.push(''); L.push('**Fix prompt**', '', '> ' + f.fix, '', '**Check it worked:** ' + f.check, ''); });
+  if (done.length) { L.push('## Treated (' + done.length + ')', ''); done.forEach(f => L.push('- ' + f.title + ' (' + (marks[f.key] === 'fixed' ? 'marked fixed' : 'not a problem here') + ')')); L.push(''); }
+  if (r.fine.length) { L.push('## Looked scary, is fine', ''); r.fine.forEach(t => L.push('- ' + t)); L.push(''); }
+  L.push('Made with Premortem. Code was read in the browser and not uploaded.');
+  return L.join('\n');
+}
+function agentsMd() {
+  const all = project.files.map(f => f.path + '\n' + f.text.slice(0, 20000)).join('\n');
+  const has = re => re.test(all);
+  const L = ['# Rules for AI coding agents in this project', '', 'Read this before running any command or editing any file.', '', '## Production is off limits', '',
+    '- Production data is never used for experiments. Use the local or staging database.',
+    '- Never run DROP, TRUNCATE, DELETE without WHERE, a migration reset, rm -rf, terraform destroy or kubectl delete against production. Ask first, every time.',
+    '- Before any command that writes to a database, say which database it points at and wait for a yes.',
+    '- Never turn off permission prompts or run in a skip-approval mode on this project.', '',
+    '## Secrets', '',
+    '- Never write an API key, password or token into a file. Read it from an environment variable.',
+    '- Server-only secrets never get a NEXT_PUBLIC_, VITE_, EXPO_PUBLIC_ or REACT_APP_ prefix.',
+    '- .env files stay in .gitignore. Never commit them and never print their values.', ''];
+  if (has(/supabase/i)) L.push('## Supabase', '', '- Every new table gets `enable row level security` and owner-only policies in the same migration.', '- The service role key is used only in server code.', '- No policy with `using (true)` unless I confirm the table is public.', '');
+  if (has(/firestore|firebase/i)) L.push('## Firebase', '', '- Rules require `request.auth != null` and match on `request.auth.uid`. Never `allow read, write: if true` and never test-mode dates.', '- Service account key files never go into the repo.', '');
+  if (has(/stripe|razorpay/i)) L.push('## Payments', '', '- Webhooks verify the signature on the raw body before doing anything, and skip event ids already processed.', '- The client never decides whether someone paid. The server checks.', '');
+  if (has(/openai|anthropic|generative|genai|@ai-sdk|groq|mistral/i)) L.push('## AI calls', '', '- AI calls run on the server, need a signed-in user, have a per-user rate limit and a max token limit.', '- Never use dangerouslyAllowBrowser.', '');
+  if (has(/build\.gradle|AndroidManifest/)) L.push('## Android release', '', '- Release builds sign with the upload key from key.properties and fail if it is missing. Never sign release with the debug key.', '- targetSdk stays at 36 or above. Native libraries must be 16 KB aligned.', '');
+  if (has(/Info\.plist|\.swift|ios\//)) L.push('## iOS release', '', '- Keep PrivacyInfo.xcprivacy up to date when adding APIs or SDKs.', '');
+  const open = live();
+  if (open.length) { L.push('## Known open problems (Premortem, ' + fmt(today()) + ')', '', 'Do not make these worse. Fix them only when asked.', ''); open.slice(0, 15).forEach(f => L.push('- ' + f.title + (f.ev[0] ? ' (' + f.ev[0].p + ')' : ''))); L.push(''); }
+  return L.join('\n');
+}
+function fileOut(name, blob) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+async function giveFile(name, text, what) { fileOut(name, new Blob([text], {type: 'text/markdown'})); toast(what + ' downloaded'); track('premortem_file', {what}); }
+$('#treat').addEventListener('input', e => { if (e.target.id !== 'brandIn') return; brand = e.target.value; try { localStorage.setItem('premortem-brand', brand); } catch (err) {} clearTimeout(brandT); brandT = setTimeout(() => { if (last) { const at = document.activeElement === e.target; paint(false); if (at) { const i = $('#brandIn'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } }, 500); });
+$('#treat').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-t]'); if (!b || !last) return;
+  if (b.dataset.t === 'key') { $('#keyBtn').click(); return; }
+  if (b.dataset.t === 'plan') { try { await navigator.clipboard.writeText(planText()); toast('Fix plan copied: ' + live().length + ' steps, in order'); } catch (err) { toast('Copy blocked here'); } }
+  if (b.dataset.t === 'report') giveFile(project.name + '-premortem.md', reportMd(), 'Report');
+  if (b.dataset.t === 'agents') giveFile('AGENTS.md', agentsMd(), 'AGENTS.md');
+});
+
+/* ---------- loading ---------- */
+async function loadList(name, items) {
+  $('#prog').classList.add('on');
+  const files = []; let i = 0;
+  for (const it of items) {
+    i++;
+    if (i % 25 === 0) { $('#barfill').style.width = Math.round(i / items.length * 100) + '%'; $('#progtext').textContent = 'Reading ' + i + ' of ' + items.length + ' files'; await new Promise(r => setTimeout(r)); }
+    const lim = LOCKS.test(it.path) ? MAXLOCK : MAXB;
+    if (it.file.size > lim) continue;
+    try { files.push({path: it.path, text: await it.file.text()}); } catch (e) {}
+  }
+  $('#barfill').style.width = '100%'; $('#progtext').textContent = 'Read ' + files.length + ' files';
+  setTimeout(() => $('#prog').classList.remove('on'), 900);
+  if (!files.length) { toast('No code files found in that folder'); return; }
+  project = {name, files}; state.src = null; save(); filter = 'all'; run(true, true);
+}
+$('#folder').addEventListener('change', e => {
+  const fs = [...e.target.files]; if (!fs.length) return;
+  const root = (fs[0].webkitRelativePath || fs[0].name).split('/')[0];
+  const items = fs.map(f => ({path: (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name, file: f})).filter(x => want(x.path)).slice(0, MAXF);
+  loadList(root, items);
+  e.target.value = '';
+});
+const dz = $('#drop');
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (t === 'dragleave' && e.relatedTarget) return; dz.classList.remove('over'); }));
+document.addEventListener('drop', async e => {
+  e.preventDefault(); dz.classList.remove('over');
+  const its = [...(e.dataTransfer.items || [])].map(x => x.webkitGetAsEntry && x.webkitGetAsEntry()).filter(Boolean);
+  if (!its.length) return;
+  const items = [];
+  const walk = async (en, path) => {
+    if (items.length >= MAXF) return;
+    if (en.isFile) { if (want(path)) items.push({path, file: await new Promise((r, j) => en.file(r, j))}); return; }
+    if (SKIP.test(path + '/')) return;
+    const rd = en.createReader(); let batch;
+    do { batch = await new Promise((r, j) => rd.readEntries(r, j)); for (const c of batch) await walk(c, path ? path + '/' + c.name : c.name); } while (batch.length);
+  };
+  let name = 'dropped-files';
+  if (its.length === 1 && its[0].isDirectory) { name = its[0].name; await walk(its[0], ''); }
+  else for (const en of its) await walk(en, en.name);
+  loadList(name, items);
+});
+function loadDemo(which) { project = which === 2 ? DEMO2() : DEMO1(); project.temp = true; state.src = which; save(); filter = 'all'; run(true, true); }
+$('#demo1').addEventListener('click', () => loadDemo(1));
+$('#demo2').addEventListener('click', () => loadDemo(2));
+$('#pasteGo').addEventListener('click', () => {
+  const t = $('#pasteText').value; if (!t.trim()) { toast('Paste a file first'); return; }
+  project = {name: $('#pasteKind').value.split('/').pop(), files: [{path: $('#pasteKind').value, text: t}], temp: true}; state.src = null; filter = 'all'; run(true, true);
+});
+
+/* ---------- share: image + text ---------- */
+function drawCert() {
+  const v = last.v, W = 1200, Hh = 675, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  const x = c.getContext('2d');
+  x.fillStyle = '#dde3e7'; x.fillRect(0, 0, W, Hh);
+  x.save(); x.translate(600, 340); x.rotate(-0.025);
+  x.fillStyle = '#fbfaf5'; x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 30; x.fillRect(-540, -290, 1080, 580); x.shadowBlur = 0;
+  x.strokeStyle = '#cfc8b4'; x.lineWidth = 6; x.strokeRect(-524, -274, 1048, 548); x.lineWidth = 2; x.strokeRect(-512, -262, 1024, 524);
+  x.fillStyle = '#1a1a1a'; x.font = '900 46px Archivo, sans-serif'; x.fillText('Certificate of death', -480, -195);
+  x.font = '22px "Courier Prime", monospace'; x.fillStyle = '#555'; x.fillText('Issued in advance, while the patient can still be saved', -480, -160);
+  const field = (k, val, y, big) => { x.fillStyle = '#6b6450'; x.font = '18px "Courier Prime", monospace'; x.fillText(k, -480, y); x.fillStyle = big ? '#b3170e' : '#1a1a1a'; x.font = (big ? '700 36px' : '700 28px') + ' "Courier Prime", monospace';
+    let s = val; while (x.measureText(s).width > 940 && s.length > 4) s = s.slice(0, -2); if (s !== val) s = s.slice(0, -1) + '.'; x.fillText(s, -480, y + (big ? 40 : 34)); x.strokeStyle = '#9d9682'; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(-480, y + (big ? 54 : 46)); x.lineTo(470, y + (big ? 54 : 46)); x.stroke(); x.setLineDash([]); };
+  field('Name of deceased', project.name + '   (survival odds ' + (v.from < v.odds ? v.from + '% to ' + v.odds + '%' : v.odds + '%') + ')', -110);
+  field('Immediate cause of death', v.cause, -40, true);
+  field('Contributing factors', v.contrib.join('; ') || 'None found', 42);
+  field('Time of death', v.when, 112);
+  x.fillStyle = '#555'; x.font = '20px "Courier Prime", monospace'; x.fillText('Examiner: ' + examiner() + '    ' + fmt(today()), -480, 225);
+  const alive = last.out.length && !live().some(f => f.sev === 'crit' || f.sev === 'high'), sc = alive ? '#2d6b42' : '#b3170e';
+  x.save(); x.translate(330, -190); x.rotate(0.2); x.strokeStyle = sc; x.lineWidth = 5; x.strokeRect(-110, -38, 220, 76); x.fillStyle = sc; x.font = '900 30px Archivo, sans-serif'; x.textAlign = 'center'; x.fillText(alive ? 'REVIVED' : 'PREVENTABLE', 0, 11); x.restore();
+  x.restore();
+  return c;
+}
+$('#saveCert').addEventListener('click', async () => {
+  if (!last) return;
+  const c = drawCert();
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  fileOut(project.name + '-death-certificate.png', blob); toast('Certificate downloaded'); track('premortem_cert');
+});
+$('#copyShare').addEventListener('click', async () => {
+  if (!last) return; const v = last.v;
+  const fixedN = last.out.filter(f => marks[f.key] === 'fixed').length;
+  const t = v.from < v.odds ? 'Ran a premortem on ' + project.name + '.\nSurvival odds went from ' + v.from + '% to ' + v.odds + '% after fixing ' + fixedN + ' things.\n' + (live().length ? 'Next on the list: ' + v.cause + '.' : 'Nothing left that kills it.') : 'Ran a premortem on ' + project.name + '.\nCause of death: ' + v.cause + '.\nTime of death: ' + v.when + '.\nSurvival odds: ' + v.odds + '%.\nFixing it before it happens.';
+  try { await navigator.clipboard.writeText(t); toast('Share text copied'); } catch (e) { toast('Copy blocked here'); }
+});
+
+/* ---------- boot ---------- */
+$('#checklist').innerHTML = CHECKS.map(([t, c]) => '<li><span>' + esc(c) + '</span>' + esc(t) + '</li>').join('');
+function start(d) {
+  try { state.answers = JSON.parse(localStorage.getItem('premortem-answers') || '{}'); } catch (e) {}
+  if (d && d.answers) state.answers = d.answers;
+  renderQs();
+  if (d && d.src) loadDemo(d.src);
+}
+start({}); drawPlan(); recheck();
+}
+</script>
+</body>
+</html>

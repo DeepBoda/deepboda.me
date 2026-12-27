@@ -50,6 +50,16 @@ const PARTS: { t: string; b: React.ReactNode }[] = [
     ),
   },
   {
+    t: "Premortem",
+    b: (
+      <>
+        <a href="/premortem/" className="link-u text-[var(--ink)]">Premortem</a> reads your project in your own browser. Your code
+        is never uploaded. If you paste a license key, my server sends that key to Gumroad to check it, and nothing else. The key
+        stays in your browser until you remove it.
+      </>
+    ),
+  },
+  {
     t: "Release check",
     b: (
       <>
