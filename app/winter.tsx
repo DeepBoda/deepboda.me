@@ -7,7 +7,7 @@ import Link from "next/link";
 import { SALE, salePrice } from "@/lib/sale";
 import { DEADLINES } from "@/lib/deadlines-2027";
 import { Countdown, NewYearBurst, PackCode, SalePause, SaleSwitch, SnowGlobe, YearClock } from "./winter-live";
-import { Snowman, WinterSky } from "./winter-magic";
+import { SiteSnow, Snowman, WinterSky } from "./winter-magic";
 
 /* small deterministic random, so server and browser draw the same snow */
 function rng(seed: number) {
@@ -45,7 +45,7 @@ export function Snow({ n = 36, seed = 7, className = "" }: { n?: number; seed?: 
 /* string lights along the top of a panel: a wire that sags between hooks,
    three bulbs in each loop, each twinkling on its own beat */
 const BULB = ["#ffd36a", "#ff6b81", "#7cc4ff", "#8ff0b0"];
-export function Lights({ loops = 7 }: { loops?: number }) {
+export function Lights({ loops = 7, h = 30, className = "" }: { loops?: number; h?: number; className?: string }) {
   const wire = Array.from({ length: loops }, (_, i) => {
     const a = (i / loops) * 1000, b = ((i + 1) / loops) * 1000;
     return `${i ? "" : `M${a} 2 `}Q${(a + b) / 2} 40 ${b} 2`;
@@ -62,7 +62,7 @@ export function Lights({ loops = 7 }: { loops?: number }) {
       });
     }
   return (
-    <div className="wt-lights" aria-hidden="true">
+    <div className={`wt-lights ${className}`} aria-hidden="true">
       <svg viewBox="0 0 1000 30" preserveAspectRatio="none">
         <path d={wire} fill="none" stroke="#24304a" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
       </svg>
@@ -71,7 +71,7 @@ export function Lights({ loops = 7 }: { loops?: number }) {
           key={i}
           style={{
             left: `${b.x.toFixed(2)}%`,
-            top: `${(b.y - 1).toFixed(1)}px`,
+            top: `${(((b.y - 1) * h) / 30).toFixed(1)}px`,
             ["--c" as string]: b.c,
             animationDelay: `-${b.d.toFixed(2)}s`,
           }}
@@ -96,25 +96,42 @@ function Sky({ n }: { n: number }) {
   );
 }
 
-/* one thin line on every page, nothing more */
+/* one thin line on every page, a string of lights under it, and light
+   snow behind the whole page */
 export function SaleStrip() {
   return (
     <>
     <SaleSwitch />
-    <div className="wt-strip sale-on">
-      <SalePause />
-      <PackCode />
-      <div className="wrap wt-strip-in">
-        <span className="wt-flake" aria-hidden="true">✻</span>
-        <p>
-          <b>{SALE.name}:</b> every guide {SALE.off}% off, all 9 for {SALE.pack.sale}. <YearClock />{" "}
-          <Link href="/shop" className="wt-strip-link" data-ev="sale_strip">
-            See the guides<span aria-hidden="true"> →</span>
-          </Link>
-        </p>
+    <SiteSnow />
+    <div className="wt-strip-wrap sale-on">
+      <div className="wt-strip">
+        <SalePause />
+        <PackCode />
+        <div className="wrap wt-strip-in">
+          <span className="wt-flake" aria-hidden="true">✻</span>
+          <p>
+            <b>{SALE.name}:</b> every guide {SALE.off}% off, all 9 for {SALE.pack.sale}. <YearClock />{" "}
+            <Link href="/shop" className="wt-strip-link" data-ev="sale_strip">
+              See the guides<span aria-hidden="true"> →</span>
+            </Link>
+          </p>
+        </div>
       </div>
+      <Lights loops={12} h={14} className="wt-lights-strip" />
     </div>
     </>
+  );
+}
+
+/* a drift of snow along the top of the footer, with a snowman on it */
+export function FootSnow() {
+  return (
+    <div className="wt-foot sale-on">
+      <svg viewBox="0 0 400 30" preserveAspectRatio="none" className="wt-foot-bank" aria-hidden="true">
+        <path d="M0 0 L400 0 L400 12 C384 20 364 13 344 18 C318 25 296 12 270 17 C240 23 216 11 188 16 C160 22 132 10 104 16 C78 22 52 12 30 18 C18 21 8 16 0 14 Z" fill="#eef4fb" /><path d="M400 12 C384 20 364 13 344 18 C318 25 296 12 270 17 C240 23 216 11 188 16 C160 22 132 10 104 16 C78 22 52 12 30 18 C18 21 8 16 0 14" fill="none" stroke="#c8d8ec" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <Snowman className="wt-foot-sm" />
+    </div>
   );
 }
 

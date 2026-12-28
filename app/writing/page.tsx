@@ -7,7 +7,6 @@ import { sortedPosts } from "@/lib/posts";
 import { SITE } from "@/lib/content";
 import TopicFilter from "./topic-filter";
 import Follow from "../follow";
-import { Snow } from "../winter";
 
 export const metadata: Metadata = {
   title: "DevOps blog: Kubernetes, Docker, AWS",
@@ -58,7 +57,6 @@ export default function WritingIndex() {
 
   return (
     <main id="top">
-      <Snow n={16} seed={13} />
       <Crumbs name="Writing" path="/writing" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ---------- header ---------- */}

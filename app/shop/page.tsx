@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SHOP, STORE } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
-import { CardFrost, Price, SaleTag, ShopSale, Snow, SnowCap } from "@/app/winter";
+import { CardFrost, Price, SaleTag, ShopSale, SnowCap } from "@/app/winter";
 import PremortemStrip from "@/app/premortem-strip";
 
 export const metadata: Metadata = {
@@ -64,7 +64,6 @@ export default function Shop() {
         </p>
       </section>
 
-      <Snow n={26} seed={5} />
       <div className="wrap pb-16">
         <PremortemStrip place="shop" />
         <ul className="shop-grid" id="guides">

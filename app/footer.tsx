@@ -4,6 +4,7 @@ import { BUILD } from "@/lib/build-info";
 import { sortedPosts } from "@/lib/posts";
 import { X_URL } from "./follow";
 import { SignupForm } from "./forms";
+import { FootSnow } from "./winter";
 
 const PAGES = [
   { href: "/hire", label: "Hire me" },
@@ -29,7 +30,8 @@ export default function Footer() {
   const recent = sortedPosts().slice(0, 3);
 
   return (
-    <footer className="band band-tail grid-bg mt-auto">
+    <footer className="band band-tail grid-bg mt-auto relative">
+      <FootSnow />
       <div className="wrap pt-20 pb-10">
         {/* closing call to action */}
         <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-20 items-start pb-14 border-b border-[var(--line)]">

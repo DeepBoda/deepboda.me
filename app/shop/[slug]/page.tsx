@@ -8,7 +8,7 @@ import { pageTitle, sortedPosts } from "@/lib/posts";
 import { PEEKS } from "@/lib/peeks";
 import { srcSet } from "@/lib/srcset";
 import PeekPages from "./peek";
-import { FrostHero, GuideSale, Price, Snow } from "@/app/winter";
+import { FrostHero, GuideSale, Price } from "@/app/winter";
 
 /* Blog posts that cover the same ground as each guide, shown as a free read. */
 const READ_TAGS: Record<string, string[]> = {
@@ -144,7 +144,6 @@ export default async function ShopItemPage({
 
   return (
     <main id="top">
-      {free ? null : <Snow n={22} seed={9} />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

@@ -3,126 +3,149 @@
 import { useEffect, useRef, useState } from "react";
 
 /* Snow on a canvas, three depths deep. Near flakes are bigger, brighter and
-   faster. A mouse moving through the panel pushes the flakes aside and its
-   speed blows a little wind across the whole sky. It only runs while the
-   panel is on screen and the tab is visible, and draws one still frame for
+   faster. A mouse moving past pushes the flakes aside and its speed blows a
+   little wind across the whole sky. It only runs while the canvas is on
+   screen, shown and the tab is visible, and draws one still frame for
    reduced motion. One canvas instead of dozens of animated DOM nodes. */
+type SnowOpts = { n: number; page?: boolean };
+function runSnow(cv: HTMLCanvasElement, { n, page = false }: SnowOpts) {
+  const host = page ? null : cv.parentElement;
+  const ctx = cv.getContext("2d");
+  if (!ctx || (!page && !host)) return () => {};
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(pointer: fine)").matches;
+  type F = { x: number; y: number; z: number; r: number; v: number; ph: number; dx: number };
+  const fl: F[] = [];
+  let w = 0, h = 0, raf = 0, last = 0, seen = page, wind = 0, frame = 0, nap = 0;
+  let color = "#fff";
+  const m = { x: -9999, y: -9999, on: false };
+  const shown = () => cv.getClientRects().length > 0;
+  const tone = () => { color = getComputedStyle(cv).getPropertyValue("--snow").trim() || "#9db4d4"; };
+
+  const flake = (y: number): F => {
+    const z = 0.25 + 0.75 * Math.random() ** 1.7;
+    const k = page ? 0.8 : 1;
+    return { x: Math.random() * w, y, z, r: (0.6 + z * 2.6) * k, v: (14 + z * 44) * k, ph: Math.random() * 6.28, dx: 0 };
+  };
+
+  const size = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, page ? 1.5 : 2);
+    w = page ? window.innerWidth : host!.clientWidth;
+    h = page ? window.innerHeight : host!.clientHeight;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const area = page ? (w * h) / (1440 * 900) : (w * h) / (1100 * 620);
+    const count = Math.round(n * Math.min(1.3, Math.max(0.45, area)));
+    while (fl.length < count) fl.push(flake(Math.random() * h));
+    fl.length = count;
+    tone();
+  };
+
+  const draw = () => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = color;
+    for (const f of fl) {
+      ctx.globalAlpha = (page ? 0.22 : 0.3) + f.z * (page ? 0.5 : 0.62);
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  const step = (t: number) => {
+    raf = 0;
+    if (++frame % 60 === 0) {
+      tone();
+      if (!shown()) { nap = window.setTimeout(start, 1500); return; }
+    }
+    const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
+    last = t;
+    wind *= Math.pow(0.95, dt * 60);
+    const R = 84;
+    for (const f of fl) {
+      f.ph += dt * (0.5 + f.z);
+      f.dx *= Math.pow(0.9, dt * 60);
+      if (m.on) {
+        const ax = f.x - m.x, ay = f.y - m.y;
+        const d2 = ax * ax + ay * ay;
+        if (d2 < R * R && d2 > 0.01) {
+          const d = Math.sqrt(d2), k = (1 - d / R) * f.z;
+          f.dx += (ax / d) * k * 900 * dt;
+          f.y += (ay / d) * k * 40 * dt;
+        }
+      }
+      f.x += (Math.sin(f.ph) * 14 * f.z + wind * f.z + f.dx) * dt;
+      f.y += f.v * dt;
+      if (f.y > h + 6) Object.assign(f, flake(-6));
+      if (f.x < -10) f.x = w + 10;
+      else if (f.x > w + 10) f.x = -10;
+    }
+    draw();
+    raf = requestAnimationFrame(step);
+  };
+
+  function start() {
+    clearTimeout(nap);
+    if (still || raf || !seen || document.hidden) return;
+    last = 0;
+    raf = requestAnimationFrame(step);
+  }
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(nap); };
+
+  const move = (e: PointerEvent) => {
+    let x = e.clientX, y = e.clientY;
+    if (host) { const b = host.getBoundingClientRect(); x -= b.left; y -= b.top; }
+    if (m.on) wind = Math.max(-140, Math.min(140, wind + (x - m.x) * (page ? 0.6 : 1.4)));
+    m.x = x; m.y = y; m.on = true;
+  };
+  const leave = () => { m.on = false; };
+  const vis = () => (document.hidden ? stop() : start());
+  const target: HTMLElement | Window = host ?? window;
+
+  size();
+  draw();
+  let ro: ResizeObserver | null = null, io: IntersectionObserver | null = null;
+  const onResize = () => { size(); draw(); };
+  if (host) {
+    ro = new ResizeObserver(onResize);
+    ro.observe(host);
+    io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) start(); else stop(); });
+    io.observe(host);
+  } else {
+    window.addEventListener("resize", onResize);
+    start();
+  }
+  document.addEventListener("visibilitychange", vis);
+  if (fine) {
+    target.addEventListener("pointermove", move as EventListener, { passive: true });
+    (host ?? document.documentElement).addEventListener("pointerleave", leave);
+  }
+  return () => {
+    stop();
+    ro?.disconnect();
+    io?.disconnect();
+    window.removeEventListener("resize", onResize);
+    document.removeEventListener("visibilitychange", vis);
+    target.removeEventListener("pointermove", move as EventListener);
+    (host ?? document.documentElement).removeEventListener("pointerleave", leave);
+  };
+}
+
+/* snow inside a panel */
 export function WinterSky({ n = 110 }: { n?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const cv = ref.current;
-    const host = cv?.parentElement;
-    const ctx = cv?.getContext("2d");
-    if (!cv || !host || !ctx) return;
-
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fine = window.matchMedia("(pointer: fine)").matches;
-    type F = { x: number; y: number; z: number; r: number; v: number; ph: number; dx: number };
-    let fl: F[] = [];
-    let w = 0, h = 0, raf = 0, last = 0, seen = false, wind = 0;
-    const m = { x: -9999, y: -9999, on: false };
-
-    const flake = (y: number): F => {
-      const z = 0.25 + 0.75 * Math.random() ** 1.7;
-      return { x: Math.random() * w, y, z, r: 0.6 + z * 2.6, v: 14 + z * 44, ph: Math.random() * 6.28, dx: 0 };
-    };
-
-    const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = host.clientWidth;
-      h = host.clientHeight;
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(n * Math.min(1.3, Math.max(0.45, (w * h) / (1100 * 620))));
-      while (fl.length < count) fl.push(flake(Math.random() * h));
-      fl.length = count;
-    };
-
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#fff";
-      for (const f of fl) {
-        ctx.globalAlpha = 0.3 + f.z * 0.62;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, 6.2832);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    };
-
-    const step = (t: number) => {
-      const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
-      last = t;
-      wind *= Math.pow(0.95, dt * 60);
-      const R = 84;
-      for (const f of fl) {
-        f.ph += dt * (0.5 + f.z);
-        f.dx *= Math.pow(0.9, dt * 60);
-        if (m.on) {
-          const ax = f.x - m.x, ay = f.y - m.y;
-          const d2 = ax * ax + ay * ay;
-          if (d2 < R * R && d2 > 0.01) {
-            const d = Math.sqrt(d2), k = (1 - d / R) * f.z;
-            f.dx += (ax / d) * k * 900 * dt;
-            f.y += (ay / d) * k * 40 * dt;
-          }
-        }
-        f.x += (Math.sin(f.ph) * 14 * f.z + wind * f.z + f.dx) * dt;
-        f.y += f.v * dt;
-        if (f.y > h + 6) Object.assign(f, flake(-6));
-        if (f.x < -10) f.x = w + 10;
-        else if (f.x > w + 10) f.x = -10;
-      }
-      draw();
-      raf = requestAnimationFrame(step);
-    };
-
-    const start = () => {
-      if (still || raf || !seen || document.hidden) return;
-      last = 0;
-      raf = requestAnimationFrame(step);
-    };
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    const move = (e: PointerEvent) => {
-      const b = host.getBoundingClientRect();
-      const x = e.clientX - b.left, y = e.clientY - b.top;
-      if (m.on) wind = Math.max(-140, Math.min(140, wind + (x - m.x) * 1.4));
-      m.x = x; m.y = y; m.on = true;
-    };
-    const leave = () => { m.on = false; };
-    const vis = () => (document.hidden ? stop() : start());
-
-    size();
-    draw();
-    const ro = new ResizeObserver(() => { size(); draw(); });
-    ro.observe(host);
-    const io = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      if (seen) start(); else stop();
-    });
-    io.observe(host);
-    document.addEventListener("visibilitychange", vis);
-    if (fine) {
-      host.addEventListener("pointermove", move, { passive: true });
-      host.addEventListener("pointerleave", leave);
-    }
-    return () => {
-      stop();
-      ro.disconnect();
-      io.disconnect();
-      document.removeEventListener("visibilitychange", vis);
-      host.removeEventListener("pointermove", move);
-      host.removeEventListener("pointerleave", leave);
-    };
-  }, [n]);
-
+  useEffect(() => (ref.current ? runSnow(ref.current, { n }) : undefined), [n]);
   return <canvas ref={ref} className="wt-sky" aria-hidden="true" />;
+}
+
+/* light snow behind every page, under all the content */
+export function SiteSnow() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => (ref.current ? runSnow(ref.current, { n: 60, page: true }) : undefined), []);
+  return <canvas ref={ref} className="wt-snow wt-site-snow sale-on" aria-hidden="true" />;
 }
 
 const SAYS = ["Happy 2027!", "All 9 guides, $20.27.", "Brr. Prod is cold too.", "Ends 2 Jan. Don't wait.", "I never crash. I melt."];

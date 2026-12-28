@@ -4254,3 +4254,18 @@ body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { displ
   .wt-scene .sm { width: 98px; margin-bottom: -46px; }
   .wt-home .wt-hero { margin-bottom: 44px; }
 }
+
+/* ---------- 28 Dec: winter on every page ---------- */
+.wt-site-snow { width: 100vw; height: 100vh; }
+.wt-strip-wrap { position: relative; z-index: 60; }
+.wt-lights-strip { top: 100%; height: 14px; z-index: 61; }
+.wt-lights-strip i { width: 5px; height: 8px; margin-left: -2.5px; box-shadow: 0 0 7px 1px color-mix(in srgb, var(--c) 70%, transparent); }
+.wt-lights-strip i::before { left: 1px; top: -2px; width: 3px; height: 3px; }
+@media (max-width: 639px) { .wt-lights-strip i:nth-child(odd of i) { display: block; } .wt-lights-strip i:nth-child(3n of i) { display: none; } }
+
+.wt-foot { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 0; pointer-events: none; }
+.wt-foot-bank { position: absolute; left: 0; top: -1px; width: 100%; height: 24px; filter: drop-shadow(0 3px 4px rgba(10, 20, 45, .18)); }
+.wt-foot .wt-foot-sm { position: absolute; pointer-events: auto; width: 64px; right: 14px; top: 6px; }
+@media (min-width: 1400px) {
+  .wt-foot .wt-foot-sm { width: 84px; top: -88px; right: calc((100% - var(--max)) / 2 - 104px); }
+}
