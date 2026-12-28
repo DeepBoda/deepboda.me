@@ -25,7 +25,7 @@
     play: ["Keep your best score", "Sign in and your best on-call score is saved on every device."],
     lab: ["Keep your lab times", "Sign in and your best fix times are saved on every device."],
     checkup: ["Keep your checkup", "Sign in and your answers stay saved, so you can come back and finish."],
-    premortem: ["Keep your Pro key and fixes", "Sign in once and Pro unlocks on any device, with your fix marks. Your code still never leaves this browser."],
+    premortem: ["Keep your Pro key and fixes", "Sign in once and Pro unlocks on any device, with your fix marks. Bought on Gumroad with this email? Pro turns on by itself. Your code never leaves this browser."],
     any: ["Save your progress", "Lessons, game scores, the checkup and Premortem, saved on every device. Free, one tap."]
   };
   var PAGE = (function (p) {
@@ -171,6 +171,7 @@
       });
       return Promise.all(pushes.map(push)).then(function () {
         try { sessionStorage.setItem("dba-synced", "1"); } catch (e) {}
+        if (!reload) { try { window.dispatchEvent(new Event("dbsynced")); } catch (e) {} }
         if (reload) {
           var once = false;
           try { once = sessionStorage.getItem("dba-reloaded") === location.pathname; sessionStorage.setItem("dba-reloaded", location.pathname); } catch (e) {}

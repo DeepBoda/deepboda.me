@@ -221,7 +221,7 @@ footer a{color:inherit}
 </header>
 <dialog id="dKey" aria-labelledby="dKeyT">
   <h3 id="dKeyT">Unlock Pro</h3>
-  <p class="small" id="dKeyP">Paste the license key from your Gumroad receipt. It is checked with Gumroad and kept in this browser.</p>
+  <p class="small" id="dKeyP">Paste the license key from your Gumroad receipt. It is checked with Gumroad and kept in this browser. Bought with your Google email? Sign in instead and Pro turns on by itself.</p>
   <label class="small" for="keyIn" style="font-weight:700">License key</label>
   <input id="keyIn" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX">
   <p class="msg" id="keyMsg" role="status"></p>
@@ -1130,7 +1130,7 @@ function drawPlan() {
   $('#keyOff').classList.toggle('hidden', !paid()); $('#keyGo').classList.toggle('hidden', paid()); $('#keyIn').classList.toggle('hidden', paid()); $('#keyBuy').classList.toggle('hidden', paid());
   document.querySelector('label[for="keyIn"]').classList.toggle('hidden', paid());
   $('#dKeyT').textContent = paid() ? (agency() ? 'Agency' : 'Pro') + ' is on in this browser' : 'Unlock Pro';
-  $('#dKeyP').textContent = paid() ? 'Key ' + lic.key.slice(0, 8) + '... for ' + (lic.email || 'your Gumroad account') + '. Manage or cancel the membership from your Gumroad receipt.' : 'Paste the license key from your Gumroad receipt. It is checked with Gumroad and kept in this browser.';
+  $('#dKeyP').textContent = paid() ? 'Key ' + lic.key.slice(0, 8) + '... for ' + (lic.email || 'your Gumroad account') + '. Manage or cancel the membership from your Gumroad receipt.' : 'Paste the license key from your Gumroad receipt. It is checked with Gumroad and kept in this browser. Bought with your Google email? Sign in instead and Pro turns on by itself.';
 }
 $('#keyBtn').addEventListener('click', () => { $('#keyMsg').textContent = ''; $('#keyMsg').className = 'msg'; drawPlan(); $('#dKey').showModal(); if (!paid()) $('#keyIn').focus(); });
 $('#keyClose').addEventListener('click', () => $('#dKey').close());
@@ -1151,6 +1151,21 @@ async function recheck() {
   if (d.ok) { lic.at = Date.now(); lic.tier = d.tier; keepLic(); drawPlan(); return; }
   if (['invalid', 'ended', 'payment', 'refunded'].includes(d.error)) { lic = null; keepLic(); drawPlan(); if (last) paint(false); toast('Pro is off in this browser. ' + WHY[d.error]); }
 }
+/* signed in with the email used on Gumroad: Pro turns on by itself. Runs after
+   the account sync, so a key already saved to the account is used first. */
+async function claim() {
+  const u = window.dbAuth && window.dbAuth.user();
+  if (!u || paid()) return;
+  try { if (sessionStorage.getItem('pm-claim') === u.email) return; sessionStorage.setItem('pm-claim', u.email); } catch (e) {}
+  let d;
+  try { const r = await fetch('/api/premortem/claim', {method:'POST', headers:{'content-type':'application/json'}, body:'{}'}); d = await r.json(); } catch (e) { return; }
+  if (!d || !d.ok || paid()) return;
+  lic = {ok:true, key:d.key, tier:d.tier, email:d.email || '', at:Date.now()}; keepLic(); drawPlan(); if (last) paint(false);
+  document.querySelectorAll('.dba-toast').forEach(e => e.remove());
+  toast((d.tier === 'agency' ? 'Agency' : 'Pro') + ' is on. Found your purchase for ' + u.email);
+  track('premortem_claim_ok', {tier: d.tier});
+}
+window.addEventListener('dbsynced', claim);
 document.addEventListener('click', e => { const a = e.target.closest('a.buy'); if (a) track('premortem_buy_click', {plan: a.dataset.plan}); });
 
 /* ---------- certificate + render ---------- */
