@@ -6,7 +6,8 @@
 import Link from "next/link";
 import { SALE, salePrice } from "@/lib/sale";
 import { DEADLINES } from "@/lib/deadlines-2027";
-import { Countdown, CopyCode, NewYearBurst, PackCode, SalePause, SaleSwitch, SnowGlobe, YearClock } from "./winter-live";
+import { Countdown, NewYearBurst, PackCode, SalePause, SaleSwitch, SnowGlobe, YearClock } from "./winter-live";
+import { Snowman, WinterSky } from "./winter-magic";
 
 /* small deterministic random, so server and browser draw the same snow */
 function rng(seed: number) {
@@ -38,6 +39,60 @@ export function Snow({ n = 36, seed = 7, className = "" }: { n?: number; seed?: 
         );
       })}
     </div>
+  );
+}
+
+/* string lights along the top of a panel: a wire that sags between hooks,
+   three bulbs in each loop, each twinkling on its own beat */
+const BULB = ["#ffd36a", "#ff6b81", "#7cc4ff", "#8ff0b0"];
+export function Lights({ loops = 7 }: { loops?: number }) {
+  const wire = Array.from({ length: loops }, (_, i) => {
+    const a = (i / loops) * 1000, b = ((i + 1) / loops) * 1000;
+    return `${i ? "" : `M${a} 2 `}Q${(a + b) / 2} 40 ${b} 2`;
+  }).join(" ");
+  const bulbs: { x: number; y: number; c: string; d: number }[] = [];
+  for (let i = 0; i < loops; i++)
+    for (const f of [0.22, 0.5, 0.78]) {
+      const k = bulbs.length;
+      bulbs.push({
+        x: ((i + f) / loops) * 100,
+        y: (1 - f) ** 2 * 2 + 2 * (1 - f) * f * 40 + f * f * 2,
+        c: BULB[k % BULB.length],
+        d: (k * 0.53) % 2.4,
+      });
+    }
+  return (
+    <div className="wt-lights" aria-hidden="true">
+      <svg viewBox="0 0 1000 30" preserveAspectRatio="none">
+        <path d={wire} fill="none" stroke="#24304a" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {bulbs.map((b, i) => (
+        <i
+          key={i}
+          style={{
+            left: `${b.x.toFixed(2)}%`,
+            top: `${(b.y - 1).toFixed(1)}px`,
+            ["--c" as string]: b.c,
+            animationDelay: `-${b.d.toFixed(2)}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* the night behind a panel: northern lights, stars, now and then a
+   shooting star, the moon and the snow */
+function Sky({ n }: { n: number }) {
+  return (
+    <>
+      <i className="wt-aurora" aria-hidden="true" />
+      <i className="wt-stars" aria-hidden="true" />
+      <i className="wt-shoot" aria-hidden="true" />
+      <i className="wt-moon" aria-hidden="true" />
+      <WinterSky n={n} />
+      <Lights />
+    </>
   );
 }
 
@@ -103,12 +158,18 @@ const SOON = ["apple-developer-id", "k8s-135-eol", "node22-eol"]
 const day = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-/* the big panel on top of /shop */
+/* short names for the three dates on the panel */
+const SHORT: Record<string, string> = {
+  "apple-developer-id": "Apple Developer ID CA expires",
+  "k8s-135-eol": "Kubernetes 1.35 end of life",
+  "node22-eol": "Node 22 end of life",
+};
+
+/* the panel on top of /shop. Sized to sit whole on a laptop screen. */
 export function ShopSale() {
   return (
-    <section className="wt-panel sale-on" aria-labelledby="wt-h">
-      <Snow n={40} seed={3} className="wt-snow-in" />
-      <i className="wt-moon" aria-hidden="true" />
+    <section className="wt-panel wt-panel-shop sale-on" aria-labelledby="wt-h">
+      <Sky n={120} />
       <NewYearBurst />
       <div className="wt-panel-in">
         <div className="wt-copy">
@@ -117,39 +178,43 @@ export function ShopSale() {
             Start 2027 with <span>nothing broken.</span>
           </h2>
           <p className="wt-lede">
-            Most teams are in a change freeze till 2 Jan. So is this price: every guide{" "}
-            {SALE.off}% off, and all 9 in one pack for {SALE.pack.sale}, the year&apos;s own number.
-            It drops by itself at checkout. Nothing to type. Free guides stay free.
+            Most teams are frozen till 2 Jan. So is this price: every guide {SALE.off}% off, all 9
+            in one pack for {SALE.pack.sale}. It drops by itself at checkout.
           </p>
-          <ul className="wt-soon" aria-label="Three things that break in 2027">
-            {SOON.map((d) => (
-              <li key={d.id}>
-                <span className="mono">{day(d.date)}</span> {d.title}
-              </li>
-            ))}
-          </ul>
-          <Link href="/deadlines-2027" className="wt-soon-more" data-ev="sale_deadlines">
-            Every 2027 deadline in one list<span aria-hidden="true"> →</span>
-          </Link>
-          <Countdown />
-          <Link href="/shop/devops-a-to-z" className="wt-deal" data-ev="sale_everything">
-            <span className="wt-deal-k">Everything Pack</span>
-            <span className="wt-deal-h">All 9 guides, every lab, 5 cheat sheets</span>
-            <span className="wt-deal-p">
-              <s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b> <small>Team of 10: <s>$149</s> {salePrice("$149")}</small>
-            </span>
-          </Link>
+          <div className="wt-offer">
+            <Link href="/shop/devops-a-to-z" className="wt-deal" data-ev="sale_everything">
+              <span className="wt-deal-k">Everything Pack · all 9 guides</span>
+              <span className="wt-deal-p">
+                <s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b> <small>Team of 10: <s>$149</s> {salePrice("$149")}</small>
+              </span>
+            </Link>
+            <Countdown />
+          </div>
           <div className="wt-row">
-            <CopyCode />
-            <a href="#guides" className="wt-go">
-              Pick a guide<span aria-hidden="true"> ↓</span>
+            <Link href="/shop/devops-a-to-z" className="wt-go" data-ev="sale_pack_btn">
+              Get the pack<span aria-hidden="true">&nbsp;→</span>
+            </Link>
+            <a href="#guides" className="wt-ghost">
+              Pick one guide<span aria-hidden="true">&nbsp;↓</span>
             </a>
           </div>
-          <p className="wt-fine">
-            Pay by card, PayPal or UPI. Checkout shows the price in your own currency. Ends {SALE.endText}.
+          <p className="wt-soon">
+            <span className="wt-soon-k">Breaking in 2027</span>
+            {SOON.map((d) => (
+              <span key={d.id} className="wt-chip">
+                <span className="mono">{day(d.date)}</span> {SHORT[d.id] ?? d.title}
+              </span>
+            ))}
+            <Link href="/deadlines-2027" className="wt-soon-more" data-ev="sale_deadlines">
+              Every 2027 date<span aria-hidden="true"> →</span>
+            </Link>
           </p>
+          <p className="wt-fine">Card, PayPal or UPI, in your own currency. Ends {SALE.endText}.</p>
         </div>
-        <SnowGlobe />
+        <div className="wt-scene">
+          <SnowGlobe />
+          <Snowman />
+        </div>
       </div>
     </section>
   );
@@ -162,7 +227,7 @@ export function GuideSale({ price, team, pack = false }: { price: string; team?:
   if (!sp) return null;
   return (
     <div className="wt-box sale-on">
-      <Snow n={16} seed={11} className="wt-snow-in" />
+      <WinterSky n={36} />
       <SnowCap className="wt-box-cap" />
       <div className="wt-box-in">
         <p className="wt-eyebrow">{SALE.name} · ends {SALE.endText}</p>
@@ -207,11 +272,10 @@ export function HomeSale() {
   return (
     <section className="wrap wt-home sale-on" aria-labelledby="wt-home-h">
       <div className="wt-panel wt-panel-home">
-        <Snow n={30} seed={9} className="wt-snow-in" />
-        <i className="wt-moon" aria-hidden="true" />
+        <Sky n={100} />
         <div className="wt-home-in">
           <div className="wt-copy">
-            <p className="wt-eyebrow">{SALE.name} · ends {SALE.endText}</p>
+            <p className="wt-eyebrow">{SALE.name} · ends 2 Jan</p>
             <h2 id="wt-home-h" className="wt-h">
               Start 2027 with <span>nothing broken.</span>
             </h2>
@@ -229,7 +293,10 @@ export function HomeSale() {
               </Link>
             </div>
           </div>
-          <FrostHero img="/shop/everything.webp" name="DevOps A to Z: the Everything Pack" lazy />
+          <div className="wt-home-art">
+            <FrostHero img="/shop/everything.webp" name="DevOps A to Z: the Everything Pack" lazy />
+            <Snowman />
+          </div>
         </div>
       </div>
     </section>
