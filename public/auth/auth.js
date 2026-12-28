@@ -155,6 +155,7 @@
     return api("GET", "/api/saves").then(function (d) {
       if (d.status === 401) return signedOut();
       if (!d.ok) return;
+      if (d.user && JSON.stringify(d.user) !== JSON.stringify(user)) signedIn(d.user);
       var apps = d.apps || {}, reload = false, pushes = [];
       Object.keys(NAMES).forEach(function (app) {
         var srv = (apps[app] && apps[app].body) || {};
@@ -254,7 +255,7 @@
     ".dba-card .dba-small{margin:10px 0 0;font-size:.76rem;opacity:.62}" +
     ".dba-card .dba-small a{color:inherit}" +
     ".dba-card .dba-msg{min-height:1em;margin:8px 0 0;font-size:.8rem;opacity:.8}" +
-    ".dba-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}" +
+    ".dba-x{position:absolute;z-index:2;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}" +
     ".dba-x:hover{background:var(--hair,rgba(0,0,0,.08))}" +
     ".dba-g{min-height:44px;display:flex;color-scheme:light}" +
     ".dba-me{display:flex;gap:12px;align-items:center;margin:0 34px 12px 0}" +
@@ -283,6 +284,13 @@
     document.removeEventListener("keydown", esc);
   }
   function esc(e) { if (e.key === "Escape") closeCard(); }
+  /* the account card and a card opened from the nav close on a click outside;
+     the card that asks after a win stays until closed */
+  document.addEventListener("pointerdown", function (e) {
+    if (!card || !card.classList.contains("dba-top") || card.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('[aria-label^="Your account"],[aria-label^="Sign in"],#acctBtn')) return;
+    closeCard();
+  }, true);
 
   function el(html) {
     style();
@@ -425,7 +433,7 @@
 
   window.dbAuth = {
     user: function () { return user; },
-    open: function () { dismissApp = ""; user ? accountCard() : signInCard(PAGE || "any", true); },
+    open: function () { if (card && card.classList.contains("dba-top")) return closeCard(); dismissApp = ""; user ? accountCard() : signInCard(PAGE || "any", true); },
     signIn: function (app) { dismissApp = ""; signInCard(app || PAGE || "any", true); },
     close: closeCard
   };

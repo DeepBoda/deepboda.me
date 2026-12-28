@@ -1,7 +1,7 @@
 /* GET /api/saves: every saved app for the signed in user.
    PUT /api/saves { app, body }: replace one app's save. body is the small set of
    browser storage values that app keeps (progress, scores, a license key). */
-import { json, sameOrigin, currentUser, APPS } from "../../server/auth.js";
+import { json, sameOrigin, currentUser, publicUser, APPS } from "../../server/auth.js";
 
 const MAX = 100 * 1024;
 
@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env }) {
       apps[r.app] = { body: JSON.parse(r.body), updated: r.updated };
     } catch {}
   }
-  return json({ ok: true, apps }, 200, u.renew ? { "set-cookie": u.renew } : {});
+  return json({ ok: true, apps, user: publicUser(u) }, 200, u.renew ? { "set-cookie": u.renew } : {});
 }
 
 export async function onRequestPut({ request, env }) {

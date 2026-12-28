@@ -1,10 +1,10 @@
 /* POST /api/auth/google { credential }: Google's ID token in, our session cookie out. */
-import { json, sameOrigin, verifyGoogle, newSession, publicUser, limited } from "../../../server/auth.js";
+import { json, sameOrigin, verifyGoogle, newSession, publicUser, limited, cleanPicture } from "../../../server/auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: "origin" }, 403);
   if (!env.DB) return json({ ok: false, error: "down" }, 503);
-  if (await limited(request, env, "auth")) return json({ ok: false, error: "slow" }, 429);
+  if (await limited(request, env, "auth", 120)) return json({ ok: false, error: "slow" }, 429);
   let d;
   try {
     d = await request.json();
@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
 
   const now = Math.floor(Date.now() / 1000);
   const name = String(g.name || g.given_name || "").slice(0, 120);
-  const picture = /^https:\/\/lh3\.googleusercontent\.com\//.test(g.picture || "") ? g.picture.slice(0, 500) : "";
+  const picture = cleanPicture(g.picture);
   await env.DB.prepare(
     "INSERT INTO users (id, email, name, picture, created, seen) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET email = excluded.email, name = excluded.name, picture = excluded.picture, seen = excluded.seen"
   )

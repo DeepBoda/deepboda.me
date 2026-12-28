@@ -115,6 +115,9 @@ export async function currentUser(request, env) {
   return user;
 }
 
+/* Google serves profile photos from several googleusercontent.com hosts (lh3, lh4, lh5 and more). */
+export const cleanPicture = (url) => (/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//.test(url || "") ? String(url).slice(0, 500) : "");
+
 export const publicUser = (u) => ({ name: u.name || "", email: u.email, picture: u.picture || "" });
 
 /* 30 tries an hour per address for anything that can create rows. */
