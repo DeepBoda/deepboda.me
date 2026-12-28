@@ -4279,3 +4279,12 @@ body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { displ
 @media (min-width: 1400px) {
   .wt-foot .wt-foot-sm { width: 84px; top: -88px; right: calc((100% - var(--max)) / 2 - 104px); }
 }
+
+/* the pack card on free guide pages */
+.wt-free .wt-box-h { color: #fff; font-weight: 700; font-size: 1.0625rem; }
+.wt-free .wt-box-h .wt-free-k { width: 100%; font-size: .875rem; font-weight: 600; color: #bfe3ff; }
+.wt-free .wt-box-h b { font-size: 1.75rem; }
+.wt-free-t { margin-top: 6px; max-width: 54ch; font-size: .9375rem; line-height: 1.55; color: #d4e0f2; }
+.wt-free-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 16px; }
+.wt-free-row .wt-count { margin-top: 0; }
+@media (max-width: 639px) { .wt-free .wt-go { min-height: 46px; padding: 0 18px; font-size: .9375rem; } }

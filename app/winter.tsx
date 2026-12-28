@@ -262,6 +262,31 @@ export function GuideSale({ price, team, pack = false }: { price: string; team?:
   );
 }
 
+/* on free guide pages: the pack, for the people who just took a freebie */
+export function FreePackCard() {
+  return (
+    <div className="wt-box wt-free sale-on">
+      <WinterSky n={36} />
+      <SnowCap className="wt-box-cap" />
+      <div className="wt-box-in">
+        <p className="wt-eyebrow">{SALE.name} · ends 2 Jan</p>
+        <p className="wt-box-h">
+          <span className="wt-free-k">Want the rest?</span> All 9 guides and every lab <s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b>
+        </p>
+        <p className="wt-free-t">
+          Kubernetes, Docker, nginx, Linux, Gateway API, Apple, Play and the Flutter 16 KB kit, in one download you keep.
+        </p>
+        <div className="wt-free-row">
+          <Link href="/shop/devops-a-to-z" className="wt-go" data-ev="free_pack_card">
+            See the Everything Pack<span aria-hidden="true">&nbsp;→</span>
+          </Link>
+          <Countdown />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* frost on the corners of a card cover, it clears when you point at it */
 export function CardFrost() {
   return <span className="wt-frost sale-on" aria-hidden="true" />;
