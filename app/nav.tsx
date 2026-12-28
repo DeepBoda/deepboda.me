@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { SITE } from "@/lib/content";
 import { MENU_TOGGLE_EVENT } from "./smooth-scroll";
 import ThemeToggle from "./theme-toggle";
+import AccountButton from "./account-button";
 import { PALETTE_EVENT } from "./command-palette";
 
 const LINKS = [
@@ -174,6 +175,8 @@ export default function Nav() {
           </button>
 
           <ThemeToggle />
+
+          <AccountButton />
 
           <Link
             href="/hire"

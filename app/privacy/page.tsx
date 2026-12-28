@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE.url}/privacy` },
 };
 
-const PARTS: { t: string; b: React.ReactNode }[] = [
+const PARTS: { t: string; id?: string; b: React.ReactNode }[] = [
   {
     t: "Counting visits",
     b: (
@@ -31,7 +31,20 @@ const PARTS: { t: string; b: React.ReactNode }[] = [
   },
   {
     t: "Games, lessons and dark mode",
-    b: "Your scores, your lesson progress, your checkup answers and your theme are saved in your own browser. Clear the site data and they are gone.",
+    b: "Your scores, your lesson progress, your checkup answers and your theme are saved in your own browser. Clear the site data and they are gone, unless you signed in.",
+  },
+  {
+    t: "Signing in with Google",
+    id: "account",
+    b: (
+      <>
+        Signing in is optional. It only lets your progress follow you to other devices. Google tells me your name, email and
+        profile photo, and nothing else: no contacts, no Drive, no Gmail. I store those with a login cookie and a copy of what this
+        site already keeps in your browser: lesson progress, game and lab scores, checkup answers, and for Premortem your license
+        key, your agency name and which fixes you marked, with file names. Never your code or what is in your files. It all lives
+        in my Cloudflare account. Press your photo in the menu, then Delete my account, and all of it is removed at once.
+      </>
+    ),
   },
   {
     t: "Free guides",
@@ -55,7 +68,7 @@ const PARTS: { t: string; b: React.ReactNode }[] = [
       <>
         <a href="/premortem/" className="link-u text-[var(--ink)]">Premortem</a> reads your project in your own browser. Your code
         is never uploaded. If you paste a license key, my server sends that key to Gumroad to check it, and nothing else. The key
-        stays in your browser until you remove it.
+        stays in your browser until you remove it, and in your account too if you signed in.
       </>
     ),
   },
@@ -83,7 +96,7 @@ export default function Privacy() {
         <div className="layer-card pad-lg reveal" style={{ ["--tint" as string]: "var(--l6)" }}>
           <dl className="space-y-9">
             {PARTS.map((p) => (
-              <div key={p.t}>
+              <div key={p.t} id={p.id} className={p.id ? "scroll-mt-24" : undefined}>
                 <dt className="h3">{p.t}</dt>
                 <dd className="mt-2.5 text-[var(--mid)] leading-relaxed max-w-[66ch]">{p.b}</dd>
               </div>

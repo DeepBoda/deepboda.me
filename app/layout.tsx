@@ -231,6 +231,8 @@ export default function RootLayout({
         <Footer />
         <OfferCard />
         <TrackClicks />
+        {/* Google sign in and progress sync. Google's own script loads only when a sign in card shows. */}
+        <script src="/auth/auth.js" async />
       </body>
       {/* GA4. Loads after hydration, so it never delays the first paint.
           Page changes are picked up by GA's history-change tracking. */}

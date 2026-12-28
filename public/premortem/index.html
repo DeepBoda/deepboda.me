@@ -160,6 +160,7 @@ footer{padding:36px 20px 50px;max-width:1240px;margin:0 auto;color:var(--mute);f
 .toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
 .hidden{display:none!important}
 .btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:10px}
+.acct-row{display:inline-flex;gap:8px;align-items:center}#acctBtn img{width:24px;height:24px;border-radius:50%;margin:0 -4px}
 .hright{display:flex;align-items:center;gap:14px}
 .plantag{display:inline-flex;align-items:center;gap:6px}
 .plantag b{background:#2d6b42;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px}
@@ -215,7 +216,7 @@ footer a{color:inherit}
     <a href="#paste">Paste one file</a>
     <a href="/">deepboda.in</a>
   </nav>
-  <button class="btn ghost sm" id="keyBtn" type="button">Have a key?</button>
+  <span class="acct-row"><button class="btn ghost sm" id="keyBtn" type="button">Have a key?</button><button class="btn ghost sm" id="acctBtn" type="button" aria-label="Sign in to save your key and fixes">Sign in</button></span>
   </div>
 </header>
 <dialog id="dKey" aria-labelledby="dKeyT">
@@ -1443,5 +1444,22 @@ start({}); drawPlan(); recheck();
 if (/[?&]demo=1\b/.test(location.search)) loadDemo(1);
 }
 </script>
+<script>
+(function () {
+  var b = document.getElementById('acctBtn');
+  function paint() {
+    var u = window.dbAuth && window.dbAuth.user();
+    b.textContent = '';
+    if (u) {
+      b.setAttribute('aria-label', 'Your account: ' + (u.name || u.email));
+      if (u.picture) { var i = document.createElement('img'); i.src = u.picture; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = function () { b.textContent = 'Account'; }; b.appendChild(i); }
+      else b.textContent = 'Account';
+    } else { b.setAttribute('aria-label', 'Sign in to save your key and fixes'); b.textContent = 'Sign in'; }
+  }
+  b.addEventListener('click', function () { if (window.dbAuth) window.dbAuth.open(); });
+  window.addEventListener('dbauth', paint);
+})();
+</script>
+<script src="/auth/auth.js" defer></script>
 </body>
 </html>
