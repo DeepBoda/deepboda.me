@@ -14,7 +14,8 @@ import { SignupForm } from "./forms";
    - otherwise: the new-labs email, at most once a week, never again once you sign up
    - Esc or the cross closes it, and it remembers */
 
-const SKIP = [/^\/contact/, /^\/inbox/, /^\/privacy/, /^\/deadlines-2027/];
+/* never over a form, a payment or a rules page */
+const SKIP = [/^\/contact/, /^\/inbox/, /^\/privacy/, /^\/deadlines-2027/, /^\/pay/, /^\/downloads/, /^\/terms/, /^\/refund-policy/, /^\/delivery-policy/];
 const DAY = 864e5;
 
 function left(end: number) {
