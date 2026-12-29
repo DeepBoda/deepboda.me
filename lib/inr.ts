@@ -6,7 +6,7 @@ export { SELLER, PREMORTEM, ADVANCE };
 
 /* Flip to true once the Razorpay keys are in Cloudflare and a test payment
    went through. Until then no rupee button shows anywhere. */
-export const PAY_INR = false;
+export const PAY_INR = true;
 
 export type InrItem = { name: string; inr: number; file: string };
 export const INR: Record<string, InrItem> = PRODUCTS;
