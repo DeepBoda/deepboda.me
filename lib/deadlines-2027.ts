@@ -44,6 +44,7 @@ export const DEADLINES: Deadline[] = [
     happens: "No more patches from the Kubernetes project for 1.35, security fixes included.",
     todo: "Self-managed clusters on 1.35 should be on a newer minor version by now.",
     source: { label: "kubernetes.io releases", url: "https://kubernetes.io/releases/" },
+    mine: { label: "Pods crashing after an upgrade? My free CrashLoopBackOff guide", href: "/shop/kubernetes-break-fix-free" },
   },
   {
     id: "eks-132-ext",
@@ -53,6 +54,7 @@ export const DEADLINES: Deadline[] = [
     happens: "This is the last day AWS supports 1.32 at all. Clusters still on it get upgraded by AWS, on AWS's schedule.",
     todo: "Upgrade yourself first, so the upgrade happens when you're watching.",
     source: { label: "EKS Kubernetes versions", url: "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html" },
+    mine: { label: "My free guide for pods that won't start", href: "/shop/kubernetes-break-fix-free" },
   },
   {
     id: "eks-135-std",
@@ -82,6 +84,7 @@ export const DEADLINES: Deadline[] = [
     happens: "Free security updates stop. After May 2027, fixes for 22.04 come only through Ubuntu Pro, up to May 2032.",
     todo: "Move servers and images to 24.04, or turn on Ubuntu Pro for the ones you can't move yet.",
     source: { label: "Ubuntu release cycle", url: "https://ubuntu.com/about/release-cycle" },
+    mine: { label: "My free Linux A to Z guide, every command run on 24.04", href: "/shop/linux-a-to-z" },
   },
   {
     id: "lambda-node22",
