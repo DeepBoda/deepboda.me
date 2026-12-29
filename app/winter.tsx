@@ -5,9 +5,18 @@
 
 import Link from "next/link";
 import { SALE, salePrice } from "@/lib/sale";
+import GeoSwap from "./geo-swap";
+import { INR, INR_SALE, PAY_INR, offPct, rupees } from "@/lib/inr";
 import { DEADLINES } from "@/lib/deadlines-2027";
 import { Countdown, NewYearBurst, PackCode, SalePause, SaleSwitch, SnowGlobe, YearClock } from "./winter-live";
 import { SiteSnow, Snowman, WinterSky } from "./winter-magic";
+
+/* dollars everywhere, rupees in India (app/geo.css picks). Before rupee
+   payments, or with no India text, the dollar text stays for everyone. */
+function IN({ world, india }: { world: React.ReactNode; india: React.ReactNode }) {
+  if (!PAY_INR || india == null) return <>{world}</>;
+  return <GeoSwap world={world} india={india} />;
+}
 
 /* small deterministic random, so server and browser draw the same snow */
 function rng(seed: number) {
@@ -110,7 +119,7 @@ export function SaleStrip() {
         <div className="wrap wt-strip-in">
           <span className="wt-flake" aria-hidden="true">✻</span>
           <p>
-            <b>{SALE.name}:</b> every guide {SALE.off}% off, all 9 for {SALE.pack.sale}. <YearClock />{" "}
+            <b>{SALE.name}:</b> <IN world={`every guide ${SALE.off}% off, all 9 for ${SALE.pack.sale}.`} india={`up to ${INR_SALE.upTo}% off, all 9 for ${INR_SALE.pack}.`} /> <YearClock />{" "}
             <Link href="/shop" className="wt-strip-link" data-ev="sale_strip">
               See the guides<span aria-hidden="true"> →</span>
             </Link>
@@ -159,10 +168,10 @@ export function Price({ price, className = "shop-price", pack = false }: { price
   );
 }
 
-export function SaleTag({ pack = false }: { pack?: boolean }) {
+export function SaleTag({ pack = false, id }: { pack?: boolean; id?: string }) {
   return (
     <span className="wt-tag sale-on" aria-hidden="true">
-      {pack ? SALE.pack.sale : `−${SALE.off}%`}
+      <IN world={pack ? SALE.pack.sale : `−${SALE.off}%`} india={id && offPct(id) ? `−${offPct(id)}%` : null} />
     </span>
   );
 }
@@ -195,14 +204,19 @@ export function ShopSale() {
             Start 2027 with <span>nothing broken.</span>
           </h2>
           <p className="wt-lede">
-            Most teams are frozen till 2 Jan. So is this price: every guide {SALE.off}% off, all 9
-            in one pack for {SALE.pack.sale}. It drops by itself at checkout.
+            <IN
+              world={`Most teams are frozen till 2 Jan. So is this price: every guide ${SALE.off}% off, all 9 in one pack for ${SALE.pack.sale}. It drops by itself at checkout.`}
+              india={`Most teams are frozen till 2 Jan. So is this price: up to ${INR_SALE.upTo}% off, all 9 in one pack for ${INR_SALE.pack}, single guides from ${INR_SALE.from}. The price you see is the price you pay.`}
+            />
           </p>
           <div className="wt-offer">
             <Link href="/shop/devops-a-to-z" className="wt-deal" data-ev="sale_everything">
               <span className="wt-deal-k">Everything Pack · all 9 guides</span>
               <span className="wt-deal-p">
-                <s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b> <small>Team of 10: <s>$149</s> {salePrice("$149")}</small>
+                <IN
+                  world={<><s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b> <small>Team of 10: <s>$149</s> {salePrice("$149")}</small></>}
+                  india={<><s>{INR_SALE.packWas}</s> <b>{INR_SALE.pack}</b> <small>Team of 10: <s>{INR_SALE.teamWas}</s> {INR_SALE.team}</small></>}
+                />
               </span>
             </Link>
             <Countdown />
@@ -226,7 +240,7 @@ export function ShopSale() {
               Every 2027 date<span aria-hidden="true"> →</span>
             </Link>
           </p>
-          <p className="wt-fine">Card, PayPal or UPI, in your own currency. Ends {SALE.endText}.</p>
+          <p className="wt-fine"><IN world="Card, PayPal or UPI, in your own currency." india="UPI or card, in rupees." /> Ends {SALE.endText}.</p>
         </div>
         <div className="wt-scene">
           <SnowGlobe />
@@ -238,10 +252,13 @@ export function ShopSale() {
 }
 
 /* the smaller box on each paid guide page */
-export function GuideSale({ price, team, pack = false }: { price: string; team?: string; pack?: boolean }) {
+export function GuideSale({ price, team, pack = false, id }: { price: string; team?: string; pack?: boolean; id?: string }) {
   const sp = salePrice(price, pack);
   const tp = team ? salePrice(team) : null;
   if (!sp) return null;
+  /* rupee version for India: round price struck out, the real one charged */
+  const r = PAY_INR && id ? INR[id] : undefined;
+  const rt = PAY_INR && id ? INR[`${id}-team`] : undefined;
   return (
     <div className="wt-box sale-on">
       <WinterSky n={36} />
@@ -249,11 +266,15 @@ export function GuideSale({ price, team, pack = false }: { price: string; team?:
       <div className="wt-box-in">
         <p className="wt-eyebrow">{SALE.name} · ends {SALE.endText}</p>
         <p className="wt-box-h">
-          <s>{price}</s> <b>{sp}</b> <span>{pack ? "this week only, already on at checkout" : `${SALE.off}% off, already on at checkout`}</span>
+          <IN
+            world={<><s>{price}</s> <b>{sp}</b> <span>{pack ? "this week only, already on at checkout" : `${SALE.off}% off, already on at checkout`}</span></>}
+            india={r?.was ? <><s>{rupees(r.was)}</s> <b>{rupees(r.inr)}</b> <span>{offPct(id!)}% off, this is the price you pay</span></> : null}
+          />
         </p>
         {tp ? (
           <p className="wt-box-t">
-            Team, up to 10 people: <s>{team}</s> <b>{tp}</b>
+            Team, up to 10 people:{" "}
+            <IN world={<><s>{team}</s> <b>{tp}</b></>} india={rt?.was ? <><s>{rupees(rt.was)}</s> <b>{rupees(rt.inr)}</b></> : null} />
           </p>
         ) : null}
         <Countdown />
@@ -271,7 +292,7 @@ export function FreePackCard() {
       <div className="wt-box-in">
         <p className="wt-eyebrow">{SALE.name} · ends 2 Jan</p>
         <p className="wt-box-h">
-          <span className="wt-free-k">Want the rest?</span> All 9 guides and every lab <s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b>
+          <span className="wt-free-k">Want the rest?</span> All 9 guides and every lab <IN world={<><s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b></>} india={<><s>{INR_SALE.packWas}</s> <b>{INR_SALE.pack}</b></>} />
         </p>
         <p className="wt-free-t">
           Kubernetes, Docker, nginx, Linux, Gateway API, Apple, Play and the Flutter 16 KB kit, in one download you keep.
@@ -322,8 +343,10 @@ export function HomeSale() {
               Start 2027 with <span>nothing broken.</span>
             </h2>
             <p className="wt-lede">
-              All 9 guides and every lab in one pack, <s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b>.
-              Single guides {SALE.off}% off, from {salePrice("$12")}. The price drops by itself at checkout.
+              <IN
+                world={<>All 9 guides and every lab in one pack, <s>{SALE.pack.price}</s> <b>{SALE.pack.sale}</b>. Single guides {SALE.off}% off, from {salePrice("$12")}. The price drops by itself at checkout.</>}
+                india={<>All 9 guides and every lab in one pack, <s>{INR_SALE.packWas}</s> <b>{INR_SALE.pack}</b>. Up to {INR_SALE.upTo}% off, single guides from {INR_SALE.from}. Pay with UPI, the price you see is the price you pay.</>}
+              />
             </p>
             <Countdown />
             <div className="wt-row">

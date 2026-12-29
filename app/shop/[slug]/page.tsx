@@ -251,11 +251,7 @@ export default async function ShopItemPage({
             buyWorld
           )}
         </div>
-        {free ? null : inr ? (
-          <GeoSwap world={<GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} />} india={null} />
-        ) : (
-          <GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} />
-        )}
+        {free ? null : <GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} id={item.id} />}
         {free ? null : (
           <p className="mt-4 t-sm text-[var(--mid)] reveal">
             You get the PDF and the lab files. Download right after you pay. Updates are free. It's a download you keep, so there are no refunds, except{" "}

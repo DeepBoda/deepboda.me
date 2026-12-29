@@ -25,7 +25,16 @@ export default function Money({
     <>
       <span className="geo-usd">{usd}</span>
       <span className="geo-inr">
-        <span className={inrClassName ?? className}>{rupees(inr.inr)}</span>
+        {inr.was ? (
+          <span className={inrClassName ?? className}>
+            <span className="sale-off">{rupees(inr.inr)}</span>
+            <span className="sale-on wt-price">
+              <s>{rupees(inr.was)}</s> <b>{rupees(inr.inr)}</b>
+            </span>
+          </span>
+        ) : (
+          <span className={inrClassName ?? className}>{rupees(inr.inr)}</span>
+        )}
       </span>
     </>
   );

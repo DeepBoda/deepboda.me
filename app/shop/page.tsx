@@ -77,7 +77,7 @@ export default function Shop() {
                 className={i === 0 ? "shop-card tile" : "shop-card tile reveal"}
                 style={{ ["--tint" as string]: p.tint }}
               >
-                {p.price !== "Free" ? <SaleTag pack={p.id === "everything"} /> : null}
+                {p.price !== "Free" ? <SaleTag pack={p.id === "everything"} id={p.id} /> : null}
                 {p.best ? <SnowCap className="sale-on wt-cap-card" /> : null}
                 <span className="shop-cover">
                 {p.price !== "Free" ? <CardFrost /> : null}

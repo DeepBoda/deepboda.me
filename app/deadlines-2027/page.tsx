@@ -4,6 +4,8 @@ import { SITE } from "@/lib/content";
 import { DEADLINES, MONTHS, CHECKED, stamp } from "@/lib/deadlines-2027";
 import { SignupForm } from "@/app/forms";
 import Crumbs from "@/app/crumbs";
+import GeoSwap from "@/app/geo-swap";
+import { PAY_INR } from "@/lib/inr";
 import NextUp from "./next-up";
 
 const N = DEADLINES.length;
@@ -152,7 +154,12 @@ export default function Deadlines() {
                           <>
                             {" · "}
                             <Link href={d.mine.href} className="link-u text-[var(--ink)]">
-                              {d.mine.label}
+                              {/* the free guides cost ₹1 in India, so "free" is dropped there */}
+                              {PAY_INR && /\bfree /.test(d.mine.label) ? (
+                                <GeoSwap world={d.mine.label} india={d.mine.label.replace(/\bfree /, "")} />
+                              ) : (
+                                d.mine.label
+                              )}
                             </Link>
                           </>
                         ) : null}

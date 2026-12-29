@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SALE } from "@/lib/sale";
+import GeoSwap from "./geo-swap";
+import { INR_SALE, PAY_INR } from "@/lib/inr";
 import { SignupForm } from "./forms";
 
 /* A small card in the corner, never a wall in front of the page.
@@ -113,9 +115,15 @@ export default function OfferCard() {
             {SALE.name} · ends in {left(Date.parse(SALE.end))}
           </p>
           <p id="ofr-title" className="ofr-title">
-            Every guide {SALE.off}% off. All 9 for {SALE.pack.sale}.
+            {PAY_INR ? (
+              <GeoSwap world={`Every guide ${SALE.off}% off. All 9 for ${SALE.pack.sale}.`} india={`Up to ${INR_SALE.upTo}% off. All 9 for ${INR_SALE.pack}.`} />
+            ) : (
+              `Every guide ${SALE.off}% off. All 9 for ${SALE.pack.sale}.`
+            )}
           </p>
-          <p className="ofr-note">Price drops by itself at checkout. Nothing to type.</p>
+          <p className="ofr-note">
+            {PAY_INR ? <GeoSwap world="Price drops by itself at checkout. Nothing to type." india="The price you see is the price you pay. UPI works." /> : "Price drops by itself at checkout. Nothing to type."}
+          </p>
           <div className="ofr-row">
             <Link href="/shop/devops-a-to-z" className="btn-primary" onClick={() => track("offer_click", "sale")} data-ev="offer_click">
               See the pack

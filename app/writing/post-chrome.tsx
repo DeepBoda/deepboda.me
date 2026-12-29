@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Money from "@/app/money";
 import GeoSwap from "@/app/geo-swap";
-import { INR, PAY_INR, rupees } from "@/lib/inr";
+import { INR, INR_SALE, PAY_INR, rupees } from "@/lib/inr";
 import { DEADLINES, stamp } from "@/lib/deadlines-2027";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -174,9 +174,9 @@ export function ShopNudge() {
           {pdf ? <GeoSwap world={`${pdf.size}. No email, no signup.`} india={`${pdf.size}. Pay by UPI, download right away.`} /> : "You can read real pages before you pay."}
         </p>
         <p className="sale-on mt-3 t-sm wt-nudge">
-          <b>{SALE.name}:</b> every guide {SALE.off}% off till 2 Jan. Or{" "}
+          <b>{SALE.name}:</b> {PAY_INR ? <GeoSwap world={`every guide ${SALE.off}% off till 2 Jan.`} india={`up to ${INR_SALE.upTo}% off till 2 Jan.`} /> : `every guide ${SALE.off}% off till 2 Jan.`} Or{" "}
           <Link href="/shop/devops-a-to-z" className="link-u" data-ev="guide_card" data-ev-guide="everything" data-ev-part="sale">
-            all 9 guides and every lab for {SALE.pack.sale}
+            all 9 guides and every lab for {PAY_INR ? <GeoSwap world={SALE.pack.sale} india={INR_SALE.pack} /> : SALE.pack.sale}
           </Link>
           .
         </p>

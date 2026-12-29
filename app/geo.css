@@ -11,12 +11,3 @@ html[data-geo="IN"] .geo-inr { display: contents; }
 html.geo-wait .geo-usd,
 html.geo-wait .geo-inr { visibility: hidden; }
 
-/* The New Year sale is a Gumroad dollar sale. India pays rupees on Razorpay,
-   already lower, so its dollar banners and boxes are hidden there. */
-html[data-geo="IN"] .wt-strip-wrap,
-html[data-geo="IN"] .wt-panel-shop,
-html[data-geo="IN"] .wt-home,
-html[data-geo="IN"] .wt-box,
-html[data-geo="IN"] .wt-tag,
-html[data-geo="IN"] .wt-nudge,
-html[data-geo="IN"] .ofr-card[data-mode="sale"] { display: none !important; }
