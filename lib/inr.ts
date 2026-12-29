@@ -1,8 +1,8 @@
 /* Rupee prices and seller details for the pages. The numbers live in
    server/products.js so the server and the buttons share one list. */
-import { SELLER, PRODUCTS, PREMORTEM, ADVANCE } from "@/server/products.js";
+import { SELLER, PRODUCTS, PREMORTEM, ADVANCE, RELEASE } from "@/server/products.js";
 
-export { SELLER, PREMORTEM, ADVANCE };
+export { SELLER, PREMORTEM, ADVANCE, RELEASE };
 
 /* Flip to true once the Razorpay keys are in Cloudflare and a test payment
    went through. Until then no rupee button shows anywhere. */

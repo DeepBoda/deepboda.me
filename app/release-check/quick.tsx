@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/lib/content";
 import { ContactForm } from "@/app/forms";
+import { PAY_INR, RELEASE, rupees } from "@/lib/inr";
 
 type Verdict = "check" | "maybe" | "skip";
 
@@ -70,6 +71,15 @@ const TINT: Record<Verdict, string> = { check: "--l4", maybe: "--l1", skip: "--l
 
 export default function Quick() {
   const [id, setId] = useState<string | null>(null);
+  /* India pays in rupees; read after load, the head script sets data-geo */
+  const [price, setPrice] = useState("$49");
+  useEffect(() => {
+    const read = () => setPrice(PAY_INR && document.documentElement.dataset.geo === "IN" ? rupees(RELEASE.inr) : "$49");
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-geo"] });
+    return () => mo.disconnect();
+  }, []);
   const k = KINDS.find((x) => x.id === id);
 
   /* on a phone the answer lands below the list, so bring it into view */
@@ -85,7 +95,7 @@ export default function Quick() {
   const body = [
     "Hi Deep,",
     "",
-    "I would like the $49 release check.",
+    `I would like the ${price} release check.`,
     "",
     `What I have: ${k?.t ?? ""}`,
     "Store or download link: ",
@@ -121,7 +131,7 @@ export default function Quick() {
       <div aria-live="polite" ref={answer}>
         {k ? (
           <div className="rk-answer" style={{ ["--tint" as string]: `var(${TINT[k.v]})` }}>
-            <p className="h4">{k.head}</p>
+            <p className="h4">{k.head.replace("$49", price)}</p>
             <p className="mt-2 text-[var(--mid)] leading-relaxed max-w-[64ch]">{k.body}</p>
             {k.v !== "skip" && (
               <div className="mt-5 flex flex-wrap gap-3">

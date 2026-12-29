@@ -30,6 +30,10 @@ export const PRODUCTS = {
   sampler: { name: "Kubernetes Fix Guide: free sampler", inr: 1, file: "sampler" },
 };
 
+/* Release check: paid after my reply, not by a button. Shown on the page;
+   in India I send the /pay advance link for this amount. */
+export const RELEASE = { name: "Release check, one app", inr: 999 };
+
 export const PREMORTEM = { name: "Premortem Pro, monthly", inr: 299 };
 
 /* Services advances: the amount is agreed by email first, so it is typed in. */

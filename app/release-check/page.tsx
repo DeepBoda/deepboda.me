@@ -2,6 +2,8 @@ import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Money from "@/app/money";
+import GeoSwap from "@/app/geo-swap";
+import { PAY_INR, RELEASE, rupees } from "@/lib/inr";
 import { SITE } from "@/lib/content";
 import DaysLeft from "./days-left";
 import Quick from "./quick";
@@ -81,6 +83,12 @@ const STEPS = [
   { t: "Get the report", b: "Within 2 working days of getting the file and the payment. Fix it, send the new build, and I check it again." },
 ];
 
+/* $49 abroad, rupees in India. Titles and descriptions above keep $49,
+   that is what search engines see. */
+function USD49() {
+  return PAY_INR ? <GeoSwap world="$49" india={rupees(RELEASE.inr)} /> : <>$49</>;
+}
+
 const FAQ: [string, string][] = [
   [
     "Will my app be removed on 1 February?",
@@ -117,7 +125,7 @@ export default function ReleaseCheck() {
       <section className="wrap page-head pb-8 grid-bg glow" style={{ ["--tint" as string]: "var(--l4)" }}>
         <div className="ck-head">
           <div className="min-w-0">
-            <p className="eyebrow reveal">Release check · $49</p>
+            <p className="eyebrow reveal">Release check · <USD49 /></p>
             <h1 className="h2 mt-4 max-w-[16ch] reveal">{TITLE}</h1>
             <p className="lede mt-5 max-w-[54ch] reveal">
               New store rules start on 1 February, and your build can fail them
@@ -218,7 +226,7 @@ export default function ReleaseCheck() {
         <div className="rk-two rk-two-flip">
           <div className="layer-card reveal pad-lg" style={{ ["--tint" as string]: "var(--l2)" }}>
             <p className="rk-price">
-              $49 <span>for one app</span>
+              <USD49 /> <span>for one app</span>
             </p>
             <ul className="rk-get mt-6">
               {GET.map((g) => (
@@ -250,7 +258,7 @@ export default function ReleaseCheck() {
           {FAQ.map(([q, a]) => (
             <details key={q} className="reveal">
               <summary>{q}</summary>
-              <p>{a}</p>
+              <p>{PAY_INR && a.includes("$49") ? <GeoSwap world={a} india={a.replace("$49", rupees(RELEASE.inr))} /> : a}</p>
             </details>
           ))}
         </div>
@@ -261,7 +269,7 @@ export default function ReleaseCheck() {
           <h2 className="h2 max-w-[20ch]">Rather do it yourself? Good.</h2>
           <p className="mt-5 max-w-[58ch] text-[var(--soft)] leading-relaxed">
             The two main checks are in free posts, with every command. If you get stuck, or you
-            just don&apos;t want to open a terminal, that is what the $49 is for.
+            just don&apos;t want to open a terminal, that is what the <USD49 /> is for.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/check/16kb-page-size" className="btn">Free 16 KB checker, no terminal</Link>
