@@ -1,4 +1,6 @@
 import Link from "next/link";
+import GeoSwap from "./geo-swap";
+import { PAY_INR } from "@/lib/inr";
 import { SITE, WORK } from "@/lib/content";
 import { sortedPosts } from "@/lib/posts";
 import { BUILD } from "@/lib/build-info";
@@ -154,7 +156,7 @@ export default function NextUp() {
               Field guides from things I broke on purpose.
             </h3>
             <p className="mt-auto pt-6 t-sm text-[var(--soft)] leading-snug">
-              Kubernetes, Docker, nginx, Play Store, Apple. Two are free.
+              Kubernetes, Docker, nginx, Play Store, Apple. {PAY_INR ? <GeoSwap world="Two are free." india="Two are ₹1." /> : "Two are free."}
             </p>
           </Link>
 

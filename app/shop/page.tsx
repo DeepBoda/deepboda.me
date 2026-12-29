@@ -2,10 +2,13 @@ import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/content";
 import Link from "next/link";
+import Money from "@/app/money";
+import GeoSwap from "@/app/geo-swap";
+import { PAY_INR } from "@/lib/inr";
 import { SHOP, STORE } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
-import { CardFrost, Price, SaleTag, ShopSale, SnowCap } from "@/app/winter";
+import { CardFrost, SaleTag, ShopSale, SnowCap } from "@/app/winter";
 import PremortemStrip from "@/app/premortem-strip";
 
 export const metadata: Metadata = {
@@ -97,7 +100,7 @@ export default function Shop() {
                     {p.pages}
                   </p>
                   <h2 className="h3 mt-2">{p.name}</h2>
-                  <p className="mt-3 text-[var(--mid)] leading-relaxed">{p.what}</p>
+                  <p className="mt-3 text-[var(--mid)] leading-relaxed">{PAY_INR && p.inrWhat ? <GeoSwap world={p.what} india={p.inrWhat} /> : p.what}</p>
                   <p className="eyebrow mt-5">Found in the lab</p>
                   <ul className="shop-found mt-2">
                     {p.found.map((f) => (
@@ -105,7 +108,7 @@ export default function Shop() {
                     ))}
                   </ul>
                   <div className="shop-buy mt-auto pt-6">
-                    <Price price={p.price} pack={p.id === "everything"} />
+                    <Money id={p.id} price={p.price} pack={p.id === "everything"} />
                     <span className={p.best ? "btn-primary" : "btn"}>
                       {p.price === "Free" ? "Get it" : "Buy"}
                       <span aria-hidden="true">→</span>
@@ -128,11 +131,14 @@ export default function Shop() {
           <a className="link-u text-[var(--ink)]" href={`mailto:${SITE.email}`}>{SITE.email}</a>.
           Updates are free. No refunds, because it&apos;s a download you keep, except{" "}
           <Link href="/refund-policy" className="link-u text-[var(--ink)]">payment errors</Link>, so
-          look inside a guide before you buy. Everything is also on{" "}
-          <a className="link-u text-[var(--ink)]" href={STORE} target="_blank" rel="noopener">
-            my Gumroad page
-          </a>
-          .
+          look inside a guide before you buy.
+          <span className={PAY_INR ? "out-only" : undefined}>
+            {" "}Everything is also on{" "}
+            <a className="link-u text-[var(--ink)]" href={STORE} target="_blank" rel="noopener">
+              my Gumroad page
+            </a>
+            .
+          </span>
         </p>
       </div>
     </main>

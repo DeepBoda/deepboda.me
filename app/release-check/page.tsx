@@ -1,7 +1,7 @@
 import Crumbs from "@/app/crumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Price } from "@/app/winter";
+import Money from "@/app/money";
 import { SITE } from "@/lib/content";
 import DaysLeft from "./days-left";
 import Quick from "./quick";
@@ -267,7 +267,7 @@ export default function ReleaseCheck() {
             <Link href="/check/16kb-page-size" className="btn">Free 16 KB checker, no terminal</Link>
             <Link href="/writing/fix-16kb-flutter" className="btn">Check and fix an Android app</Link>
             <Link href="/writing/developer-id-1-feb-2027" className="btn">Check a Mac app</Link>
-            <Link href="/shop/flutter-16kb-fix" className="btn">Scripts for the Android fix, <Price price="$12" className="" /></Link>
+            <Link href="/shop/flutter-16kb-fix" className="btn">Scripts for the Android fix, <Money id="kb16" price="$12" className="" /></Link>
             <a href="#check" className="btn-primary">Ask me to do it</a>
           </div>
         </div>

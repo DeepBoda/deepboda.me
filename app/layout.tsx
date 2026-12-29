@@ -15,6 +15,7 @@ import { SaleStrip } from "./winter";
 import OfferCard from "./offer-card";
 import { SALE } from "@/lib/sale";
 import "./globals.css";
+import "./geo.css";
 
 /* Fonts live in app/fonts so the build never has to download them. */
 const inter = localFont({
@@ -196,6 +197,14 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{if(Date.now()<Date.parse("${SALE.end}")&&!/^\\/deadlines-2027/.test(location.pathname))document.documentElement.setAttribute("data-sale","on")}catch(e){}})()`,
+          }}
+        />
+        {/* India sees rupees (Razorpay), everyone else dollars (Gumroad): sets
+            <html data-geo> for app/geo.css. Cached for the visit; ?inr=1 forces
+            India for someone paying with an Indian UPI or card from abroad. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var d=document.documentElement,k="geo-c",q=/[?&]inr=1/.test(location.search),g=q?"IN":sessionStorage.getItem(k);if(q)sessionStorage.setItem(k,"IN");if(g){d.setAttribute("data-geo",g);return}d.classList.add("geo-wait");var set=function(c){d.setAttribute("data-geo",c);d.classList.remove("geo-wait");try{sessionStorage.setItem(k,c)}catch(e){}};var t=setTimeout(function(){if(!d.getAttribute("data-geo"))set("XX")},1500);fetch("/api/geo").then(function(r){return r.json()}).then(function(j){clearTimeout(t);set(j.country||"XX")}).catch(function(){clearTimeout(t);set("XX")})}catch(e){}})()`,
           }}
         />
         {/* Keeps my own visits and test browsers out of GA. Open any page with

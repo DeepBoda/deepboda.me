@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Money from "@/app/money";
+import GeoSwap from "@/app/geo-swap";
+import { INR, PAY_INR, rupees } from "@/lib/inr";
 import { DEADLINES, stamp } from "@/lib/deadlines-2027";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { relatedPosts, sortedPosts } from "@/lib/posts";
 import { SHOP } from "@/lib/shop";
-import { Price } from "@/app/winter";
 import { SALE } from "@/lib/sale";
 import { DETAILS } from "@/lib/shop-details";
 import { ALL_LESSONS, TRACKS } from "@/lib/learn";
@@ -148,23 +150,28 @@ export function ShopNudge() {
         </Link>
       )}
       <div>
-        <p className="eyebrow">{!match ? "Free, for any server" : pdf ? "Free guide on this" : "The guide on this"}</p>
+        <p className="eyebrow">{!match ? <GeoSwap world="Free, for any server" india="For any server" /> : pdf ? <GeoSwap world="Free guide on this" india="A ₹1 guide on this" /> : "The guide on this"}</p>
         <p className="mt-3 font-semibold tracking-[-0.028em] leading-snug">{item.name}</p>
-        <p className="mt-2 t-body text-[var(--mid)] leading-relaxed">{item.what.replace(/^Free\. /, "")}</p>
+        <p className="mt-2 t-body text-[var(--mid)] leading-relaxed">{PAY_INR && item.inrWhat ? <GeoSwap world={item.what.replace(/^Free\. /, "")} india={item.inrWhat} /> : item.what.replace(/^Free\. /, "")}</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-          {pdf ? (
+          {pdf && PAY_INR && INR[id] ? (
+            <GeoSwap
+              world={<a href={pdf.href} download className="btn-primary">Download the free PDF</a>}
+              india={<Link href={href} className="btn-primary" data-ev="guide_card" data-ev-guide={id} data-ev-part="button">Get it for {rupees(INR[id].inr)}</Link>}
+            />
+          ) : pdf ? (
             <a href={pdf.href} download className="btn-primary">Download the free PDF</a>
           ) : (
             <Link href={href} className="btn-primary" data-ev="guide_card" data-ev-guide={id} data-ev-part="button">
-              Look inside, <Price price={item.price} className="" pack={id === "everything"} />
+              Look inside, <Money id={id} price={item.price} className="" pack={id === "everything"} />
             </Link>
           )}
           <Link href={pdf ? href : "/shop"} className="link-u t-sm" data-ev="guide_card" data-ev-guide={id} data-ev-part={pdf ? "inside" : "all"}>
-            {pdf ? "See what's inside" : "All guides, 3 are free"}
+            {pdf ? "See what's inside" : PAY_INR ? <GeoSwap world="All guides, 3 are free" india="All guides, 3 are ₹1" /> : "All guides, 3 are free"}
           </Link>
         </div>
         <p className="mt-4 t-sm text-[var(--soft)]">
-          {pdf ? `${pdf.size}. No email, no signup.` : "You can read real pages before you pay."}
+          {pdf ? <GeoSwap world={`${pdf.size}. No email, no signup.`} india={`${pdf.size}. Pay by UPI, download right away.`} /> : "You can read real pages before you pay."}
         </p>
         <p className="sale-on mt-3 t-sm wt-nudge">
           <b>{SALE.name}:</b> every guide {SALE.off}% off till 2 Jan. Or{" "}

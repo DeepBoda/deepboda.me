@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Gate } from "./release-check/art";
 import DaysLeft from "./release-check/days-left";
+import GeoSwap from "./geo-swap";
+import { INR, PAY_INR, rupees } from "@/lib/inr";
 
 /* One date that matters to anyone with an app in a store. Drops off the home
    page on the first build after the deadline week. */
@@ -23,7 +25,7 @@ export default function DeadlineStrip() {
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link href="/release-check" className="btn-primary" data-ev="release_check_home">See if you need it</Link>
             <Link href="/writing/fix-16kb-flutter" className="btn">Fix it yourself, free</Link>
-            <Link href="/shop/flutter-16kb-fix" className="hit link-u t-sm text-[var(--mid)]" data-ev="kit16_home">Or get my scripts, $12</Link>
+            <Link href="/shop/flutter-16kb-fix" className="hit link-u t-sm text-[var(--mid)]" data-ev="kit16_home">Or get my scripts, {PAY_INR ? <GeoSwap world="$12" india={rupees(INR.kb16.inr)} /> : "$12"}</Link>
           </div>
           <p className="mt-5 t-sm text-[var(--soft)]">
             Node 22, Ubuntu 22.04, Lambda runtimes, EKS versions and more:{" "}

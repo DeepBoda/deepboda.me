@@ -1,6 +1,11 @@
+import { INR, rupees } from "./inr";
+
 /* What I sell. Checkout is Gumroad for now; to move to another payment
    provider later, change `buy` here and nothing else. Every "found" line is
    from the lab output that ships with the product. */
+
+/* What a set of guides costs in rupees, bought one by one. */
+const inrSum = (ids: string[]) => rupees(ids.reduce((n, id) => n + INR[id].inr, 0));
 
 export type ShopItem = {
   id: string;
@@ -18,6 +23,8 @@ export type ShopItem = {
   /* Free guides are downloaded straight from this site, no email asked.
      buy is "" when a free guide has no Gumroad listing. */
   files?: { label: string; href: string; size: string }[];
+  /* the same line for visitors in India, where every price is in rupees */
+  inrWhat?: string;
 };
 
 export const STORE = "https://deepboda.gumroad.com";
@@ -27,6 +34,7 @@ export const SHOP: ShopItem[] = [
     id: "everything",
     name: "DevOps A to Z: the Everything Pack",
     what: "All 9 guides, every lab and 5 one-page cheat sheets in one download. Kubernetes, Docker, Nginx, Gateway API, Linux, Apple, Play and the Flutter 16 KB kit. $87 if you buy the paid ones one by one.",
+    inrWhat: `All 9 guides, every lab and 5 one-page cheat sheets in one download. Kubernetes, Docker, Nginx, Gateway API, Linux, Apple, Play and the Flutter 16 KB kit. ${inrSum(["k8s", "docker", "nginx", "gateway", "apple", "kb16", "linux", "play"])} if you buy them one by one.`,
     found: [
       "9 PDFs, every lab folder, 5 cheat sheets, one START-HERE file",
       "Team option: everyone at one company, up to 10 people",
@@ -47,6 +55,7 @@ export const SHOP: ShopItem[] = [
     id: "bundle",
     name: "DevOps Fix Bundle: all four, one download",
     what: "The Kubernetes, Docker and Nginx guides plus the Gateway API runbook, with all four labs. $60 if you buy them one by one.",
+    inrWhat: `The Kubernetes, Docker and Nginx guides plus the Gateway API runbook, with all four labs. ${inrSum(["k8s", "docker", "nginx", "gateway"])} if you buy them one by one.`,
     found: [
       "4 PDFs and 4 lab folders",
       "Each PDF also on its own, if you only want one on your phone",
@@ -61,6 +70,7 @@ export const SHOP: ShopItem[] = [
     id: "play",
     name: "Play Store Release: Signed Right",
     what: "Free. Android release signing for Flutter apps, broken on purpose six ways, the four checks before upload, and Play's December 2026 rules.",
+    inrWhat: "Android release signing for Flutter apps, broken on purpose six ways, the four checks before upload, and Play's December 2026 rules.",
     found: [
       "A fresh Flutter release build was signed with the debug key",
       "keytool ignored the key password I typed",
@@ -80,6 +90,7 @@ export const SHOP: ShopItem[] = [
     id: "linux",
     name: "Linux A to Z",
     what: "Free. 13 short lessons on one real Ubuntu server, broken on purpose: files to firewall, ports to cron. Plus rules for a real box and an A to Z page.",
+    inrWhat: "13 short lessons on one real Ubuntu server, broken on purpose: files to firewall, ports to cron. Plus rules for a real box and an A to Z page.",
     found: [
       "\"No space left\" on a disk that was 1% full",
       "pkill -f killed the shell that ran it",

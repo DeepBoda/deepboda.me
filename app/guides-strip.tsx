@@ -1,9 +1,12 @@
 import Link from "next/link";
+import Money from "@/app/money";
+import GeoSwap from "@/app/geo-swap";
+import { PAY_INR } from "@/lib/inr";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
 import { srcSet } from "@/lib/srcset";
 import { DoodleNote } from "./doodles";
-import { CardFrost, Price } from "./winter";
+import { CardFrost } from "./winter";
 
 /* The guides on the home page: the Everything Pack, the Apple one, and both free ones
    last, so the "no email" note on desktop points at a free one.
@@ -29,10 +32,10 @@ export default function GuidesStrip() {
             <p className="lede mt-5 max-w-[58ch] reveal">
               Guides for Linux, Kubernetes, Docker, Nginx, and getting apps through
               Play and the App Store. Every output in them came from a lab I
-              ran, and the lab comes with the guide. {free} are free.
+              ran, and the lab comes with the guide. {PAY_INR ? <GeoSwap world={`${free} are free.`} india={`${free} are ₹1.`} /> : `${free} are free.`}
             </p>
           </div>
-          <DoodleNote>free ones need no email</DoodleNote>
+          <DoodleNote>{PAY_INR ? <GeoSwap world="free ones need no email" india="₹1 ones, pay by UPI" /> : "free ones need no email"}</DoodleNote>
         </div>
 
         <ul className="guides-row mt-9">
@@ -64,7 +67,7 @@ export default function GuidesStrip() {
                   </span>
                   <span className="guide-meta">
                     <span className="guide-name">{s.name}</span>
-                    <Price price={s.price} className={s.price === "Free" ? "guide-price is-free" : "guide-price"} />
+                    <Money id={s.id} price={s.price} className={s.price === "Free" ? "guide-price is-free" : "guide-price"} inrClassName="guide-price" />
                   </span>
                   <span className="mono t-xs text-[var(--faint)]">{s.pages}</span>
                 </Link>

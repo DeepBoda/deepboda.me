@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PayButton from "@/app/pay-button";
 import GeoSwap from "@/app/geo-swap";
+import Money from "@/app/money";
 import { INR, PAY_INR, rupees } from "@/lib/inr";
 import { notFound } from "next/navigation";
 import { SITE } from "@/lib/content";
@@ -147,7 +148,7 @@ export default async function ShopItemPage({
   ];
 
   /* India pays in rupees through Razorpay; everyone else in dollars on Gumroad. */
-  const inr = !free && PAY_INR ? INR[item.id] : undefined;
+  const inr = PAY_INR ? INR[item.id] : undefined;
   const inrTeam = inr && item.team ? INR[`${item.id}-team`] : undefined;
   const buyWorld = (
     <>
@@ -196,12 +197,34 @@ export default async function ShopItemPage({
         </p>
         <h1 className="h2 mt-4 max-w-[22ch] reveal">{item.name}</h1>
         <div className="mt-5 max-w-[62ch] grid gap-4 reveal">
-          {d.intro.map((t) => (
-            <p key={t} className="lede">{t}</p>
-          ))}
+          {d.intro.map((t, i) => {
+            const india = inr ? d.inrIntro?.[i] : undefined;
+            return india && india !== t ? (
+              [<p key={t} className="lede out-only">{t}</p>, <p key={india} className="lede in-only">{india}</p>]
+            ) : (
+              <p key={t} className="lede">{t}</p>
+            );
+          })}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4 reveal">
-          {files ? (
+          {files && inr ? (
+            <GeoSwap
+              world={
+                <>
+                  <Price price={item.price} pack={item.id === "everything"} />
+                  <Downloads files={files} />
+                  <span className="mono t-xs text-[var(--soft)]">{d.note}</span>
+                </>
+              }
+              india={
+                <>
+                  <span className="shop-price">{rupees(inr.inr)}</span>
+                  <PayButton product={item.id} className="btn-primary" label={<>Get it for {rupees(inr.inr)} <span aria-hidden="true">→</span></>} />
+                  <span className="mono t-xs text-[var(--soft)]">UPI · the PDF and the lab, right after you pay</span>
+                </>
+              }
+            />
+          ) : files ? (
             <>
               <Price price={item.price} pack={item.id === "everything"} />
               <Downloads files={files} />
@@ -243,13 +266,13 @@ export default async function ShopItemPage({
           <p className="mt-4 t-sm text-[var(--mid)] max-w-[62ch] leading-relaxed reveal">
             {d.next.text}{" "}
             <Link href={`/shop/${DETAILS[d.next.id].slug}`} className="link-u text-[var(--ink)]">
-              {`See the full guide, ${SHOP.find((p) => p.id === d.next?.id)?.price}`}
+              See the full guide, <Money id={d.next.id} price={SHOP.find((p) => p.id === d.next?.id)?.price ?? ""} className="" />
             </Link>
           </p>
         ) : null}
         {free ? <FreePackCard /> : null}
         {files && item.buy ? (
-          <p className="mt-4 t-sm text-[var(--soft)] reveal">
+          <p className={`mt-4 t-sm text-[var(--soft)] reveal${inr ? " out-only" : ""}`}>
             Prefer Gumroad?{" "}
             <a href={item.buy} className="link-u" target="_blank" rel="noopener">It is free there too</a>.
           </p>
@@ -312,7 +335,12 @@ export default async function ShopItemPage({
         </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-4">
-          {files ? (
+          {files && inr ? (
+            <GeoSwap
+              world={<Downloads files={files} />}
+              india={<PayButton product={item.id} className="btn-primary" label={<>Get it for {rupees(inr.inr)} <span aria-hidden="true">→</span></>} />}
+            />
+          ) : files ? (
             <Downloads files={files} />
           ) : inr ? (
             <GeoSwap
@@ -352,7 +380,7 @@ export default async function ShopItemPage({
             <li key={p.id}>
               <Link href={`/shop/${DETAILS[p.id].slug}`} className="tile shop-mini" style={{ ["--tint" as string]: p.tint }}>
                 <img src={p.img} srcSet={srcSet(p.img, 480, 960)} sizes="280px" alt={`Cover of ${p.name}`} width={960} height={540} loading="lazy" decoding="async" />
-                <span className="mono t-xs text-[var(--faint)]">{p.price} · {p.pages}</span>
+                <span className="mono t-xs text-[var(--faint)]"><Money id={p.id} price={p.price} className="" /> · {p.pages}</span>
                 <span className="font-semibold leading-snug">{p.name}</span>
               </Link>
             </li>

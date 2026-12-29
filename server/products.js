@@ -22,6 +22,10 @@ export const PRODUCTS = {
   docker: { name: "Docker Fix Guide", inr: 299, file: "docker" },
   nginx: { name: "Nginx Fix Guide", inr: 299, file: "nginx" },
   gateway: { name: "Ingress NGINX to Gateway API runbook", inr: 399, file: "gateway" },
+  /* Free everywhere else; in India they are ₹1, his call on 29 Dec 2026. */
+  play: { name: "Play Store Release: Signed Right", inr: 1, file: "play" },
+  linux: { name: "Linux A to Z", inr: 1, file: "linux" },
+  sampler: { name: "Kubernetes Fix Guide: free sampler", inr: 1, file: "sampler" },
 };
 
 export const PREMORTEM = { name: "Premortem Pro, monthly", inr: 299 };

@@ -1,0 +1,22 @@
+/* India sees rupees, everyone else dollars. <html data-geo> is set by the
+   head script in app/layout.tsx from /api/geo, before anything paints when
+   the country is already known this visit. Both prices are in the HTML;
+   these rules hide the one that does not apply. */
+.geo-inr { display: none; }
+html:not([data-geo="IN"]) .in-only, html[data-geo="IN"] .out-only { display: none !important; }
+.geo-usd { display: contents; }
+html[data-geo="IN"] .geo-usd { display: none; }
+html[data-geo="IN"] .geo-inr { display: contents; }
+/* first page of a visit: hold prices for the moment the lookup takes */
+html.geo-wait .geo-usd,
+html.geo-wait .geo-inr { visibility: hidden; }
+
+/* The New Year sale is a Gumroad dollar sale. India pays rupees on Razorpay,
+   already lower, so its dollar banners and boxes are hidden there. */
+html[data-geo="IN"] .wt-strip-wrap,
+html[data-geo="IN"] .wt-panel-shop,
+html[data-geo="IN"] .wt-home,
+html[data-geo="IN"] .wt-box,
+html[data-geo="IN"] .wt-tag,
+html[data-geo="IN"] .wt-nudge,
+html[data-geo="IN"] .ofr-card[data-mode="sale"] { display: none !important; }

@@ -1,3 +1,6 @@
+import GeoSwap from "./geo-swap";
+import { PAY_INR, PREMORTEM, rupees } from "@/lib/inr";
+
 /* Premortem, the app checker that lives at /premortem/ (a static page in
    public/, so plain <a> links, not next/link). Same card as the deadline strip. */
 
@@ -44,7 +47,7 @@ export default function PremortemStrip({ place = "home" }: { place?: "home" | "s
             <a href="/premortem/" className="btn-primary" data-ev={`premortem_${place}`}>Scan your app, free</a>
             <a href="/premortem/?demo=1" className="btn" data-ev={`premortem_demo_${place}`}>See it on a demo app</a>
             <a href="/premortem/#pricing" className="hit link-u t-sm text-[var(--mid)]" data-ev={`premortem_pricing_${place}`}>
-              Every fix: Pro, $9 a month
+              Every fix: Pro, {PAY_INR ? <GeoSwap world="$9" india={rupees(PREMORTEM.inr)} /> : "$9"} a month
             </a>
           </div>
         </div>

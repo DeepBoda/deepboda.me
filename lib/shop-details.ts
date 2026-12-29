@@ -1,3 +1,8 @@
+import { INR, rupees } from "./inr";
+
+/* What a set of guides costs in rupees, bought one by one. */
+const inrSum = (ids: string[]) => rupees(ids.reduce((n, id) => n + INR[id].inr, 0));
+
 /* The long version of each guide, for /shop/<slug>. Same rule as shop.ts:
    every number here is from the lab output that ships with the guide. */
 
@@ -8,6 +13,8 @@ export type ShopDetail = {
   seoTitle: string;
   seoDesc?: string;
   intro: string[];
+  /* intro lines for visitors in India, only where the words differ */
+  inrIntro?: string[];
   inside: string[];
   measured: string[];
   tested: string;
@@ -29,6 +36,9 @@ export const DETAILS: Record<string, ShopDetail> = {
     intro: [
       "Every guide and every lab I've made, in one download. Bought one by one, the paid guides in here cost $87.",
       "Each one comes from me breaking the thing on purpose and copying what the screen said. Take the Personal one for yourself, or the Team one so everyone at your company can use it.",
+    ],
+    inrIntro: [
+      `Every guide and every lab I've made, in one download. Bought one by one, the guides in here cost ${inrSum(["k8s", "docker", "nginx", "gateway", "apple", "kb16", "linux", "play"])}.`,
     ],
     inside: [
       "Kubernetes Fix Guide: 25 pages, 10 charts, the kind lab",
@@ -72,6 +82,9 @@ export const DETAILS: Record<string, ShopDetail> = {
     intro: [
       "All four paid server guides in one zip, with all four labs. Bought one by one it's $60. Here it's $39.",
       "Each PDF is also in there on its own, so you can keep just the one you need on your phone.",
+    ],
+    inrIntro: [
+      `All four server guides in one zip, with all four labs. Bought one by one it's ${inrSum(["k8s", "docker", "nginx", "gateway"])}. Here it's ${rupees(INR.bundle.inr)}.`,
     ],
     inside: [
       "Kubernetes Fix Guide: 25 pages, 10 charts, the kind lab",
@@ -323,6 +336,9 @@ export const DETAILS: Record<string, ShopDetail> = {
     intro: [
       "Your pod keeps restarting, or it can't pull its image. This is the free part of the Kubernetes guide, 7 pages. No email, just download it.",
       "One thing from it: a pod stuck in a crash loop still reports PHASE Running. The command below shows how every pod in a namespace last died. Try it on yours now.",
+    ],
+    inrIntro: [
+      `Your pod keeps restarting, or it can't pull its image. This is the first part of the Kubernetes guide, 7 pages, for ${rupees(INR.sampler.inr)}. Pay with UPI and download it.`,
     ],
     inside: [
       "How to read the STATUS column, and which chart each value sends you to",
