@@ -1,0 +1,30 @@
+/* What Razorpay can charge for, in rupees. The server only ever charges these
+   prices, never a number the browser sends (services advances excepted, they
+   carry their own limits). lib/inr.ts reads this file for the buttons, so the
+   price on the page and the price charged cannot drift apart.
+   `file` is the KV key the zip lives under (file:<name>). */
+
+export const SELLER = {
+  name: "Deep Boda",
+  kind: "an individual seller",
+  address: "Jamnagar, Gujarat 361120, India",
+  court: "Jamnagar, Gujarat",
+  updated: "29 December 2026",
+};
+
+export const PRODUCTS = {
+  everything: { name: "DevOps A to Z: the Everything Pack", inr: 999, file: "everything" },
+  "everything-team": { name: "Everything Pack, team license (up to 10 people)", inr: 2999, file: "everything" },
+  bundle: { name: "DevOps Fix Bundle", inr: 799, file: "bundle" },
+  kb16: { name: "Flutter 16 KB Fix Kit", inr: 299, file: "kb16" },
+  apple: { name: "Apple Release: Signed, Notarized, Shipped", inr: 399, file: "apple" },
+  k8s: { name: "Kubernetes Fix Guide", inr: 299, file: "k8s" },
+  docker: { name: "Docker Fix Guide", inr: 299, file: "docker" },
+  nginx: { name: "Nginx Fix Guide", inr: 299, file: "nginx" },
+  gateway: { name: "Ingress NGINX to Gateway API runbook", inr: 399, file: "gateway" },
+};
+
+export const PREMORTEM = { name: "Premortem Pro, monthly", inr: 299 };
+
+/* Services advances: the amount is agreed by email first, so it is typed in. */
+export const ADVANCE = { min: 500, max: 200000 };

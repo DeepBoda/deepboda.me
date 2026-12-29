@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PayButton from "@/app/pay-button";
+import { INR, PAY_INR, rupees } from "@/lib/inr";
 import { notFound } from "next/navigation";
 import { SITE } from "@/lib/content";
 import { SHOP } from "@/lib/shop";
@@ -117,6 +119,7 @@ export default async function ShopItemPage({
               "@type": "MerchantReturnPolicy",
               applicableCountry: ["IN", "US", "GB", "CA", "AU", "DE"],
               returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+              merchantReturnLink: `${SITE.url}/refund-policy`,
             },
           },
           ...(item.team
@@ -179,6 +182,12 @@ export default async function ShopItemPage({
               Team of 10, <Price price={item.team.price} className="" />
             </a>
           ) : null}
+          {!free && PAY_INR && INR[item.id] ? (
+            <PayButton product={item.id} label={`In India? Pay ${rupees(INR[item.id].inr)} with UPI`} />
+          ) : null}
+          {!free && PAY_INR && item.team && INR[`${item.id}-team`] ? (
+            <PayButton product={`${item.id}-team`} label={`Team in rupees, ${rupees(INR[`${item.id}-team`].inr)}`} />
+          ) : null}
           <span className="mono t-xs text-[var(--soft)]">
             {free ? d.note : "Cards, PayPal and UPI · price shown in your currency"}
           </span>
@@ -186,7 +195,8 @@ export default async function ShopItemPage({
         {free ? null : <GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} />}
         {free ? null : (
           <p className="mt-4 t-sm text-[var(--mid)] reveal">
-            You get the PDF and the lab files. Download right after you pay. Updates are free. It's a download you keep, so there are no refunds. Read the real pages below first.
+            You get the PDF and the lab files. Download right after you pay. Updates are free. It's a download you keep, so there are no refunds, except{" "}
+            <Link href="/refund-policy" className="link-u text-[var(--ink)]">payment errors</Link>. Read the real pages below first.
           </p>
         )}
         {d.next ? (

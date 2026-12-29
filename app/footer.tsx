@@ -129,6 +129,15 @@ export default function Footer() {
             <Link href="/privacy" className="inline-block py-2 hover:text-[var(--ink)] transition-colors">
               Privacy
             </Link>
+            <Link href="/terms" className="inline-block py-2 hover:text-[var(--ink)] transition-colors">
+              Terms
+            </Link>
+            <Link href="/refund-policy" className="inline-block py-2 hover:text-[var(--ink)] transition-colors">
+              Refunds
+            </Link>
+            <Link href="/delivery-policy" className="inline-block py-2 hover:text-[var(--ink)] transition-colors">
+              Delivery
+            </Link>
             <a href="/sitemap.xml" className="inline-block py-2 hover:text-[var(--ink)] transition-colors">
               Sitemap
             </a>

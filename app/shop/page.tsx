@@ -126,7 +126,8 @@ export default function Shop() {
           Something wrong in a guide, or a tool changed and a page is out of
           date? Reply to your receipt email or write to{" "}
           <a className="link-u text-[var(--ink)]" href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-          Updates are free. No refunds, because it&apos;s a download you keep, so
+          Updates are free. No refunds, because it&apos;s a download you keep, except{" "}
+          <Link href="/refund-policy" className="link-u text-[var(--ink)]">payment errors</Link>, so
           look inside a guide before you buy. Everything is also on{" "}
           <a className="link-u text-[var(--ink)]" href={STORE} target="_blank" rel="noopener">
             my Gumroad page

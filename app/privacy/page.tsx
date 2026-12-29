@@ -5,7 +5,7 @@ import { SITE } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Privacy: what this site knows about you",
   description:
-    "Google Analytics counts visits. Forms store what you send so I can reply. Games save on your device. What Gumroad sees when you buy, and how to turn counting off.",
+    "Google Analytics counts visits. Forms store what you send so I can reply. Games save on your device. What Gumroad and Razorpay see when you buy, and how to turn counting off.",
   alternates: { canonical: `${SITE.url}/privacy` },
 };
 
@@ -57,6 +57,20 @@ const PARTS: { t: string; id?: string; b: React.ReactNode }[] = [
         Gumroad takes the payment. I never see your card. I do see the email you buy with and what you bought, so I can help if a
         download does not work. Gumroad has{" "}
         <a href="https://gumroad.com/privacy" target="_blank" rel="noopener noreferrer" className="link-u text-[var(--ink)]">
+          its own privacy page
+        </a>.
+      </>
+    ),
+  },
+  {
+    t: "Paying in rupees",
+    id: "payments",
+    b: (
+      <>
+        Razorpay takes rupee payments. I never see your card, UPI PIN or bank login. I keep the order and payment ids, the email and
+        phone you paid with, the amount and what you bought, so I can deliver it, help with a download and handle refunds. If you were
+        signed in, the purchase is linked to your Google account so it shows on your downloads page. Razorpay has{" "}
+        <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer" className="link-u text-[var(--ink)]">
           its own privacy page
         </a>.
       </>

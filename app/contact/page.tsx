@@ -4,6 +4,7 @@ import { SITE } from "@/lib/content";
 import { ContactForm, SignupForm } from "@/app/forms";
 import Crumbs from "@/app/crumbs";
 import { X_URL } from "@/app/follow";
+import { SELLER } from "@/lib/inr";
 
 export const metadata: Metadata = {
   title: "Contact Deep Boda: write to me",
@@ -23,7 +24,7 @@ const WAYS = [
   { k: "Email", v: SITE.email, href: `mailto:${SITE.email}`, note: "Best for anything long, or with files." },
   { k: "WhatsApp", v: SITE.phone, href: `https://wa.me/${SITE.phone.replace(/\D/g, "")}`, note: "Quick questions. India time, IST." },
   { k: "LinkedIn", v: "in/deep-boda", href: SITE.linkedin, note: "If you're hiring and want to see the usual profile." },
-  { k: "X", v: "@Deep__Boda", href: X_URL, note: "New labs land here first." },
+  { k: "X", v: "@Deep__Boda", href: X_URL, note: "New labs land here first." },  { k: "Address", v: SELLER.address, href: "", note: "Where I work from. Nothing ships from here, it's all digital." },
 ];
 
 const PATHS = [
@@ -44,7 +45,7 @@ const jsonLd = {
     url: SITE.url,
     email: `mailto:${SITE.email}`,
     telephone: SITE.phone,
-    address: { "@type": "PostalAddress", addressRegion: "Gujarat", addressCountry: "IN" },
+    address: { "@type": "PostalAddress", addressLocality: "Jamnagar", addressRegion: "Gujarat", postalCode: "361120", addressCountry: "IN" },
   },
 };
 
@@ -120,6 +121,7 @@ export default function Contact() {
                   <div key={w.k} className="ct-way">
                     <dt className="t-sm text-[var(--faint)]">{w.k}</dt>
                     <dd>
+                      {w.href ? (
                       <a
                         href={w.href}
                         className="link-u text-[var(--ink)] font-medium break-all"
@@ -127,6 +129,9 @@ export default function Contact() {
                       >
                         {w.v}
                       </a>
+                      ) : (
+                        <span className="text-[var(--ink)] font-medium">{w.v}</span>
+                      )}
                       <span className="block t-sm text-[var(--soft)] mt-0.5">{w.note}</span>
                     </dd>
                   </div>

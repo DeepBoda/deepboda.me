@@ -1,6 +1,8 @@
 /* POST /api/premortem/verify: is this Gumroad license key a live Premortem membership?
    The checks live in server/premortem.js, shared with /api/premortem/claim. */
 import { KEY, checkLicense } from "../../../server/premortem.js";
+import { currentUser } from "../../../server/auth.js";
+import { rzpLicense } from "../../../server/razorpay.js";
 
 const ALLOWED = /^https:\/\/(deepboda\.in|www\.deepboda\.in|[a-z0-9-]+\.deepboda\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
@@ -22,7 +24,18 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ ok: false, error: "bad" }, 400);
   }
-  const key = String(d.key || "").trim().toUpperCase();
+  /* Paid with Razorpay: the "key" is rzp:<sub_id>, good only for the signed in
+     Google account that paid. Checked before the Gumroad key format. */
+  const rawKey = String(d.key || "").trim();
+  if (rawKey.startsWith("rzp:")) {
+    try {
+      return json(await rzpLicense(env, await currentUser(request, env), rawKey.slice(4)));
+    } catch {
+      return json({ ok: false, error: "down" }, 502);
+    }
+  }
+
+  const key = rawKey.toUpperCase();
   if (!KEY.test(key)) return json({ ok: false, error: "bad" }, 400);
 
   if (env.INBOX) {

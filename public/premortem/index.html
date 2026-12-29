@@ -348,6 +348,7 @@ footer a{color:inherit}
         <div class="yr">or $90 a year</div>
         <ul><li>Fix prompt and check for every finding</li><li>Mark fixes and watch the odds move</li><li>Rescans catch fixes that never reached the code</li><li>Scan history for each project</li><li>The whole fix plan in one paste</li><li>Report, and an AGENTS.md written for your project</li></ul>
         <a class="btn red buy" data-plan="pro" href="https://deepboda.gumroad.com/l/premortem">Get Pro</a>
+        <button class="btn ghost hidden" id="payInr" type="button" style="margin-top:8px">In India? &#8377;299 a month with UPI</button>
       </div>
       <div class="plan">
         <h3>Agency</h3>
@@ -1119,7 +1120,7 @@ let brandT = 0, brand = ''; try { brand = localStorage.getItem('premortem-brand'
 const examiner = () => agency() && brand.trim() ? brand.trim() : 'Dr. Premortem';
 const track = (ev, p) => { try { if (window.gtag) window.gtag('event', ev, p || {}); } catch (e) {} };
 const keepLic = () => { try { lic ? localStorage.setItem(LK, JSON.stringify(lic)) : localStorage.removeItem(LK); } catch (e) {} };
-const WHY = {invalid:'That is not a Premortem key. Copy it again from your Gumroad receipt.', ended:'This membership has ended. Renew it on Gumroad and the same key works again.', payment:'Gumroad could not charge the card for this membership. Update the card from your receipt, then try again.', refunded:'This purchase was refunded, so the key is off.', seats:'This key is already used in too many browsers. Write to me from the contact page and I will reset it.', slow:'Too many tries. Wait a few minutes.', bad:'That does not look like a license key.'};
+const WHY = {signin:'Sign in again with the Google account you paid with, and Pro comes back.', invalid:'That is not a Premortem key. Copy it again from your Gumroad receipt.', ended:'This membership has ended. Renew it on Gumroad and the same key works again.', payment:'Gumroad could not charge the card for this membership. Update the card from your receipt, then try again.', refunded:'This purchase was refunded, so the key is off.', seats:'This key is already used in too many browsers. Write to me from the contact page and I will reset it.', slow:'Too many tries. Wait a few minutes.', bad:'That does not look like a license key.'};
 async function checkKey(key, first) {
   try { const r = await fetch('/api/premortem/verify', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({key, first: !!first})}); return await r.json(); }
   catch (e) { return {ok:false, error:'down'}; }
@@ -1130,7 +1131,7 @@ function drawPlan() {
   $('#keyOff').classList.toggle('hidden', !paid()); $('#keyGo').classList.toggle('hidden', paid()); $('#keyIn').classList.toggle('hidden', paid()); $('#keyBuy').classList.toggle('hidden', paid());
   document.querySelector('label[for="keyIn"]').classList.toggle('hidden', paid());
   $('#dKeyT').textContent = paid() ? (agency() ? 'Agency' : 'Pro') + ' is on in this browser' : 'Unlock Pro';
-  $('#dKeyP').textContent = paid() ? 'Key ' + lic.key.slice(0, 8) + '... for ' + (lic.email || 'your Gumroad account') + '. Manage or cancel the membership from your Gumroad receipt.' : 'Paste the license key from your Gumroad receipt. It is checked with Gumroad and kept in this browser. Bought with your Google email? Sign in instead and Pro turns on by itself.';
+  $('#dKeyP').textContent = paid() && lic.key.indexOf('rzp:') === 0 ? 'Paid in rupees for ' + (lic.email || 'your Google account') + '. Cancel anytime from deepboda.in/downloads.' : paid() ? 'Key ' + lic.key.slice(0, 8) + '... for ' + (lic.email || 'your Gumroad account') + '. Manage or cancel the membership from your Gumroad receipt.' : 'Paste the license key from your Gumroad receipt. It is checked with Gumroad and kept in this browser. Bought with your Google email? Sign in instead and Pro turns on by itself.';
 }
 $('#keyBtn').addEventListener('click', () => { $('#keyMsg').textContent = ''; $('#keyMsg').className = 'msg'; drawPlan(); $('#dKey').showModal(); if (!paid()) $('#keyIn').focus(); });
 $('#keyClose').addEventListener('click', () => $('#dKey').close());
@@ -1149,7 +1150,7 @@ async function recheck() {
   if (!paid() || Date.now() - (lic.at || 0) < 864e5) return;
   const d = await checkKey(lic.key, false);
   if (d.ok) { lic.at = Date.now(); lic.tier = d.tier; keepLic(); drawPlan(); return; }
-  if (['invalid', 'ended', 'payment', 'refunded'].includes(d.error)) { lic = null; keepLic(); drawPlan(); if (last) paint(false); toast('Pro is off in this browser. ' + WHY[d.error]); }
+  if (['invalid', 'ended', 'payment', 'refunded', 'signin'].includes(d.error)) { lic = null; keepLic(); drawPlan(); if (last) paint(false); toast('Pro is off in this browser. ' + WHY[d.error]); }
 }
 /* signed in with the email used on Gumroad: Pro turns on by itself. Runs after
    the account sync, so a key already saved to the account is used first. */
@@ -1166,6 +1167,30 @@ async function claim() {
   track('premortem_claim_ok', {tier: d.tier});
 }
 window.addEventListener('dbsynced', claim);
+
+/* ---------- Pro in rupees: Razorpay monthly, tied to the Google sign in ----------
+   INR_ON goes true together with PAY_INR in lib/inr.ts. */
+const INR_ON = false;
+function rzpScript() {
+  return window.Razorpay ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+const INR_WHY = {off:'Rupee payments are not on yet. Use Get Pro for now.', slow:'Too many tries. Wait a minute.', signature:'The payment could not be checked. If money left your account, write to me.', load:'Razorpay did not load. Turn off the ad blocker for this page.'};
+async function payInr() {
+  const u = window.dbAuth && window.dbAuth.user();
+  if (!u) { toast('Sign in with Google first, so Pro follows your account'); if (window.dbAuth) window.dbAuth.signIn('premortem'); return; }
+  const b = $('#payInr'); b.disabled = true;
+  const post = (p, body) => fetch(p, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body || {})}).then(r => r.json()).catch(() => ({ok:false, error:'down'}));
+  const on = d => { lic = {ok:true, key:d.license, tier:'pro', email:d.email || '', at:Date.now()}; keepLic(); drawPlan(); if (last) paint(false); toast('Pro is on. Every fix is unlocked.'); track('premortem_inr_ok', {}); };
+  try {
+    const [s] = await Promise.all([post('/api/pay/subscribe'), rzpScript().catch(() => null)]);
+    if (!s.ok) { toast(INR_WHY[s.error] || 'Could not start the payment. Try again in a minute.'); return; }
+    if (s.already) { on(s); return; }
+    if (!window.Razorpay) { toast(INR_WHY.load); return; }
+    new window.Razorpay({key:s.key, subscription_id:s.subscription, name:'Deep Boda', description:s.name, prefill:s.prefill, theme:{color:'#111111'},
+      handler: async r => { const v = await post('/api/pay/subverify', r); v.ok ? on(v) : toast(INR_WHY[v.error] || 'Paid, but the check failed. Write to me with the payment id.'); }}).open();
+  } finally { b.disabled = false; }
+}
+if (INR_ON) { $('#payInr').classList.remove('hidden'); $('#payInr').addEventListener('click', () => { track('premortem_buy_click', {plan:'pro-inr'}); payInr(); }); }
 document.addEventListener('click', e => { const a = e.target.closest('a.buy'); if (a) track('premortem_buy_click', {plan: a.dataset.plan}); });
 
 /* ---------- certificate + render ---------- */
