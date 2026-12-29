@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PayButton from "@/app/pay-button";
+import GeoSwap from "@/app/geo-swap";
 import { INR, PAY_INR, rupees } from "@/lib/inr";
 import { notFound } from "next/navigation";
 import { SITE } from "@/lib/content";
@@ -145,6 +146,38 @@ export default async function ShopItemPage({
     },
   ];
 
+  /* India pays in rupees through Razorpay; everyone else in dollars on Gumroad. */
+  const inr = !free && PAY_INR ? INR[item.id] : undefined;
+  const inrTeam = inr && item.team ? INR[`${item.id}-team`] : undefined;
+  const buyWorld = (
+    <>
+      <Price price={item.price} pack={item.id === "everything"} />
+      <a href={item.buy} className="btn-primary" target="_blank" rel="noopener" data-ev="buy_click" data-ev-guide={item.id}>
+        {item.team ? "Buy Personal" : "Buy on Gumroad"}
+        <span aria-hidden="true">→</span>
+      </a>
+      {item.team ? (
+        <a href={item.team.buy} className="btn" target="_blank" rel="noopener" data-ev="buy_click" data-ev-guide={`${item.id}_team`}>
+          Team of 10, <Price price={item.team.price} className="" />
+        </a>
+      ) : null}
+      <span className="mono t-xs text-[var(--soft)]">Cards, PayPal and UPI · price shown in your currency</span>
+    </>
+  );
+  const buyWorldBottom = (
+    <>
+      <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
+        Buy for <Price price={item.price} className="" pack={item.id === "everything"} />
+        <span aria-hidden="true">→</span>
+      </a>
+      {item.team ? (
+        <a href={item.team.buy} className="btn" target="_blank" rel="noopener">
+          Team, up to 10 people: <Price price={item.team.price} className="" />
+        </a>
+      ) : null}
+    </>
+  );
+
   return (
     <main id="top">
       <script
@@ -168,31 +201,38 @@ export default async function ShopItemPage({
           ))}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4 reveal">
-          <Price price={item.price} pack={item.id === "everything"} />
           {files ? (
-            <Downloads files={files} />
+            <>
+              <Price price={item.price} pack={item.id === "everything"} />
+              <Downloads files={files} />
+              <span className="mono t-xs text-[var(--soft)]">{d.note}</span>
+            </>
+          ) : inr ? (
+            <GeoSwap
+              world={
+                <>
+                  {buyWorld}
+                  <a href="?inr=1" className="basis-full t-sm link-u text-[var(--mid)]">Paying with an Indian UPI or card? Pay in rupees</a>
+                </>
+              }
+              india={
+                <>
+                  <span className="shop-price">{rupees(inr.inr)}</span>
+                  <PayButton product={item.id} className="btn-primary" label={<>{item.team ? "Buy Personal" : "Buy now"} <span aria-hidden="true">→</span></>} />
+                  {inrTeam ? <PayButton product={`${item.id}-team`} label={`Team of 10, ${rupees(inrTeam.inr)}`} /> : null}
+                  <span className="mono t-xs text-[var(--soft)]">UPI, cards and net banking · in rupees</span>
+                </>
+              }
+            />
           ) : (
-            <a href={item.buy} className="btn-primary" target="_blank" rel="noopener" data-ev="buy_click" data-ev-guide={item.id}>
-              {item.team ? "Buy Personal" : "Buy on Gumroad"}
-              <span aria-hidden="true">→</span>
-            </a>
+            buyWorld
           )}
-          {item.team ? (
-            <a href={item.team.buy} className="btn" target="_blank" rel="noopener" data-ev="buy_click" data-ev-guide={`${item.id}_team`}>
-              Team of 10, <Price price={item.team.price} className="" />
-            </a>
-          ) : null}
-          {!free && PAY_INR && INR[item.id] ? (
-            <PayButton product={item.id} label={`In India? Pay ${rupees(INR[item.id].inr)} with UPI`} />
-          ) : null}
-          {!free && PAY_INR && item.team && INR[`${item.id}-team`] ? (
-            <PayButton product={`${item.id}-team`} label={`Team in rupees, ${rupees(INR[`${item.id}-team`].inr)}`} />
-          ) : null}
-          <span className="mono t-xs text-[var(--soft)]">
-            {free ? d.note : "Cards, PayPal and UPI · price shown in your currency"}
-          </span>
         </div>
-        {free ? null : <GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} />}
+        {free ? null : inr ? (
+          <GeoSwap world={<GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} />} india={null} />
+        ) : (
+          <GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} />
+        )}
         {free ? null : (
           <p className="mt-4 t-sm text-[var(--mid)] reveal">
             You get the PDF and the lab files. Download right after you pay. Updates are free. It's a download you keep, so there are no refunds, except{" "}
@@ -274,17 +314,19 @@ export default async function ShopItemPage({
         <div className="mt-12 flex flex-wrap items-center gap-4">
           {files ? (
             <Downloads files={files} />
+          ) : inr ? (
+            <GeoSwap
+              world={buyWorldBottom}
+              india={
+                <>
+                  <PayButton product={item.id} className="btn-primary" label={<>Buy for {rupees(inr.inr)} <span aria-hidden="true">→</span></>} />
+                  {inrTeam ? <PayButton product={`${item.id}-team`} label={`Team, up to 10 people: ${rupees(inrTeam.inr)}`} /> : null}
+                </>
+              }
+            />
           ) : (
-            <a href={item.buy} className="btn-primary" target="_blank" rel="noopener">
-              Buy for <Price price={item.price} className="" pack={item.id === "everything"} />
-              <span aria-hidden="true">→</span>
-            </a>
+            buyWorldBottom
           )}
-          {item.team ? (
-            <a href={item.team.buy} className="btn" target="_blank" rel="noopener">
-              Team, up to 10 people: <Price price={item.team.price} className="" />
-            </a>
-          ) : null}
           <Link href="/shop" className="btn">All guides</Link>
         </div>
 
