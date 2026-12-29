@@ -4310,3 +4310,21 @@ body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { displ
 .k16-why { display: block; margin-top: 6px; font-size: .86rem; color: var(--ink); }
 .k16-hint { display: block; margin-top: 4px; font-size: .86rem; color: var(--soft); }
 .k16-next { padding: 22px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 5%, var(--bg-raised)); }
+
+/* ---- Firebase rules checker (/check/firebase-rules) ---- */
+.fbr-box { padding: 20px; border-radius: 20px; border: 1px solid var(--line); background: var(--bg-raised); }
+.fbr-text { display: block; width: 100%; min-height: 240px; margin-top: 14px; padding: 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font-size: .86rem; line-height: 1.55; resize: vertical; tab-size: 2; }
+.fbr-text:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fbr-chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); font-size: .86rem; color: var(--ink); }
+.fbr-chip:hover { border-color: var(--ink); }
+.fbr-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-raised); }
+.fbr-sev { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; text-align: center; padding: 5px 0; border-radius: 8px; align-self: start; }
+.fbr-item.is-crit .fbr-sev { color: var(--l4); background: color-mix(in srgb, var(--l4) 14%, transparent); }
+.fbr-item.is-high .fbr-sev { color: var(--l1); background: color-mix(in srgb, var(--l1) 14%, transparent); }
+.fbr-item.is-warn .fbr-sev { color: var(--l3); background: color-mix(in srgb, var(--l3) 12%, transparent); }
+.fbr-item.is-info .fbr-sev { color: var(--soft); background: color-mix(in srgb, var(--soft) 12%, transparent); }
+.fbr-item.is-crit { border-left: 4px solid var(--l4); }
+.fbr-item.is-high { border-left: 4px solid var(--l1); }
+.fbr-code { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--bg); overflow-wrap: anywhere; }
+.fbr-fix { margin-top: 8px; padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .fbr-item { grid-template-columns: 1fr; gap: 8px; } .fbr-sev { justify-self: start; padding: 4px 10px; } }
