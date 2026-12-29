@@ -4328,3 +4328,5 @@ body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { displ
 .fbr-code { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--bg); overflow-wrap: anywhere; }
 .fbr-fix { margin-top: 8px; padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .fbr-item { grid-template-columns: 1fr; gap: 8px; } .fbr-sev { justify-self: start; padding: 4px 10px; } }
+.sb-in { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); width: 100%; }
+.sb-in:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
