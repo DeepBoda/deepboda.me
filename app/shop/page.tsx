@@ -4,6 +4,7 @@ import { SITE } from "@/lib/content";
 import Link from "next/link";
 import Money from "@/app/money";
 import GeoSwap from "@/app/geo-swap";
+import { IfOwned, OwnedPill } from "@/app/owned";
 import { PAY_INR } from "@/lib/inr";
 import { SHOP, STORE } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
@@ -108,11 +109,23 @@ export default function Shop() {
                     ))}
                   </ul>
                   <div className="shop-buy mt-auto pt-6">
-                    <Money id={p.id} price={p.price} pack={p.id === "everything"} />
-                    <span className={p.best ? "btn-primary" : "btn"}>
-                      {p.price === "Free" ? "Get it" : "Buy"}
-                      <span aria-hidden="true">→</span>
-                    </span>
+                    <IfOwned
+                      id={p.id}
+                      yes={
+                        <>
+                          <OwnedPill />
+                          <span className="btn">
+                            Download<span aria-hidden="true">→</span>
+                          </span>
+                        </>
+                      }
+                    >
+                      <Money id={p.id} price={p.price} pack={p.id === "everything"} />
+                      <span className={p.best ? "btn-primary" : "btn"}>
+                        {p.price === "Free" ? "Get it" : "Buy"}
+                        <span aria-hidden="true">→</span>
+                      </span>
+                    </IfOwned>
                   </div>
                 </div>
               </Link>

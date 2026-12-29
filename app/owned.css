@@ -1,0 +1,42 @@
+/* "You own this" on guide pages, shop cards and posts (app/owned.tsx). */
+.own-box {
+  flex-basis: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--l6) 40%, var(--line));
+  background: color-mix(in srgb, var(--l6) 9%, var(--bg-raised));
+  animation: own-in 0.35s ease both;
+}
+.own-tick {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--l6);
+  color: var(--bg);
+}
+.own-text { flex: 1 1 200px; min-width: 0; }
+.own-h { font-weight: 650; letter-spacing: -0.02em; font-size: 1.05rem; }
+.own-sub { margin-top: 2px; font-size: 0.875rem; line-height: 1.45; color: var(--mid); }
+.own-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.own-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--l6) 80%, var(--ink));
+}
+.own-pill svg { width: 16px; height: 16px; }
+@keyframes own-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .own-box { animation: none; } }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PayButton from "@/app/pay-button";
 import GeoSwap from "@/app/geo-swap";
+import { OwnedGate } from "@/app/owned";
 import Money from "@/app/money";
 import { INR, PAY_INR, rupees } from "@/lib/inr";
 import { notFound } from "next/navigation";
@@ -207,6 +208,7 @@ export default async function ShopItemPage({
           })}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4 reveal">
+          <OwnedGate id={item.id}>
           {files && inr ? (
             <GeoSwap
               world={
@@ -250,6 +252,7 @@ export default async function ShopItemPage({
           ) : (
             buyWorld
           )}
+          </OwnedGate>
         </div>
         {free ? null : <GuideSale price={item.price} team={item.team?.price} pack={item.id === "everything"} id={item.id} />}
         {free ? null : (
@@ -331,6 +334,7 @@ export default async function ShopItemPage({
         </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-4">
+          <OwnedGate id={item.id} compact>
           {files && inr ? (
             <GeoSwap
               world={<Downloads files={files} />}
@@ -351,6 +355,7 @@ export default async function ShopItemPage({
           ) : (
             buyWorldBottom
           )}
+          </OwnedGate>
           <Link href="/shop" className="btn">All guides</Link>
         </div>
 

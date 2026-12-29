@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Money from "@/app/money";
 import GeoSwap from "@/app/geo-swap";
+import { OwnedGate } from "@/app/owned";
 import { INR, INR_SALE, PAY_INR, rupees } from "@/lib/inr";
 import { DEADLINES, stamp } from "@/lib/deadlines-2027";
 import { usePathname } from "next/navigation";
@@ -154,6 +155,7 @@ export function ShopNudge() {
         <p className="mt-3 font-semibold tracking-[-0.028em] leading-snug">{item.name}</p>
         <p className="mt-2 t-body text-[var(--mid)] leading-relaxed">{PAY_INR && item.inrWhat ? <GeoSwap world={item.what.replace(/^Free\. /, "")} india={item.inrWhat} /> : item.what.replace(/^Free\. /, "")}</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <OwnedGate id={id} compact>
           {pdf && PAY_INR && INR[id] ? (
             <GeoSwap
               world={<a href={pdf.href} download className="btn-primary">Download the free PDF</a>}
@@ -166,6 +168,7 @@ export function ShopNudge() {
               Look inside, <Money id={id} price={item.price} className="" pack={id === "everything"} />
             </Link>
           )}
+          </OwnedGate>
           <Link href={pdf ? href : "/shop"} className="link-u t-sm" data-ev="guide_card" data-ev-guide={id} data-ev-part={pdf ? "inside" : "all"}>
             {pdf ? "See what's inside" : PAY_INR ? <GeoSwap world="All guides, 3 are free" india="All guides, 3 are ₹1" /> : "All guides, 3 are free"}
           </Link>

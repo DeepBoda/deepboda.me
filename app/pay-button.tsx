@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { payOnce, payWhy, DONE_KEY, win } from "@/lib/pay-client";
+import { addOwned } from "@/lib/owned";
 
 /* "Pay ₹299 with UPI" next to the Gumroad button. On success the verified
    result goes to sessionStorage and /pay/done shows the download. */
@@ -32,6 +33,7 @@ export default function PayButton({
       try {
         sessionStorage.setItem(DONE_KEY, JSON.stringify(done));
       } catch {}
+      if (done.own) addOwned([{ product: done.product, name: done.name, own: done.own, payment: done.payment, amount: done.amount }]);
       win().gtag?.("event", "purchase_inr", { item: product, value: done.amount, currency: "INR" });
       window.location.href = "/pay/done";
     } catch (e) {

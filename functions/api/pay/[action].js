@@ -5,6 +5,7 @@
      POST webhook    Razorpay's signed events (payments, refunds, subscriptions)
      GET  file?t=    the zip, for a valid download link
      GET  mine       the signed in buyer's purchases and Premortem plan
+     POST find       a purchase made without signing in, by payment id + email or phone
      POST subscribe  start Premortem Pro (signed in only)
      POST subverify  check the subscription signature, turn Pro on
      POST cancel     stop Premortem Pro renewing, keep it to the month end */
@@ -19,6 +20,7 @@ const ROUTES = {
   webhook: ["POST", webhook, false],
   file: ["GET", file, false],
   mine: ["GET", mine, false],
+  find: ["POST", find, true],
   subscribe: ["POST", subscribe, true],
   subverify: ["POST", subverify, true],
   cancel: ["POST", cancel, true],
@@ -108,7 +110,10 @@ async function verify({ request, env }) {
   const u = await currentUser(request, env);
   if (u) await env.DB.prepare("UPDATE purchases SET user_id = ? WHERE payment_id = ? AND user_id IS NULL").bind(u.id, pid).run();
   const out = { ok: true, product: o.product, name: R.productName(o.product), amount: o.amount / 100, payment: pid, saved: !!u };
-  if (PRODUCTS[o.product]) out.token = await R.dlToken(env, pid);
+  if (PRODUCTS[o.product]) {
+    out.token = await R.dlToken(env, pid);
+    out.own = await R.ownKey(env, pid);
+  }
   return json(out, 200, withCookie(u));
 }
 
@@ -150,7 +155,8 @@ const page = (msg, status) =>
   );
 
 async function file({ request, env }) {
-  const pid = await R.readToken(env, new URL(request.url).searchParams.get("t"));
+  const t = new URL(request.url).searchParams.get("t");
+  const pid = (await R.readToken(env, t)) || (await R.readOwn(env, t));
   if (!pid) return page("This download link has expired or is not right. Open your downloads page for a fresh one, or write to me with your payment id.", 403);
   const row = await env.DB.prepare("SELECT product, refunded FROM purchases WHERE payment_id = ?").bind(pid).first();
   if (!row || row.refunded || !PRODUCTS[row.product]) return page("This purchase was refunded or could not be found.", 410);
@@ -184,6 +190,7 @@ async function mine({ request, env }) {
       at: r.created,
       payment: r.payment_id,
       token: PRODUCTS[r.product] ? await R.dlToken(env, r.payment_id, 86400) : null,
+      own: PRODUCTS[r.product] ? await R.ownKey(env, r.payment_id) : null,
     });
   }
   const sub = await R.latestSub(env, u.email);
@@ -193,6 +200,29 @@ async function mine({ request, env }) {
       items,
       sub: sub ? { status: sub.status, until: sub.current_end, cancelling: !!sub.cancel_at_end || sub.status === "cancelled", live: R.subLive(sub).ok } : null,
     },
+    200,
+    withCookie(u)
+  );
+}
+
+/* Paid without signing in, or on another phone: the payment id from
+   Razorpay's receipt plus the email or phone it was paid with gets the
+   purchase back. Same answer for "no such payment" and "wrong email". */
+async function find({ request, env }) {
+  if (await limited(request, env, "payfind", 10)) return json({ ok: false, error: "slow" }, 429);
+  const d = await body(request);
+  const pid = String((d && d.payment) || "").trim();
+  const who = String((d && d.who) || "").trim();
+  if (!/^pay_[A-Za-z0-9]{1,40}$/.test(pid) || who.length < 5) return json({ ok: false, error: "nomatch" }, 400);
+  const row = await env.DB.prepare("SELECT product, amount, email, contact, refunded, created FROM purchases WHERE payment_id = ?").bind(pid).first();
+  const tail = (v) => String(v || "").replace(/\D/g, "").slice(-10);
+  const byMail = row && row.email && R.low(who) === row.email;
+  const byPhone = row && tail(who).length === 10 && tail(who) === tail(row.contact);
+  if (!row || row.refunded || !PRODUCTS[row.product] || !(byMail || byPhone)) return json({ ok: false, error: "nomatch" }, 404);
+  const u = await currentUser(request, env);
+  if (u) await env.DB.prepare("UPDATE purchases SET user_id = ? WHERE payment_id = ? AND user_id IS NULL").bind(u.id, pid).run();
+  return json(
+    { ok: true, product: row.product, name: R.productName(row.product), amount: row.amount / 100, at: row.created, payment: pid, own: await R.ownKey(env, pid) },
     200,
     withCookie(u)
   );

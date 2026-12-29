@@ -36,6 +36,7 @@ export type PayDone = {
   payment: string;
   saved: boolean;
   token?: string;
+  own?: string;
 };
 
 const WHY: Record<string, string> = {

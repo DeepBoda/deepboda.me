@@ -16,6 +16,7 @@ import OfferCard from "./offer-card";
 import { SALE } from "@/lib/sale";
 import "./globals.css";
 import "./geo.css";
+import "./owned.css";
 
 /* Fonts live in app/fonts so the build never has to download them. */
 const inter = localFont({

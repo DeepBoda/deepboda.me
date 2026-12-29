@@ -99,6 +99,20 @@ export async function readToken(env, t) {
   return same(sig, m[3]) ? m[1] : null;
 }
 
+/* The key a buyer's browser keeps for good: pay_xxx.own.<32 hex>. It proves
+   the purchase and works as a download link until a refund, so the guide page
+   can say "you own this" even when nobody is signed in. */
+export async function ownKey(env, paymentId) {
+  return `${paymentId}.own.${(await hmac(env.RAZORPAY_KEY_SECRET, `own|${paymentId}`)).slice(0, 32)}`;
+}
+
+export async function readOwn(env, k) {
+  const m = /^(pay_[A-Za-z0-9]{1,40})\.own\.([a-f0-9]{32})$/.exec(String(k || ""));
+  if (!m) return null;
+  const sig = (await hmac(env.RAZORPAY_KEY_SECRET, `own|${m[1]}`)).slice(0, 32);
+  return same(sig, m[2]) ? m[1] : null;
+}
+
 /* Subscriptions: Pro stays on while Razorpay says active (or retrying a failed
    charge), and after a cancel until the paid month ends. */
 export function subLive(row) {

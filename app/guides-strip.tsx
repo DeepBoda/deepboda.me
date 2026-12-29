@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Money from "@/app/money";
 import GeoSwap from "@/app/geo-swap";
+import { IfOwned, OwnedPill } from "@/app/owned";
 import { PAY_INR } from "@/lib/inr";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
@@ -67,7 +68,9 @@ export default function GuidesStrip() {
                   </span>
                   <span className="guide-meta">
                     <span className="guide-name">{s.name}</span>
-                    <Money id={s.id} price={s.price} className={s.price === "Free" ? "guide-price is-free" : "guide-price"} inrClassName="guide-price" />
+                    <IfOwned id={s.id} yes={<OwnedPill label="Yours" />}>
+                      <Money id={s.id} price={s.price} className={s.price === "Free" ? "guide-price is-free" : "guide-price"} inrClassName="guide-price" />
+                    </IfOwned>
                   </span>
                   <span className="mono t-xs text-[var(--faint)]">{s.pages}</span>
                 </Link>

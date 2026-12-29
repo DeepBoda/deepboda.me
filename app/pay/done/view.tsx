@@ -35,12 +35,14 @@ export default function Done() {
       <p className="lede mt-5 max-w-[56ch]">
         {d.name}, ₹{d.amount.toLocaleString("en-IN")}. Payment id <span className="mono">{d.payment}</span>.
       </p>
-      {d.token ? (
+      {d.own || d.token ? (
         <div className="mt-8 flex flex-wrap items-center gap-4">
-          <a href={fileUrl(d.token)} className="btn-primary" data-ev="download_paid" data-ev-guide={d.product}>
+          <a href={fileUrl(d.own || d.token || "")} className="btn-primary" data-ev="download_paid" data-ev-guide={d.product}>
             Download the zip <span aria-hidden="true">↓</span>
           </a>
-          <span className="t-sm text-[var(--soft)]">This link works for 7 days.</span>
+          <span className="t-sm text-[var(--soft)]">
+            {d.own ? "Saved in this browser. The guide page now shows a download button instead of the price." : "This link works for 7 days."}
+          </span>
         </div>
       ) : (
         <p className="mt-6 max-w-[56ch] text-[var(--mid)] leading-relaxed">
@@ -55,8 +57,8 @@ export default function Done() {
           </>
         ) : (
           <>
-            Sign in with Google using the email you paid with, and this shows on your{" "}
-            <Link href="/downloads" className="link-u text-[var(--ink)]">downloads page</Link> for good.
+            To get it on your other devices too, sign in with Google using the email you paid with. It then shows on your{" "}
+            <Link href="/downloads" className="link-u text-[var(--ink)]">downloads page</Link> everywhere. Keep the payment id from Razorpay&apos;s email, it gets the purchase back anytime.
           </>
         )}
       </p>
