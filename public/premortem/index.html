@@ -344,11 +344,12 @@ footer a{color:inherit}
       </div>
       <div class="plan hot">
         <h3>Pro</h3>
-        <div class="p">$9<small> a month</small></div>
-        <div class="yr">or $90 a year</div>
+        <div class="p" id="proPrice">$9<small> a month</small></div>
+        <div class="yr" id="proYr">or $90 a year</div>
         <ul><li>Fix prompt and check for every finding</li><li>Mark fixes and watch the odds move</li><li>Rescans catch fixes that never reached the code</li><li>Scan history for each project</li><li>The whole fix plan in one paste</li><li>Report, and an AGENTS.md written for your project</li></ul>
-        <a class="btn red buy" data-plan="pro" href="https://deepboda.gumroad.com/l/premortem">Get Pro</a>
+        <a class="btn red buy" data-plan="pro" id="proBuy" href="https://deepboda.gumroad.com/l/premortem">Get Pro</a>
         <button class="btn ghost hidden" id="payInr" type="button" style="margin-top:8px">In India? &#8377;299 a month with UPI</button>
+        <a class="hidden" id="proUsd" href="https://deepboda.gumroad.com/l/premortem" style="display:block;margin-top:10px;font-size:13px;color:var(--mut,#777);text-decoration:underline">Paying from outside India? Pay in dollars</a>
       </div>
       <div class="plan">
         <h3>Agency</h3>
@@ -364,7 +365,7 @@ footer a{color:inherit}
         <a class="btn ghost" href="/contact">Ask for a quote</a>
       </div>
     </div>
-    <p class="note">Gumroad takes the payment and emails you a license key. Paste it under "Have a key?" at the top. Cancel any time from your receipt; Pro stays on until the end of the period you paid for. No refunds, so try a demo and the free scan first. Prices are in US dollars, and Gumroad shows a lower price in some countries.</p>
+    <p class="note" id="payNote">Gumroad takes the payment and emails you a license key. Paste it under "Have a key?" at the top. Cancel any time from your receipt; Pro stays on until the end of the period you paid for. No refunds, so try a demo and the free scan first. Prices are in US dollars, and Gumroad shows a lower price in some countries.</p>
   </div>
 </section>
 </main>
@@ -1191,6 +1192,29 @@ async function payInr() {
   } finally { b.disabled = false; }
 }
 if (INR_ON) { $('#payInr').classList.remove('hidden'); $('#payInr').addEventListener('click', () => { track('premortem_buy_click', {plan:'pro-inr'}); payInr(); }); }
+
+/* India pays Pro in rupees: same country check as the rest of the site
+   (sessionStorage geo-c from the main pages, else /api/geo; ?inr=1 forces it). */
+function indiaPro() {
+  $('#proPrice').innerHTML = '&#8377;299<small> a month</small>';
+  $('#proYr').textContent = 'Monthly, in rupees. UPI, cards or net banking';
+  const buy = $('#proBuy');
+  buy.textContent = 'Get Pro, \u20B9299 a month';
+  buy.removeAttribute('href'); buy.setAttribute('role', 'button'); buy.tabIndex = 0; buy.style.cursor = 'pointer';
+  buy.classList.remove('buy');
+  const go = e => { e.preventDefault(); track('premortem_buy_click', {plan:'pro-inr'}); payInr(); };
+  buy.addEventListener('click', go);
+  buy.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
+  $('#payInr').classList.add('hidden');
+  $('#proUsd').classList.remove('hidden');
+  $('#payNote').textContent = 'Pro in rupees goes through Razorpay and stays tied to your Google sign in, so sign in first. Cancel any time from your downloads page; Pro stays on until the month you paid for ends. No refunds, so try a demo and the free scan first. Agency and fixes are in US dollars for now.';
+}
+if (INR_ON) {
+  let c = '';
+  try { c = new URLSearchParams(location.search).get('inr') === '1' ? 'IN' : (sessionStorage.getItem('geo-c') || ''); } catch (e) {}
+  if (c === 'IN') indiaPro();
+  else if (!c) fetch('/api/geo').then(r => r.json()).then(d => { const g = (d && d.country) || 'XX'; try { sessionStorage.setItem('geo-c', g); } catch (e) {} if (g === 'IN') indiaPro(); }).catch(() => {});
+}
 document.addEventListener('click', e => { const a = e.target.closest('a.buy'); if (a) track('premortem_buy_click', {plan: a.dataset.plan}); });
 
 /* ---------- certificate + render ---------- */
