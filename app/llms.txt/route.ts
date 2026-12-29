@@ -22,6 +22,7 @@ Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
 - [Receipts](https://deepboda.in/receipts): real before and after diffs from production Kubernetes files
 - [Learn](https://deepboda.in/learn): 5 free courses built from the lab and incident posts, with checkpoint questions, XP, levels and badges, no signup
 - [Release check](https://deepboda.in/release-check): a $49 check of one Android or Mac build against the Google Play 16 KB rule and the Apple Developer ID change, both on 1 Feb 2027, with a plain report and one free recheck
+- [16 KB page size checker](https://deepboda.in/check/16kb-page-size): free browser tool, drop an APK, AAB or .so and see which 64-bit native libraries fail the Google Play 16 KB rule (LOAD alignment, zip offset, bundle setting); the file is never uploaded
 - [App checkup](https://deepboda.in/checkup): 10 plain-language yes or no questions for business owners about backups, alerts, account ownership, secrets and the cloud bill, with a score and an ordered fix list
 - [On call](https://deepboda.in/play): a game of 12 real production failures with the fixes
 - [Writing](https://deepboda.in/writing): all the articles, listed below

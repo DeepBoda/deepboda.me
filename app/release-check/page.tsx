@@ -264,6 +264,7 @@ export default function ReleaseCheck() {
             just don&apos;t want to open a terminal, that is what the $49 is for.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/check/16kb-page-size" className="btn">Free 16 KB checker, no terminal</Link>
             <Link href="/writing/fix-16kb-flutter" className="btn">Check and fix an Android app</Link>
             <Link href="/writing/developer-id-1-feb-2027" className="btn">Check a Mac app</Link>
             <Link href="/shop/flutter-16kb-fix" className="btn">Scripts for the Android fix, <Price price="$12" className="" /></Link>

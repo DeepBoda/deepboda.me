@@ -4288,3 +4288,25 @@ body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { displ
 .wt-free-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 16px; }
 .wt-free-row .wt-count { margin-top: 0; }
 @media (max-width: 639px) { .wt-free .wt-go { min-height: 46px; padding: 0 18px; font-size: .9375rem; } }
+
+/* ---- 16 KB checker (/check/16kb-page-size) ---- */
+.k16-drop { text-align: center; padding: 40px 22px; border: 2px dashed var(--line-strong); border-radius: 20px; background: var(--bg-raised); transition: border-color .2s, background-color .2s; }
+.k16-drop.is-over { border-color: var(--l6); background: color-mix(in srgb, var(--l6) 8%, var(--bg-raised)); }
+.k16-drop.is-busy { opacity: .75; }
+.k16-drop-art { width: 64px; height: 64px; margin: 0 auto 14px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.k16-drop-art .k16-tick { stroke: var(--l6); stroke-width: 3; }
+.k16-err { padding: 14px 16px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--l4) 45%, var(--line)); color: var(--ink); background: color-mix(in srgb, var(--l4) 8%, var(--bg-raised)); }
+.k16-verdict { padding: 22px; border-radius: 16px; border: 1px solid var(--line); border-left: 6px solid var(--line-strong); background: var(--bg-raised); }
+.k16-verdict.is-fail { border-left-color: var(--l4); }
+.k16-verdict.is-pass { border-left-color: var(--l6); }
+.k16-verdict.is-nolibs, .k16-verdict.is-only32 { border-left-color: var(--l1); }
+.k16-list { display: grid; gap: 8px; }
+.k16-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-raised); }
+.k16-mark { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; text-align: center; padding: 4px 0; border-radius: 8px; }
+.k16-row.is-ok .k16-mark { color: var(--l6); background: color-mix(in srgb, var(--l6) 12%, transparent); }
+.k16-row.is-bad .k16-mark { color: var(--l4); background: color-mix(in srgb, var(--l4) 12%, transparent); }
+.k16-name { display: block; font-family: var(--font-mono); font-size: .86rem; font-weight: 600; overflow-wrap: anywhere; }
+.k16-meta { display: block; margin-top: 2px; font-size: .75rem; color: var(--faint); }
+.k16-why { display: block; margin-top: 6px; font-size: .86rem; color: var(--ink); }
+.k16-hint { display: block; margin-top: 4px; font-size: .86rem; color: var(--soft); }
+.k16-next { padding: 22px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 5%, var(--bg-raised)); }

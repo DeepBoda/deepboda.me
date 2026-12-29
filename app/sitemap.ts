@@ -38,6 +38,7 @@ const PAGES: [string, string[]][] = [
   ["/release-check", ["app/release-check"]],
   ["/premortem/", ["public/premortem/index.html"]],
   ["/checkup", ["app/checkup", "lib/checkup.ts"]],
+  ["/check/16kb-page-size", ["app/check/16kb-page-size", "lib/elf16k.ts"]],
   ["/play", ["app/play", "lib/oncall.ts"]],
   ["/play/lab", ["app/play/lab", "lib/ops-lab.ts"]],
   ["/receipts", ["app/receipts", "lib/receipts.ts"]],
