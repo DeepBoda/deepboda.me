@@ -24,7 +24,14 @@ export default function PayPage() {
       </section>
       <section className="wrap pb-4 page-end">
         {PAY_INR ? (
-          <Advance />
+          <>
+            {/* only visitors outside India see this; the form takes rupees only */}
+            <p className="out-only mb-6 text-[var(--mid)] max-w-[56ch]">
+              Outside India? This form takes rupees only, from an Indian UPI app, card or bank. Write to{" "}
+              <a href={`mailto:${SITE.email}`} className="link-u text-[var(--ink)]">{SITE.email}</a> and we will sort out how you pay.
+            </p>
+            <Advance />
+          </>
         ) : (
           <p className="text-[var(--mid)] max-w-[56ch]">
             Rupee payments are being switched on. For now, write to{" "}
