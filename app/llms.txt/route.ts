@@ -2,6 +2,7 @@ import { SITE } from "@/lib/content";
 import { sortedPosts } from "@/lib/posts";
 import { SHOP } from "@/lib/shop";
 import { DETAILS } from "@/lib/shop-details";
+import { RELEASE, rupees } from "@/lib/inr";
 
 export const dynamic = "force-static";
 
@@ -21,7 +22,8 @@ Contact: deepboda18@gmail.com, +91 8128769896, https://linkedin.com/in/deep-boda
 - [Work](https://deepboda.in/work): the platforms I built and run, client names withheld
 - [Receipts](https://deepboda.in/receipts): real before and after diffs from production Kubernetes files
 - [Learn](https://deepboda.in/learn): 5 free courses built from the lab and incident posts, with checkpoint questions, XP, levels and badges, no signup
-- [Release check](https://deepboda.in/release-check): a $49 check of one Android or Mac build against the Google Play 16 KB rule and the Apple Developer ID change, both on 1 Feb 2027, with a plain report and one free recheck
+- [Release check](https://deepboda.in/release-check): a $49 check (${rupees(RELEASE.inr)} in India) of one Android or Mac build against the Google Play 16 KB rule and the Apple Developer ID change, both on 1 Feb 2027, with a plain report and one free recheck
+- [Free checks](https://deepboda.in/check): the three free browser checks below plus Premortem, and a checklist of the mistakes that leave an app built fast open or blocked from the store
 - [16 KB page size checker](https://deepboda.in/check/16kb-page-size): free browser tool, drop an APK, AAB or .so and see which 64-bit native libraries fail the Google Play 16 KB rule (LOAD alignment, zip offset, bundle setting); the file is never uploaded
 - [Firebase security rules checker](https://deepboda.in/check/firebase-rules): free browser tool, paste Cloud Firestore, Cloud Storage or Realtime Database rules and get the patterns Firebase calls insecure (open access, test mode dates, any signed in user, catch all overrides, cascade, uploads with no limit); nothing is sent
 - [Supabase RLS checker](https://deepboda.in/check/supabase-rls): free browser tool, paste Supabase migrations or a schema dump and get tables with RLS off, always-true policies, policies with no to clause, views without security_invoker, security definer functions, user_metadata in policies and secret keys; optional HEAD count=exact row count with the publishable key, sent from the browser straight to the project

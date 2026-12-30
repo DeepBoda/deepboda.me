@@ -38,6 +38,7 @@ const PAGES: [string, string[]][] = [
   ["/release-check", ["app/release-check"]],
   ["/premortem/", ["public/premortem/index.html"]],
   ["/checkup", ["app/checkup", "lib/checkup.ts"]],
+  ["/check", ["app/check/page.tsx"]],
   ["/check/16kb-page-size", ["app/check/16kb-page-size", "lib/elf16k.ts"]],
   ["/check/firebase-rules", ["app/check/firebase-rules", "lib/fbrules.ts"]],
   ["/check/supabase-rls", ["app/check/supabase-rls", "lib/sbrls.ts"]],

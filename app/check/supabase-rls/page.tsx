@@ -77,7 +77,7 @@ const CHECKS: [string, string][] = [
 export default function SupabaseRls() {
   return (
     <main id="top">
-      <Crumbs name="Supabase RLS checker" path={PATH} />
+      <Crumbs name="Supabase RLS checker" path={PATH} parent={{ name: "Free checks", path: "/check" }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LD) }} />
 
       <section className="wrap page-head pb-8 grid-bg glow" style={{ ["--tint" as string]: "var(--l2)" }}>
@@ -139,6 +139,7 @@ export default function SupabaseRls() {
           <div className="mt-7 flex flex-wrap gap-3">
             <a href="/premortem/" className="btn-primary">Scan the whole app</a>
             <Link href="/check/firebase-rules" className="btn">On Firebase? Check your rules</Link>
+            <Link href="/check" className="btn">All free checks</Link>
           </div>
         </div>
       </section>

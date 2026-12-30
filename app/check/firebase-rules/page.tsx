@@ -77,7 +77,7 @@ const CHECKS: [string, string][] = [
 export default function FirebaseRules() {
   return (
     <main id="top">
-      <Crumbs name="Firebase security rules checker" path={PATH} />
+      <Crumbs name="Firebase security rules checker" path={PATH} parent={{ name: "Free checks", path: "/check" }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LD) }} />
 
       <section className="wrap page-head pb-8 grid-bg glow" style={{ ["--tint" as string]: "var(--l1)" }}>
@@ -138,6 +138,7 @@ export default function FirebaseRules() {
           <div className="mt-7 flex flex-wrap gap-3">
             <a href="/premortem/" className="btn-primary">Scan the whole app</a>
             <Link href="/check/16kb-page-size" className="btn">Android app? Check 16 KB too</Link>
+            <Link href="/check" className="btn">All free checks</Link>
           </div>
         </div>
       </section>

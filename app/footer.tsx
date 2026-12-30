@@ -5,6 +5,7 @@ import { sortedPosts } from "@/lib/posts";
 import { X_URL } from "./follow";
 import { SignupForm } from "./forms";
 import { FootSnow } from "./winter";
+import ReleasePrice from "./release-price";
 
 const PAGES = [
   { href: "/hire", label: "Hire me" },
@@ -15,7 +16,8 @@ const PAGES = [
   { href: "/writing", label: "Writing" },
   { href: "/receipts", label: "Receipts" },
   { href: "/learn", label: "Free courses" },
-  { href: "/release-check", label: "Release check, $49" },
+  { href: "/check", label: "Free checks" },
+  { href: "/release-check", label: <>Release check, <ReleasePrice /></> },
   { href: "/checkup", label: "App checkup" },
   { href: "/play", label: "On call game" },
   { href: "/shop", label: "Shop" },

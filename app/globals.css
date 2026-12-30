@@ -4330,3 +4330,25 @@ body:has(.post-signup, .ct-signup, .dl-end .su, .ib, #ib-key) .ft-signup { displ
 @media (max-width: 480px) { .fbr-item { grid-template-columns: 1fr; gap: 8px; } .fbr-sev { justify-self: start; padding: 4px 10px; } }
 .sb-in { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); width: 100%; }
 .sb-in:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* /check hub */
+.chk-card { display: flex; flex-direction: column; align-items: flex-start; border-top: 4px solid color-mix(in srgb, var(--tint) 70%, var(--line)); }
+.chk-finds { flex-grow: 1; }
+.chk-bring { font-size: .9rem; color: var(--ink); }
+.chk-bring span { margin-right: 6px; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.chk-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 52px; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink); transition: border-color .2s; }
+.chk-pick b { font-weight: 600; color: var(--accent); }
+.chk-pick:hover { border-color: var(--line-strong); }
+.chk-pick:focus-visible, .chk-by:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chk-list { display: grid; gap: 8px; max-width: 60rem; padding: 0; list-style: none; }
+.chk-list li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-raised); }
+.chk-n { padding-top: 2px; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--faint); }
+.chk-list b { display: block; font-weight: 600; color: var(--ink); }
+.chk-why { display: block; margin-top: 4px; font-size: .9rem; color: var(--soft); }
+.chk-by { display: inline-flex; align-items: center; min-height: 44px; align-self: center; white-space: nowrap; font-size: .84rem; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 560px) {
+  .chk-list li { grid-template-columns: 28px minmax(0, 1fr); }
+  .chk-by { grid-column: 2; justify-self: start; min-height: 36px; }
+}
+/* question rows: a bigger tap area without moving anything */
+details.card > summary { padding-block: 9px; margin-block: -9px; }

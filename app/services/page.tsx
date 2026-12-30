@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/content";
 import Brief from "./brief";
+import ReleasePrice from "@/app/release-price";
 
 export const metadata: Metadata = {
   title: "DevOps, AWS, Flutter and Next.js services",
@@ -280,7 +281,7 @@ export default function Services() {
             <span className="h4 block">Got an app in the store? Two rules change on 1 February.</span>
             <span className="mt-2 block t-body text-[var(--mid)] leading-relaxed max-w-[60ch]">
               Google will refuse some updates and old Mac installers stop
-              installing. I check one build for $49 and tell you what to fix.
+              installing. I check one build for <ReleasePrice /> and tell you what to fix.
             </span>
           </span>
           <span className="btn-primary">See the release check</span>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/content";
 import DaysLeft from "@/app/release-check/days-left";
 import Checker from "./checker";
+import ReleasePrice from "@/app/release-price";
 
 const PATH = "/check/16kb-page-size";
 const TITLE = "16 KB page size checker for your APK or AAB";
@@ -69,7 +70,7 @@ const LD = {
 export default function Check16kb() {
   return (
     <main id="top">
-      <Crumbs name="16 KB page size checker" path={PATH} />
+      <Crumbs name="16 KB page size checker" path={PATH} parent={{ name: "Free checks", path: "/check" }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LD) }} />
 
       <section className="wrap page-head pb-8 grid-bg glow" style={{ ["--tint" as string]: "var(--l6)" }}>
@@ -165,11 +166,12 @@ export default function Check16kb() {
           <p className="eyebrow" style={{ color: "var(--accent)" }}>Want someone to just fix it?</p>
           <h2 className="h2 mt-4 max-w-[22ch]">Send me the build. I tell you which plugin, which version, what to change.</h2>
           <p className="mt-5 max-w-[58ch] text-[var(--soft)] leading-relaxed">
-            One build, checked for 16 KB and the other Feb 2027 rules, with a written list of fixes. $49.
+            One build, checked for 16 KB and the other Feb 2027 rules, with a written list of fixes. <ReleasePrice />.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/release-check" className="btn-primary">Release check, $49</Link>
+            <Link href="/release-check" className="btn-primary">Release check, <ReleasePrice /></Link>
             <Link href="/shop/flutter-16kb-fix" className="btn">Do it yourself with the kit</Link>
+            <Link href="/check" className="btn">All free checks</Link>
           </div>
         </div>
       </section>

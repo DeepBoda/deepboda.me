@@ -5,6 +5,7 @@ import { ContactForm, SignupForm } from "@/app/forms";
 import Crumbs from "@/app/crumbs";
 import { X_URL } from "@/app/follow";
 import { SELLER } from "@/lib/inr";
+import ReleasePrice from "@/app/release-price";
 
 export const metadata: Metadata = {
   title: "Contact Deep Boda: write to me",
@@ -30,7 +31,7 @@ const WAYS = [
 const PATHS = [
   { t: "You're hiring", s: "CV, notice period, where I can work", href: "/hire" },
   { t: "You have a project", s: "Build a brief in a minute", href: "/services#brief" },
-  { t: "Your app release", s: "Do you need the $49 check?", href: "/release-check" },
+  { t: "Your app release", s: <>Do you need the <ReleasePrice /> check?</>, href: "/release-check" },
   { t: "A guide you bought", s: "Write here, pick \"A guide I bought\"", href: "#write" },
 ];
 

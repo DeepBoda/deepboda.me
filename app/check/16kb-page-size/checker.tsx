@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { checkFile, hintFor, sampleApk, PAGE, type Lib, type Report } from "@/lib/elf16k";
 import { track } from "@/lib/track";
+import ReleasePrice from "@/app/release-price";
 
 const kb = (n: number) => (n ? `${n / 1024} KB` : "none");
 
@@ -206,7 +207,7 @@ export default function Checker() {
                   <div className="mt-5 flex flex-wrap gap-3">
                     <Link href="/writing/fix-16kb-flutter" className="btn" onClick={() => track("check16_next", { to: "post" })}>The full fix, step by step</Link>
                     <Link href="/shop/flutter-16kb-fix" className="btn" onClick={() => track("check16_next", { to: "kit" })}>Flutter 16 KB Fix Kit</Link>
-                    <Link href="/release-check" className="btn-primary" onClick={() => track("check16_next", { to: "release" })}>I check your build for $49</Link>
+                    <Link href="/release-check" className="btn-primary" onClick={() => track("check16_next", { to: "release" })}>I check your build for <ReleasePrice /></Link>
                   </div>
                 </>
               ) : (
