@@ -5,12 +5,14 @@ import { useRef, useState } from "react";
 import { checkFile, hintFor, sampleApk, PAGE, type Lib, type Report } from "@/lib/elf16k";
 import { track } from "@/lib/track";
 import ReleasePrice from "@/app/release-price";
+import Money from "@/app/money";
 
 const kb = (n: number) => (n ? `${n / 1024} KB` : "none");
+const hex = (n: number) => `0x${n.toString(16)}`;
 
 function reportText(r: Report) {
   const libs = group(r.libs.filter((l) => l.checked && l.bits === 64));
-  const rows = libs.map((l) => `${l.ok ? "ok " : "FIX"}  ${l.name}  ${kb(l.align)}  (${l.abi})${l.zipOk === false ? "  not on a 16 KB boundary in the zip" : ""}`);
+  const rows = libs.map((l) => `${l.ok ? "ok " : "FIX"}  ${l.name}  ${kb(l.align)}  (${l.abi})${l.relro === "bad" ? `  RELRO ends at ${hex(l.relroEnd)}, not 16 KB aligned` : ""}${l.zipOk === false ? "  not on a 16 KB boundary in the zip" : ""}`);
   const head =
     r.verdict === "fail"
       ? `${r.file}: ${libs.filter((l) => !l.ok).length} to fix before 1 Feb 2027`
@@ -29,6 +31,8 @@ function group(libs: Lib[]): Lib[] {
     g.abi = `${g.abi}, ${l.abi}`;
     g.align = Math.min(g.align, l.align);
     g.ok = g.ok && l.ok;
+    if (l.relro === "bad" && g.relro !== "bad") { g.relro = "bad"; g.relroEnd = l.relroEnd; }
+    else if (g.relro === "none") g.relro = l.relro;
     g.zipOk = g.zipOk === false || l.zipOk === false ? false : g.zipOk ?? l.zipOk;
     g.stored = g.stored && l.stored;
   }
@@ -37,7 +41,11 @@ function group(libs: Lib[]): Lib[] {
 
 function Row({ l, kind }: { l: Lib; kind: Report["kind"] }) {
   const hint = !l.ok ? hintFor(l.name) : null;
-  const why = l.align < PAGE ? `Loads at ${kb(l.align)}. Needs 16 KB or more.` : l.zipOk === false ? "Library is fine, but it is stored uncompressed and does not start on a 16 KB boundary in the APK. Build with AGP 8.5.1 or newer, or run zipalign -P 16." : "";
+  const why = l.align < PAGE
+    ? `Loads at ${kb(l.align)}. Needs 16 KB or more.`
+    : l.relro === "bad"
+      ? `Loads at ${kb(l.align)}, which is fine. But its read-only part (RELRO) ends at ${hex(l.relroEnd)}, not on a 16 KB line, and writable data sits right after it. On a 16 KB phone that data turns read-only too, and the app can crash when it writes there. Rebuild with NDK r28 or newer, or add -Wl,-z,common-page-size=16384 next to max-page-size.`
+      : l.zipOk === false ? "Library is fine, but it is stored uncompressed and does not start on a 16 KB boundary in the APK. Build with AGP 8.5.1 or newer, or run zipalign -P 16." : "";
   return (
     <li className={`k16-row ${l.ok ? "is-ok" : "is-bad"}`}>
       <span className="k16-mark" aria-hidden="true">{l.ok ? "ok" : "FIX"}</span>
@@ -46,6 +54,7 @@ function Row({ l, kind }: { l: Lib; kind: Report["kind"] }) {
         <span className="k16-meta">
           {kind !== "so" && <>{l.abi} · </>}
           {kb(l.align)}
+          {l.relro === "bad" && " · RELRO end not 16 KB"}
           {l.zipOk === true && " · zip ok"}
           {kind === "apk" && !l.stored && " · compressed"}
         </span>
@@ -73,7 +82,7 @@ export default function Checker() {
     try {
       const r = await checkFile(f);
       setRep(r);
-      track("check16_run", { kind: r.kind, verdict: r.verdict, bad: r.bad.length + r.zipBad.length, sample: sample ? 1 : 0 });
+      track("check16_run", { kind: r.kind, verdict: r.verdict, bad: r.bad.length + r.zipBad.length, relro: r.relroBad.length, sample: sample ? 1 : 0 });
       requestAnimationFrame(() => out.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not read that file.");
@@ -148,8 +157,8 @@ export default function Checker() {
               <p className="t-sm mt-2 text-[var(--soft)] max-w-[60ch]">
                 {rep.verdict === "fail" && "From 1 Feb 2027 Google Play refuses updates that do not support 16 KB pages, for apps targeting Android 15 and up. The app may still open on a phone, in a compatibility mode, so testing it by hand will not show this."}
                 {rep.verdict === "pass" && (rep.kind === "so"
-                  ? "This library loads at 16 KB or more."
-                  : "Every 64-bit library loads at 16 KB or more" + (rep.kind === "apk" ? ", and the uncompressed ones sit on 16 KB boundaries in the zip." : "."))}
+                  ? "This library loads at 16 KB or more, and its RELRO part ends safely."
+                  : "Every 64-bit library loads at 16 KB or more and passes the RELRO rule" + (rep.kind === "apk" ? ", and the uncompressed ones sit on 16 KB boundaries in the zip." : "."))}
                 {rep.verdict === "nolibs" && "Plain Kotlin or Java apps are fine, Google says. Check the AAB you upload too, in case this APK was built for one device."}
                 {rep.verdict === "only32" && "The 16 KB rule is about 64-bit (arm64-v8a and x86_64). This looks like a 32-bit split. Check the 64-bit APK or the AAB you upload."}
               </p>
@@ -201,12 +210,12 @@ export default function Checker() {
                   <ol className="mt-3 space-y-2 t-body text-[var(--soft)] list-decimal pl-5">
                     <li>Find who brought it. Most came inside a plugin or SDK, not from your code.</li>
                     <li>Update that plugin or SDK. In my Flutter lab, three plugin updates fixed eight of ten.</li>
-                    <li>For C or C++ code you build yourself, use NDK r28 or newer. Older NDKs need <code className="mono">-Wl,-z,max-page-size=16384</code>.</li>
+                    <li>For C or C++ code you build yourself, use NDK r28 or newer. Older NDKs need <code className="mono">-Wl,-z,max-page-size=16384</code> and <code className="mono">-Wl,-z,common-page-size=16384</code>.</li>
                     <li>Build again and drop the new file here.</li>
                   </ol>
                   <div className="mt-5 flex flex-wrap gap-3">
                     <Link href="/writing/fix-16kb-flutter" className="btn" onClick={() => track("check16_next", { to: "post" })}>The full fix, step by step</Link>
-                    <Link href="/shop/flutter-16kb-fix" className="btn" onClick={() => track("check16_next", { to: "kit" })}>Flutter 16 KB Fix Kit</Link>
+                    <Link href="/shop/flutter-16kb-fix" className="btn" onClick={() => track("check16_next", { to: "kit" })}>Flutter 16 KB Fix Kit, <Money id="kb16" price="$12" className="" /></Link>
                     <Link href="/release-check" className="btn-primary" onClick={() => track("check16_next", { to: "release" })}>I check your build for <ReleasePrice /></Link>
                   </div>
                 </>

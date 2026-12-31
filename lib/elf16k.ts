@@ -1,5 +1,6 @@
 /* The 16 KB page check, in the browser. Same rules as store-preflight:
-   a 64-bit .so passes when every LOAD segment is aligned to 16 KB or more,
+   a 64-bit .so passes when every LOAD segment is aligned to 16 KB or more
+   and its GNU_RELRO is safe (the RELRO rule on Google's page-sizes guide),
    an APK also needs uncompressed libs to start on a 16 KB boundary, and an
    AAB says in BundleConfig.pb how Play should align the APKs it builds.
    Only slices of the file are read, so a 300 MB bundle opens at once. */
@@ -13,12 +14,17 @@ export type Lib = {
   name: string;
   bits: 32 | 64 | null;
   align: number;
+  relro: Relro;
+  relroEnd: number;
   stored: boolean;
   offset: number;
   zipOk: boolean | null;
   checked: boolean;
   ok: boolean;
 };
+
+/* none: no GNU_RELRO. bad: it ends off a 16 KB line with writable data after it in the same LOAD. */
+export type Relro = "none" | "ok" | "bad";
 
 export type Bundle = { uncompressed: boolean; alignment: string | null; bundletool: string | null };
 
@@ -30,6 +36,7 @@ export type Report = {
   verdict: "pass" | "fail" | "nolibs" | "only32";
   bad: Lib[];
   zipBad: Lib[];
+  relroBad: Lib[];
   bundleBad: boolean;
 };
 
@@ -126,8 +133,10 @@ async function head(b: Blob, e: Entry, want: number): Promise<Uint8Array> {
   return out;
 }
 
-/* Smallest PT_LOAD alignment, or null if this is not an ELF file. */
-export function elfAlign(buf: Uint8Array): { bits: 32 | 64; align: number; need: number } | null {
+/* Smallest PT_LOAD alignment and the RELRO verdict, or null if this is not an ELF file.
+   Google's three RELRO rules, as written: no GNU_RELRO, or it ends on a 16 KB
+   line, or it ends exactly where its LOAD segment ends. */
+export function elfAlign(buf: Uint8Array): { bits: 32 | 64; align: number; need: number; relro: Relro; relroEnd: number } | null {
   if (buf.length < 52 || buf[0] !== 0x7f || buf[1] !== 0x45 || buf[2] !== 0x4c || buf[3] !== 0x46) return null;
   const d = view(buf);
   const is64 = buf[4] === 2;
@@ -141,13 +150,27 @@ export function elfAlign(buf: Uint8Array): { bits: 32 | 64; align: number; need:
   const phnum = u16(is64 ? 0x38 : 0x2c);
   const need = phoff + phent * phnum;
   let align = Infinity;
+  const loads: [number, number][] = [];
+  let rel: [number, number] | null = null;
   for (let i = 0; i < phnum; i++) {
     const o = phoff + i * phent;
     if (o + phent > buf.length) break;
-    if (u32(o) !== 1) continue;
+    const type = u32(o);
+    const vaddr = is64 ? u64(o + 16) : u32(o + 8);
+    const memsz = is64 ? u64(o + 40) : u32(o + 20);
+    if (type === 0x6474e552) rel = [vaddr, memsz];
+    if (type !== 1) continue;
+    loads.push([vaddr, memsz]);
     align = Math.min(align, is64 ? u64(o + 48) : u32(o + 28));
   }
-  return { bits: is64 ? 64 : 32, align: align === Infinity ? 0 : align, need };
+  let relro: Relro = "none";
+  let relroEnd = 0;
+  if (rel) {
+    relroEnd = rel[0] + rel[1];
+    const box = loads.find(([v, m]) => v <= rel[0] && rel[0] < v + m);
+    relro = relroEnd % PAGE === 0 || !box || relroEnd === box[0] + box[1] ? "ok" : "bad";
+  }
+  return { bits: is64 ? 64 : 32, align: align === Infinity ? 0 : align, need, relro, relroEnd };
 }
 
 async function readElf(get: (n: number) => Promise<Uint8Array>) {
@@ -198,13 +221,14 @@ export function bundleConfig(buf: Uint8Array): Bundle {
 function verdictOf(libs: Lib[], bundle: Bundle | null, kind: Report["kind"]): Report {
   const checked = libs.filter((l) => l.checked && l.bits === 64);
   const bad = checked.filter((l) => l.align < PAGE);
+  const relroBad = checked.filter((l) => l.relro === "bad");
   const zipBad = kind === "apk" ? checked.filter((l) => l.zipOk === false) : [];
   const bundleBad = !!(kind === "aab" && bundle && bundle.uncompressed && bundle.alignment === "4K" && checked.length);
   let verdict: Report["verdict"] = "pass";
   if (!libs.length) verdict = "nolibs";
   else if (!checked.length) verdict = "only32";
-  else if (bad.length || zipBad.length || bundleBad) verdict = "fail";
-  return { file: "", kind, libs, bundle, verdict, bad, zipBad, bundleBad };
+  else if (bad.length || relroBad.length || zipBad.length || bundleBad) verdict = "fail";
+  return { file: "", kind, libs, bundle, verdict, bad, zipBad, relroBad, bundleBad };
 }
 
 export async function checkFile(file: File | Blob, name = (file as File).name || "file"): Promise<Report> {
@@ -213,7 +237,8 @@ export async function checkFile(file: File | Blob, name = (file as File).name ||
     if (!info) throw new Error(`${name} is not a native library (no ELF header).`);
     const lib: Lib = {
       path: name, abi: info.bits === 64 ? "64-bit" : "32-bit", name, bits: info.bits, align: info.align,
-      stored: true, offset: 0, zipOk: null, checked: info.bits === 64, ok: info.bits === 32 || info.align >= PAGE,
+      relro: info.relro, relroEnd: info.relroEnd, stored: true, offset: 0, zipOk: null, checked: info.bits === 64,
+      ok: info.bits === 32 || (info.align >= PAGE && info.relro !== "bad"),
     };
     return { ...verdictOf([lib], null, "so"), file: name };
   }
@@ -232,10 +257,11 @@ export async function checkFile(file: File | Blob, name = (file as File).name ||
     const checked = CHECKED.includes(m[1]);
     const bits = info ? info.bits : null;
     const align = info ? info.align : 0;
+    const relro: Relro = info ? info.relro : "none";
     const zipOk = !isAab && stored && bits === 64 ? offset % PAGE === 0 : null;
     libs.push({
-      path: e.name, abi: m[1], name: m[2], bits, align, stored, offset, zipOk, checked,
-      ok: !checked || bits !== 64 || (align >= PAGE && zipOk !== false),
+      path: e.name, abi: m[1], name: m[2], bits, align, relro, relroEnd: info ? info.relroEnd : 0, stored, offset, zipOk, checked,
+      ok: !checked || bits !== 64 || (align >= PAGE && relro !== "bad" && zipOk !== false),
     });
   }
   let bundle: Bundle | null = null;

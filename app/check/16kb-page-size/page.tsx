@@ -5,6 +5,7 @@ import { SITE } from "@/lib/content";
 import DaysLeft from "@/app/release-check/days-left";
 import Checker from "./checker";
 import ReleasePrice from "@/app/release-price";
+import Money from "@/app/money";
 
 const PATH = "/check/16kb-page-size";
 const TITLE = "16 KB page size checker for your APK or AAB";
@@ -93,7 +94,8 @@ export default function Check16kb() {
             <h2 className="h3 mt-3">Inside each library</h2>
             <p className="mt-3 t-body text-[var(--soft)]">
               Every 64-bit <code className="mono">.so</code> (arm64-v8a and x86_64) must have its LOAD segments
-              aligned to 16 KB or more. 4 KB is the one that fails. Same rule as Google&apos;s own script.
+              aligned to 16 KB or more. 4 KB is the one that fails. Its RELRO part must also end on a 16 KB line,
+              or end with its segment. Both rules are from Google&apos;s page.
             </p>
           </div>
           <div className="card p-6">
@@ -135,7 +137,6 @@ export default function Check16kb() {
           </p>
           <h3 className="h3 mt-10">What this does not check</h3>
           <ul className="mt-4 space-y-2 t-body text-[var(--soft)] list-disc pl-5">
-            <li>RELRO, the second check on Google&apos;s page. In my lab it failed on the same old libraries and passed after the same updates, but this page does not test it.</li>
             <li>Whether the app works on a real 16 KB phone. It only reads the file.</li>
             <li>The other Feb 2027 Play rules, like the memory limits, which Play measures on real devices.</li>
           </ul>
@@ -170,7 +171,7 @@ export default function Check16kb() {
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/release-check" className="btn-primary">Release check, <ReleasePrice /></Link>
-            <Link href="/shop/flutter-16kb-fix" className="btn">Do it yourself with the kit</Link>
+            <Link href="/shop/flutter-16kb-fix" className="btn">Do it yourself with the kit, <Money id="kb16" price="$12" className="" /></Link>
             <Link href="/check" className="btn">All free checks</Link>
           </div>
         </div>
