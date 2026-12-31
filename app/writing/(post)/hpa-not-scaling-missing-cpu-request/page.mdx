@@ -92,7 +92,9 @@ Same app, 50m request, target 60%, max 5 pods. I sent load for 4 minutes, then s
 
 Up is quick. Down is slow on purpose. The HPA looks back 5 minutes before it removes pods, so a short quiet moment doesn't kill them. My load stopped at 4:00 and the last extra pod left at 10:28.
 
-So if your problem is "it won't scale **down**", wait 6 or 7 minutes after the load stops before you call it broken. To change it:
+## It won't scale down
+
+If the extra pods stay after the load stops, wait 6 or 7 minutes before you call it broken. To change it:
 
 ```yaml
 behavior:

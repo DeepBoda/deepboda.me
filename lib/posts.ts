@@ -78,9 +78,9 @@ export const POSTS: Post[] = [
   {
     slug: "hpa-not-scaling-missing-cpu-request",
     title: "The HPA showed <unknown> and never added a pod.",
-    seo: "HPA not scaling, TARGETS unknown: missing request for cpu",
+    seo: "Kubernetes HPA not scaling down, or TARGETS unknown",
     summary:
-      "kubectl get hpa says <unknown> and the pods never grow. Three different messages from my lab cluster, the fix for each, and how long scaling really takes.",
+      "kubectl get hpa says <unknown> and pods never grow, or extra pods won't leave. Three messages from my lab, the fix for each, and why scaling down takes minutes.",
     date: "2026-12-21",
     read: "4 min",
     tags: ["Kubernetes", "Debugging", "SRE"],
@@ -92,9 +92,9 @@ export const POSTS: Post[] = [
   {
     slug: "docker-port-published-not-answering",
     title: "The container is Up. The port is mapped. Nobody answers.",
-    seo: "Docker port published but not answering: 4 causes",
+    seo: "Docker port not answering, or port is already allocated",
     summary:
-      "curl says connection reset or failed to connect, and the two mean different things. Four causes from my lab, each with the one command that proves it.",
+      "Connection reset, failed to connect, or Bind for 0.0.0.0:8084 failed: port is already allocated. Four causes from my lab, one proof command each.",
     date: "2026-12-21",
     read: "4 min",
     tags: ["Docker", "Debugging", "Node.js"],
@@ -178,7 +178,7 @@ export const POSTS: Post[] = [
     title: "My Flutter app had ten old libraries. Changing the NDK fixed one.",
     seo: "Flutter 16 KB page size: find the old plugin and fix it",
     summary:
-      "Google Play needs 16 KB support from 1 Feb 2027. I built a Flutter app that fails, then fixed it step by step. Copy the check, find the plugin, update it.",
+      "ELF alignment check failed? From 1 Feb 2027 Play blocks updates for apps targeting Android 15+ without 16 KB support. How I found and fixed the old plugins.",
     date: "2026-12-16",
     read: "6 min",
     tags: ["Flutter", "Android", "Play Store"],
