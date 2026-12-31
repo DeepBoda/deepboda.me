@@ -46,7 +46,7 @@ export default function Done() {
         </div>
       ) : (
         <p className="mt-6 max-w-[56ch] text-[var(--mid)] leading-relaxed">
-          Got your advance. I reply from {SITE.email} with the next step.
+          Got your payment. I reply from {SITE.email} with the next step.
         </p>
       )}
       <p className="mt-6 max-w-[56ch] t-sm text-[var(--mid)] leading-relaxed">
