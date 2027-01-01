@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/content";
 import DaysLeft from "@/app/release-check/days-left";
 import Checker from "./checker";
+import { ERROR_PAGES } from "./error-page";
 import ReleasePrice from "@/app/release-price";
 import Money from "@/app/money";
 
@@ -85,6 +86,17 @@ export default function Check16kb() {
 
       <section className="wrap pb-12 md:pb-16">
         <Checker />
+      </section>
+
+      <section className="wrap pb-12 md:pb-16" aria-labelledby="seen-h">
+        <h2 id="seen-h" className="h3">Got one of these messages?</h2>
+        <ul className="mt-4 space-y-2 t-body">
+          {ERROR_PAGES.map((e) => (
+            <li key={e.path}>
+              <Link href={e.path} className="underline underline-offset-4 mono">{e.line}</Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="wrap pb-12 md:pb-16">
