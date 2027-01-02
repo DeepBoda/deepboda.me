@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SITE } from "@/lib/content";
 import DaysLeft from "@/app/release-check/days-left";
 import Checker from "./checker";
-import { ERROR_PAGES } from "./error-page";
+import { ERROR_PAGES, LIB_PAGES } from "./error-page";
 import ReleasePrice from "@/app/release-price";
 import Money from "@/app/money";
 
@@ -94,6 +94,15 @@ export default function Check16kb() {
           {ERROR_PAGES.map((e) => (
             <li key={e.path}>
               <Link href={e.path} className="underline underline-offset-4 mono">{e.line}</Link>
+            </li>
+          ))}
+        </ul>
+        <h3 className="mt-8 t-md font-semibold">Or one of these library names?</h3>
+        <ul className="mt-3 space-y-2 t-body">
+          {LIB_PAGES.map((e) => (
+            <li key={e.path}>
+              <Link href={e.path} className="underline underline-offset-4 mono break-words">{e.line}</Link>
+              <span className="text-[var(--soft)]"> · {e.from}</span>
             </li>
           ))}
         </ul>

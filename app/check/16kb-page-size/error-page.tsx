@@ -18,6 +18,14 @@ export const ERROR_PAGES = [
   { path: `${CHECKER}/check-elf-alignment-unaligned`, line: "check_elf_alignment.sh says UNALIGNED (2**12)" },
 ];
 
+/* One page per library name that shows up in the 16 KB warnings, with where it came from in my lab app. */
+export const LIB_PAGES = [
+  { path: `${CHECKER}/libc-shared-so-16kb`, line: "libc++_shared.so", from: "the NDK C++ runtime, shipped by a dependency" },
+  { path: `${CHECKER}/libsqlite3-so-16kb`, line: "libsqlite3.so", from: "sqlite3_flutter_libs" },
+  { path: `${CHECKER}/libbarhopper-v3-so-16kb`, line: "libbarhopper_v3.so, libimage_processing_util_jni.so", from: "mobile_scanner (ML Kit, CameraX)" },
+  { path: `${CHECKER}/libmodpdfium-so-16kb`, line: "libmodpdfium.so, libjniPdfium.so, libmodft2.so, libmodpng.so", from: "flutter_pdfview (pdfium-android)" },
+];
+
 export function Term({ children }: { children: string }) {
   return (
     <pre className="mt-5 overflow-x-auto rounded-xl border border-[var(--hair)] bg-[var(--bg-raised)] px-4 py-3.5 t-sm leading-[1.75]" tabIndex={0}>
@@ -31,7 +39,7 @@ export function H2({ children }: { children: ReactNode }) {
 }
 
 export function P({ children }: { children: ReactNode }) {
-  return <p className="mt-4 t-md text-[var(--soft)] leading-relaxed">{children}</p>;
+  return <p className="mt-4 t-md text-[var(--soft)] leading-relaxed [overflow-wrap:anywhere]">{children}</p>;
 }
 
 export function A({ href, children }: { href: string; children: ReactNode }) {
@@ -50,6 +58,8 @@ export default function ErrorPage({
   summary,
   sources,
   children,
+  eyebrow = "16 KB error",
+  published = "2027-01-01",
 }: {
   path: string;
   name: string;
@@ -58,6 +68,8 @@ export default function ErrorPage({
   summary: string;
   sources: [string, string][];
   children: ReactNode;
+  eyebrow?: string;
+  published?: string;
 }) {
   const ld = {
     "@context": "https://schema.org",
@@ -65,11 +77,12 @@ export default function ErrorPage({
     headline: line,
     description: summary,
     url: `${SITE.url}${path}`,
-    datePublished: "2027-01-01",
+    datePublished: published,
     author: { "@id": `${SITE.url}/#person` },
     about: "Android 16 KB memory page size",
   };
   const others = ERROR_PAGES.filter((e) => e.path !== path);
+  const libs = LIB_PAGES.filter((e) => e.path !== path);
 
   return (
     <main id="top">
@@ -77,8 +90,8 @@ export default function ErrorPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
       <section className="wrap page-head pb-8 grid-bg glow" style={{ ["--tint" as string]: "var(--l6)" }}>
-        <p className="eyebrow reveal">16 KB error · <DaysLeft /></p>
-        <h1 className="h2 mt-4 max-w-[26ch] reveal">{line}</h1>
+        <p className="eyebrow reveal">{eyebrow} · <DaysLeft /></p>
+        <h1 className="h2 mt-4 max-w-[26ch] reveal [overflow-wrap:anywhere]">{line}</h1>
         <p className="lede mt-5 max-w-[60ch] reveal">{lede}</p>
       </section>
 
@@ -107,6 +120,15 @@ export default function ErrorPage({
           <li>
             <Link href="/writing/fix-16kb-flutter" className="underline underline-offset-4">The full fix, step by step, in a Flutter app</Link>
           </li>
+        </ul>
+        <h3 className="mt-8 t-md font-semibold">Library names</h3>
+        <ul className="mt-3 space-y-2 t-body">
+          {libs.map((e) => (
+            <li key={e.path}>
+              <Link href={e.path} className="underline underline-offset-4 mono break-words">{e.line}</Link>
+              <span className="text-[var(--soft)]"> · {e.from}</span>
+            </li>
+          ))}
         </ul>
         <p className="mt-6 t-sm text-[var(--faint)]">
           Sources:{" "}
